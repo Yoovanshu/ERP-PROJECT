@@ -1,0 +1,10 @@
+{% comment %}
+  Editor-only note above the public footer: the brand slots that still show their shipped default and have no visible place on a page.
+  The page includes this only when brand.can_edit and brand.defaults_unseen are true, so visitors never get it. Compact cousin of the slot placeholder.
+{% endcomment %}
+<aside class="wrap defaults-note-wrap" aria-label="Brand slots still on the default">
+  <div class="defaults-note" role="note">
+    <span class="defaults-note__icon" aria-hidden="true">{% icon "image" size=16 %}</span>
+    <p><strong>Still on the default:</strong> {{ brand.defaults_unseen|join:", " }}. <a href="{{ brand.edit_url }}">Replace them in Settings, Brand and media</a>. Only website editors and super admins see this note.</p>
+  </div>
+</aside>

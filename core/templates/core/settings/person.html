@@ -1,0 +1,57 @@
+{% extends "portals/base_portal.html" %}
+{% load account_tags %}
+{% block title %}{{ person.full_name|default:person.email }}{% endblock %}
+{% block content %}
+{% url 'core:settings_people' as back %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{{ back }}">{% icon "chevron-left" size=16 %}People and roles</a>
+    <div class="cluster"><span class="avatar avatar--lg tone-sky">{{ person.full_name|initials }}</span><div><h1>{{ person.full_name|default:person.email }}</h1><p class="muted">{{ person.email }}{% if person.phone %}, {{ person.phone }}{% endif %}</p></div></div>
+  </div>
+  <div class="page-head__actions">
+    {% if can_manage %}
+    {% if has_joined %}<p class="small muted">{{ joined_note }}</p>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="resend"><button class="btn" type="submit">{% icon "send" %}Send sign-in link</button></form>{% endif %}
+    {% if person.is_active or not was_offboarded %}<form method="post" data-confirm="{% if person.is_active %}Switch off this account? They will not be able to sign in.{% else %}Switch this account back on?{% endif %}">{% csrf_token %}<input type="hidden" name="action" value="toggle_active"><button class="btn {% if person.is_active %}btn--danger{% else %}btn--good{% endif %}" type="submit">{% if person.is_active %}Switch off{% else %}Switch on{% endif %}</button></form>{% endif %}
+    {% else %}<p class="small muted">{{ manage_reason }}</p>{% endif %}
+  </div>
+</header>
+<div class="grid-2" style="align-items:start">
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Roles</h2></div>
+    <ul class="rows">
+      {% for row in assignments %}
+      <li>
+        {% icon "badge-check" %}
+        <div class="row-main"><span class="row-title">{{ row.a.role.name }}</span><span class="row-meta">{% if row.scope %}For {{ row.scope }}. {% endif %}{% if row.a.valid_until %}Until {{ row.a.valid_until|shortdate }}{% else %}No end date{% endif %}</span></div>
+        {% if not row.a.valid_until or row.a.valid_until >= now.date %}
+        {% if row.can_end %}<form method="post" action="{% url 'core:settings_end_role' row.a.pk %}" data-confirm="End the role {{ row.a.role.name }} from today? The history is kept." data-confirm-ok="End role">{% csrf_token %}<button class="btn btn--sm btn--ghost" type="submit">End</button></form>{% endif %}
+        {% else %}{% chip "expired" "Ended" %}{% endif %}
+      </li>
+      {% empty %}<li class="muted">No roles yet.</li>{% endfor %}
+    </ul>
+    {% if can_add_role %}
+    <details class="mt-4"{% if form.errors %} open{% endif %}><summary class="btn btn--sm">{% icon "plus" size=16 %}Add a role</summary>
+      <form method="post" class="form mt-4" novalidate>
+        {% csrf_token %}<input type="hidden" name="action" value="add_role">
+        {% include "ui/components/form_errors.html" %}
+        {% field form.role %}
+        <div class="form-row">{% field form.scope_type %}{% field form.scope_id %}</div>
+        <div class="form-row">{% field form.valid_from %}{% field form.valid_until %}</div>
+        <div class="form-actions"><button class="btn btn--primary" type="submit">Add role</button></div>
+      </form>
+    </details>
+    {% else %}<p class="small muted mt-4">You cannot give roles to this account.</p>{% endif %}
+  </section>
+  <div class="stack">
+  {% person_security person %}
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Recent activity</h2></div>
+    <ul class="rows rows--tight">
+      {% for e in events %}<li><div class="row-main"><span class="small">{{ e.summary }}</span><span class="row-meta">{{ e.at|shortdate }} {{ e.at|clock }}</span></div>{% chip e.action e.get_action_display "info" %}</li>
+      {% empty %}<li class="muted">Nothing yet.</li>{% endfor %}
+    </ul>
+  </section>
+  </div>
+</div>
+{% include "core/settings/partials/person_lifecycle.html" %}
+{% endblock %}

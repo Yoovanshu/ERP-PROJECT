@@ -1,0 +1,8 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "scale" %}Grievances</h2><a class="widget__more" href="{% url 'grievance:queue' %}">Open the queue</a></div>
+<div class="kpis" style="--kpi-min: 100px; margin: 0">
+  <a class="kpi tone-sky" href="{% url 'grievance:queue' %}"><span class="kpi__value num">{{ stats.open }}</span><span class="kpi__label">Open</span></a>
+  <a class="kpi tone-{% if stats.overdue %}alert{% else %}neem{% endif %}" href="{% url 'grievance:queue' %}?status=overdue"><span class="kpi__value num">{{ stats.overdue }}</span><span class="kpi__label">Overdue</span></a>
+</div>
+{% if stats.new %}<p class="small mt-3" style="color: var(--marigold-ink)">{{ stats.new }} not taken up yet</p>{% endif %}
+{% if oldest %}<ul class="rows rows--tight mt-4">{% for g in oldest %}<li><span class="dot tone-{{ g.tone }}"></span><div class="row-main"><a class="row-title" href="{% url 'grievance:ticket' g.pk %}">{{ g.subject|truncatechars:48 }}</a><span class="row-meta">{{ g.ticket_no }} · {{ g.get_category_display }}</span></div>{% if g.is_overdue %}<span class="chip chip--bad">Overdue</span>{% elif g.due_on == today %}<span class="chip chip--warn">Today</span>{% else %}<span class="small muted nowrap">{{ g.due_on|date:"D j M" }}</span>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="small muted mt-4">Nothing open. New grievances appear here with their due date.</p>{% endif %}

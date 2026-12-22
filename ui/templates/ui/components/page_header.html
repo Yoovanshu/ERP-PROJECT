@@ -1,0 +1,8 @@
+{# Usage: {% include "ui/components/page_header.html" with title="Requests" lead="..." back=url back_label="All requests" %} #}
+<header class="page-head">
+  <div class="page-head__text">
+    {% if back %}<a class="page-head__crumb" href="{{ back }}">{% icon "chevron-left" size=16 %}{{ back_label|default:"Back" }}</a>{% endif %}
+    <h1>{{ title }}</h1>
+    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+  </div>
+</header>

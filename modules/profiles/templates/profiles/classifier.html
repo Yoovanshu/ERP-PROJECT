@@ -1,0 +1,18 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Confirm your programme{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="First, is this you?" lead="The office has placed you in a programme and class. Everything in the portal follows from this, so check it once." %}
+<div class="classifier">
+  <div class="classifier__step tone-{{ student|tone }}"><span class="classifier__n">1</span><div><span class="small muted">Student type</span><strong>{{ student.student_type }}</strong></div>{% icon "lock" size=16 class="faint" %}</div>
+  <div class="classifier__step tone-{{ student|tone }}"><span class="classifier__n">2</span><div><span class="small muted">Programme</span><strong>{{ student.programme.name }}</strong></div>{% icon "lock" size=16 class="faint" %}</div>
+  <div class="classifier__step tone-{{ student|tone }}"><span class="classifier__n">3</span><div><span class="small muted">Batch and class</span><strong>{{ student.batch.label }}{% if student.section.label %}, section {{ student.section.label }}{% endif %} ({{ student.batch.stage }})</strong></div>{% icon "lock" size=16 class="faint" %}</div>
+</div>
+<form method="post" class="cluster mt-6">{% csrf_token %}<input type="hidden" name="action" value="confirm"><button class="btn btn--primary btn--lg" type="submit">{% icon "check" %}Yes, this is me</button></form>
+<details class="mt-5"><summary class="link-btn">Something is wrong</summary>
+  <form method="post" class="form mt-4">{% csrf_token %}<input type="hidden" name="action" value="report">
+    <div class="field"><label class="field__label" for="note">What should it say?</label><textarea class="textarea" id="note" name="note" required></textarea></div>
+    <div class="form-actions"><button class="btn" type="submit">Tell the office</button></div>
+  </form>
+</details>
+{% endblock %}

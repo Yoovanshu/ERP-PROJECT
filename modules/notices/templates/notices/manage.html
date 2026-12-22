@@ -1,0 +1,19 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Notices</h1><p class="lead">Every notice, who it reached and who has read it. Important ones ask for a confirmation, so you know exactly who still needs a nudge.</p></div>
+  <div class="page-head__actions"><a class="btn btn--primary" href="{% url 'notices:compose' %}">{% icon "megaphone" %}Send a notice</a></div>
+</header>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Notice</th><th class="hide-sm">Who</th><th class="num">Reach</th><th style="width:20%">Read</th></tr></thead>
+  <tbody>{% for n in page %}<tr>
+    <td><a class="row-link" href="{% url 'notices:stats' n.slug %}">{{ n.title }}</a><span class="tiny faint" style="display:block">{{ n.get_category_display }} · {{ n.publish_at|date:"j M Y" }}{% if not n.delivered_at %} · scheduled{% endif %}</span></td>
+    <td class="small hide-sm">{{ n.who }}</td>
+    <td class="num">{{ n.reach }}</td>
+    <td>{% if n.reach %}<div class="progress tone-{% if n.requires_ack %}marigold{% else %}sky{% endif %}"><span style="--value: {% widthratio n.read n.reach 100 %}%"></span></div>
+      <span class="tiny faint">{{ n.read }} read{% if n.requires_ack %}, {{ n.acked }} confirmed{% endif %}</span>{% else %}<span class="tiny faint">Public only</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}
+{% endblock %}

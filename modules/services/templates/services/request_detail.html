@@ -1,0 +1,89 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ req.service_type.name }} {{ req.ref_no }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% if mine %}{% url 'services:desk' %}{% else %}{% url 'services:office_request' req.pk %}{% endif %}">{% icon "chevron-left" size=16 %}{% if mine %}Documents{% else %}Office view{% endif %}</a>
+    <h1>{{ req.service_type.name }}</h1>
+    <p class="lead"><span class="num">{{ req.ref_no }}</span>, asked on {{ req.created_at|fulldate }}.</p>
+  </div>
+  <div class="page-head__actions">{% chip req.status req.get_status_display %}</div>
+</header>
+
+<div class="grid-2" style="align-items:start">
+  <div class="stack">
+    {% if doc %}
+    <section class="card tone-{{ req.service_type.tone }}">
+      <div class="doc-panel">
+        <div class="paper theme-light{% if not doc.is_valid %} paper--void{% endif %}" aria-hidden="true">
+          <div class="paper__head">{% include "ui/components/brand_mark.html" %}<span>Department of Commerce<br>University of Delhi</span></div>
+          <div class="paper__title">{{ doc.title }}</div>
+          <div class="paper__lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="paper__foot"><span class="sig"></span><span class="paper__qr"></span></div>
+        </div>
+        <div class="stack stack-sm">
+          <h2 class="card__title">{% if doc.is_valid %}Your {{ doc.title|lower }} is ready{% elif doc.revoked_at %}This document was withdrawn{% else %}This document has expired{% endif %}</h2>
+          <p class="small muted">Serial <span class="num strong">{{ doc.serial_no }}</span>, issued {{ doc.issued_at|fulldate }}{% if doc.valid_until %}, valid until {{ doc.valid_until|fulldate }}{% endif %}.</p>
+          {% if doc.revoked_at and not mine %}<p class="small">Reason, inside the office: {{ doc.revoke_reason }}</p>{% endif %}
+          <div class="cluster cluster-sm mt-3" x-data="copier">
+            {% if doc.file_id %}{% if doc.file|can_open:request.user %}<a class="btn btn--primary" href="{% url 'core:stored_file' doc.file_id %}">{% icon "download" %}Download PDF</a>{% else %}<span class="faint small">File kept by the office</span>{% endif %}{% endif %}
+            <button class="btn" type="button" data-copy="{{ verify_link }}" @click="copy($event)">
+              <span class="inline-icon" x-show="!copied">{% icon "link" size=16 %}Copy check link</span><span class="inline-icon" x-show="copied" x-cloak>{% icon "check" size=16 %}Copied</span>
+            </button>
+          </div>
+          <p class="tiny faint">Anyone can scan the QR code on the letter to see that it is genuine. By hand, they enter the serial and the code at the end of the link at {{ request.get_host }}/verify.</p>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if req.status == "ready_to_collect" %}
+    <div class="callout tone-neem">{% icon "badge-check" %}<div><strong>Ready at the department office</strong><p>{% if req.details.card_no %}Library card {{ req.details.card_no }} is active. {% endif %}Collect it on any working day. Bring your ID card.</p></div></div>
+    {% elif req.status == "returned" %}
+    <div class="callout tone-marigold">{% icon "message-square" %}<div><strong>The office sent this back</strong><p>{{ req.decision_note }}</p>
+      {% if mine %}<a class="btn btn--sm btn--primary mt-3" href="{% url 'services:request_new' req.service_type.key %}">Ask again</a>{% endif %}</div></div>
+    {% elif req.status == "rejected" %}
+    <div class="callout tone-alert">{% icon "circle-x" %}<div><strong>Not approved</strong><p>{{ req.decision_note }}</p></div></div>
+    {% elif req.status == "issuing" %}
+    <div class="callout tone-sky" hx-get="{% url 'services:request_status' req.pk %}" hx-trigger="every 4s" hx-swap="none">{% icon "hourglass" %}<div><strong>Your document is being prepared</strong><p>It takes a moment. This page shows it as soon as it is ready, so you do not need to reload it.</p></div></div>
+    {% elif req.status == "approved" and not doc %}
+    <div class="callout tone-sky">{% icon "hourglass" %}<p>Approved. The office is getting it ready and will tell you when to collect it.</p></div>
+    {% endif %}
+
+    <section class="card">
+      <dl class="kv">
+        <dt>Reference</dt><dd class="num">{{ req.ref_no }}</dd>
+        <dt>Purpose</dt><dd>{{ req.purpose|default:"–" }}</dd>
+        {% for label, value in answers %}<dt>{{ label }}</dt><dd>{{ value|default:"–" }}</dd>{% endfor %}
+        {% if req.details.note %}<dt>Your note</dt><dd>{{ req.details.note }}</dd>{% endif %}
+        {% if req.is_open and req.due_on %}<dt>Expected by</dt><dd>{{ req.due_on|fulldate }}</dd>{% endif %}
+        <dt>For</dt><dd>{{ req.student.full_name }}, {{ req.student.class_label }}</dd>
+      </dl>
+      {% if mine and req.status in "submitted,in_review,returned" %}
+      <form method="post" class="mt-5" data-confirm="Cancel this request?" data-confirm-ok="Cancel request">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="btn btn--danger btn--sm" type="submit">Cancel request</button></form>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 class="card__title mb-4">Progress</h2>
+    <ol class="steps">
+      <li class="is-done"><span class="step__mark">{% icon "check" %}</span><div><div class="step__title">Sent</div><div class="step__meta">{{ req.created_at|fulldate }}, {{ req.created_at|clock }}</div></div></li>
+      {% for row in req.approval_progress %}
+      <li class="is-{{ row.state }}">
+        <span class="step__mark">{% if row.state == "done" %}{% icon "check" %}{% elif row.state == "rejected" %}{% icon "x" %}{% elif row.state == "current" %}{% icon "hourglass" %}{% else %}{% icon "circle-dot" %}{% endif %}</span>
+        <div><div class="step__title">{{ row.label }}</div>
+          <div class="step__meta">{% if row.action %}{{ row.action.get_decision_display }} by {{ row.action.actor.full_name|default:"the office" }}, {{ row.action.at|shortdate }}{% if row.action.comment %}: “{{ row.action.comment }}”{% endif %}{% elif row.state == "current" %}Waiting for a decision{% else %}Not reached yet{% endif %}</div></div>
+      </li>
+      {% endfor %}
+      <li class="{% if req.status == 'issued' or req.status == 'ready_to_collect' or req.status == 'collected' %}is-done{% elif req.status == 'approved' or req.status == 'issuing' %}is-current{% endif %}">
+        <span class="step__mark">{% if req.status == 'issued' or req.status == 'ready_to_collect' or req.status == 'collected' %}{% icon "check" %}{% else %}{% icon "file-badge" %}{% endif %}</span>
+        <div><div class="step__title">{% if req.service_type.collect_in_person %}Ready to collect{% else %}Issued{% endif %}</div>
+          <div class="step__meta">{% if doc %}{{ doc.issued_at|fulldate }}{% elif req.status == "collected" %}Collected{% else %}After approval{% endif %}</div></div>
+      </li>
+    </ol>
+  </section>
+</div>
+{% endblock %}

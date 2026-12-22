@@ -1,0 +1,19 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}My hall requests{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>My hall requests</h1><p class="lead">Everything you and your bodies have asked for, and where each request stands.</p></div>
+<div class="page-head__actions"><a class="btn btn--primary" href="{% url 'bookings:book' %}">{% icon "calendar-plus" %}Book a hall</a></div></header>
+{% if rows %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Request</th><th>Hall and time</th><th>Organised by</th><th>Status</th></tr></thead>
+  <tbody>{% for b in rows %}<tr>
+    <td><a class="row-link" href="{% url 'bookings:detail' b.pk %}">{{ b.title }}</a><div class="tiny faint num">{{ b.ref_no }}</div></td>
+    <td class="small">{{ b.venue.name }}<div class="muted">{{ b.starts_at|date:"D j M" }}, {{ b.starts_at|clock }} to {{ b.ends_at|clock }}</div></td>
+    <td class="small">{% if b.body %}<span class="tag tone-{{ b.body.tone }}">{{ b.body.name }}</span>{% else %}{{ b.requester.full_name }}{% endif %}</td>
+    <td>{% if b.status == "pending" %}<span class="chip chip--warn">Held, waiting</span>{% else %}{% chip b.status b.get_status_display %}{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+{% include "ui/components/empty.html" with icon="door-open" title="No hall requests yet" text="Book a hall for a meeting, workshop or event." action_url="/portal/bookings/book/" action_label="Book a hall" tone="marigold" %}
+{% endif %}
+{% endblock %}

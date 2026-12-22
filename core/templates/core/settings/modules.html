@@ -1,0 +1,13 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Modules{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Modules" lead="Each feature is a module. Switch one off and its menus and cards disappear for everyone; its data stays safe." %}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Module</th><th>Depends on</th><th>Publishes</th><th class="right">On</th></tr></thead>
+    <tbody>
+      {% for m in rows %}{% include "core/settings/partials/module_row.html" %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

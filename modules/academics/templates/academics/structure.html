@@ -1,0 +1,47 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Academic structure{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Academic structure" lead="Programmes, batches and sections, with live student counts. Junior and senior are worked out from the batch, never typed in." %}
+<div class="grid-2" style="align-items:start">
+  <div class="stack">
+    {% for p in programmes %}
+    <section class="card card--tone tone-{{ p.colour }}">
+      <div class="card__head"><h2 class="card__title">{{ p.name }}</h2><span class="tag">{{ p.student_count }} active students</span></div>
+      <ul class="rows rows--tight">
+        {% for b in p.batches.all %}
+        <li><div class="row-main"><span class="row-title">{{ b.label }} <span class="small muted">{{ b.stage }}</span></span>
+          <span class="row-meta">{% for s in b.sections.all %}{% if s.label %}Section {{ s.label }}: {% endif %}{{ counts|get_item:s.id|default:0 }} students{% if not forloop.last %}; {% endif %}{% endfor %}</span></div>
+          {% chip b.status b.get_status_display %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+  <div class="stack">
+    {% if can_edit %}<form method="post" class="card form">
+      {% csrf_token %}<input type="hidden" name="action" value="current_term">
+      <h2 class="card__title">Current term</h2>
+      <p class="small muted">Everything in the portals follows the current term: classes, timetables, attendance and electives.</p>
+      <select class="select" name="term" aria-label="Term">{% for t in terms %}<option value="{{ t.pk }}" {% if t.is_current %}selected{% endif %}>{{ t }} ({{ t.starts_on|shortdate }} to {{ t.ends_on|shortdate }})</option>{% endfor %}</select>
+      <div class="form-actions"><button class="btn" type="submit">Set as current</button></div>
+    </form>
+    <form method="post" class="card form">
+      {% csrf_token %}<input type="hidden" name="action" value="batch">
+      <h2 class="card__title">Add a batch</h2>
+      {% field batch_form.programme %}
+      <div class="form-row">{% field batch_form.label %}{% field batch_form.intake_year %}{% field batch_form.expected_end_year %}</div>
+      {% field batch_form.sections %}
+      <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "plus" %}Add batch</button></div>
+    </form>{% else %}
+    <section class="card"><h2 class="card__title">Current term</h2><p class="small muted mt-2">{% for t in terms %}{% if t.is_current %}{{ t }} ({{ t.starts_on|shortdate }} to {{ t.ends_on|shortdate }}){% endif %}{% endfor %}. The office changes the term, adds batches and moves finished batches to alumni.</p></section>{% endif %}
+    <section class="card">
+      <h2 class="card__title">End of year</h2>
+      {% if promotion %}
+      <p class="small muted mt-2">These batches have finished and can move to alumni. Their active students will be marked graduated.</p>
+      <ul class="rows rows--tight">{% for b in promotion %}<li>{% icon "graduation-cap" %}<span class="row-title">{{ b }}</span></li>{% endfor %}</ul>
+      {% if can_edit %}<form method="post" data-confirm="Move {{ promotion|length }} batch{{ promotion|length|pluralize:'es' }} to alumni and mark their students graduated?" data-confirm-ok="Move to alumni">{% csrf_token %}<input type="hidden" name="action" value="promote"><button class="btn btn--primary mt-3" type="submit">Move to alumni</button></form>{% endif %}
+      {% else %}<p class="small muted mt-2">No batch has finished yet. This becomes available when a batch reaches its end year.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

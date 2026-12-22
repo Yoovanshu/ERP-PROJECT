@@ -1,0 +1,30 @@
+{# One fee record for the office. Needs `r`, `mode` ("schedule", "proofs" or "student"), `today`. Actions swap this row. #}
+<tr id="rec-{{ r.pk }}"{% if flash %} class="flash-in"{% endif %} x-data="{ ask: '' }">
+  {% if mode == "proofs" %}<td style="width:36px">{% if can_write and r.status == "submitted" and r.receipt_id %}<input type="checkbox" name="records" value="{{ r.pk }}" form="bulk-form" aria-label="Select {{ r.student.full_name }}">{% endif %}</td>{% endif %}
+  {% if mode != "student" %}<td><span class="cluster cluster-sm" style="flex-wrap:nowrap"><span class="avatar avatar--sm tone-{{ r.student.colour }}">{{ r.student.full_name|initials }}</span><span><a class="row-link" href="{% url 'fees:student' r.student_id %}">{{ r.student.full_name }}</a><span class="tiny faint" style="display:block">{{ r.student.class_label }}</span></span></span></td>{% endif %}
+  {% if mode != "schedule" %}<td><span class="strong">{{ r.schedule.title }}</span><span class="tiny faint" style="display:block">{{ r.schedule.amount|rupees }}, due {{ r.schedule.due_on|date:"j M" }}</span></td>{% endif %}
+  <td class="num nowrap">{% if r.amount_paid is not None %}{{ r.amount_paid|rupees }}{% if r.amount_differs %}<span class="tiny" style="display:block; color: var(--alert-ink)">{% icon "triangle-alert" size=12 %} Due {{ r.schedule.amount|rupees }}</span>{% endif %}{% else %}<span class="faint">–</span>{% endif %}</td>
+  <td class="small hide-sm">{% if r.paid_on %}{{ r.paid_on|date:"j M Y" }}<span class="tiny faint num" style="display:block">{{ r.txn_ref }}</span>{% else %}<span class="faint">–</span>{% endif %}</td>
+  <td class="small hide-sm">{% if r.receipt_id %}{% if r.receipt|can_open:request.user %}<a href="{% url 'core:stored_file' r.receipt_id %}" target="_blank" rel="noopener">{% icon "file-check" size=14 %} Receipt</a>{% else %}<span class="faint">Receipt kept by the office</span>{% endif %}{% else %}<span class="faint">None</span>{% endif %}</td>
+  {% if mode != "proofs" %}<td>{% if r.is_overdue %}{% chip "overdue" "Overdue" %}{% elif r.status == "waiver_requested" %}{% chip "waiver_requested" "Waiver requested" "lilac" %}{% else %}{% chip r.status r.get_status_display %}{% endif %}</td>{% endif %}
+  <td class="right">
+    {% if can_write %}
+    <form class="cluster cluster-sm" style="justify-content:flex-end" method="post" action="{% url 'fees:decide' r.pk %}" hx-post="{% url 'fees:decide' r.pk %}" hx-target="#rec-{{ r.pk }}" hx-swap="outerHTML">
+      {% csrf_token %}<input type="hidden" name="mode" value="{{ mode }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if r.status == "submitted" %}
+        <template x-if="!ask"><span class="cluster cluster-sm">
+          {% if r.receipt_id %}<button class="btn btn--sm btn--good" name="action" value="verify" type="submit">{% icon "check" size=16 %}Paid</button>
+          {% else %}<button class="btn btn--sm btn--good" type="button" @click="ask = 'verify'" title="No receipt: write why it can be marked paid">{% icon "check" size=16 %}Paid</button>{% endif %}
+          <button class="btn btn--sm" type="button" @click="ask = 'reject'">Not matching</button>
+          <button class="btn btn--sm btn--ghost" type="button" @click="ask = 'waive'">Ask for a waiver</button></span></template>
+      {% elif r.is_open %}
+        <template x-if="!ask"><span class="cluster cluster-sm"><button class="btn btn--sm btn--ghost" type="button" @click="ask = 'verify'">Mark paid</button><button class="btn btn--sm btn--ghost" type="button" @click="ask = 'waive'">Ask for a waiver</button></span></template>
+      {% elif r.status == "waiver_requested" %}<span class="tiny faint">Waiting for the Dean</span>
+      {% elif r.verified_by %}<span class="tiny faint">{{ r.verified_by.first_name }}, {{ r.verified_at|date:"j M" }}</span>{% endif %}
+      <template x-if="ask"><span class="cluster cluster-sm"><input class="input" name="note" required :placeholder="ask === 'reject' ? 'What does not match?' : (ask === 'verify' ? 'Why is no receipt needed?' : 'Reason for the waiver')" style="min-height:34px; width: 220px">
+        <button class="btn btn--sm btn--primary" name="action" :value="ask" type="submit" x-text="ask === 'reject' ? 'Send back' : (ask === 'verify' ? 'Mark paid' : 'Ask the Dean')">Save</button><button class="btn btn--sm btn--ghost" type="button" @click="ask = ''">Cancel</button></span></template>
+    </form>
+    {% elif r.status == "waiver_requested" %}<span class="tiny faint">Waiting for the Dean</span>
+    {% elif r.verified_by %}<span class="tiny faint">{{ r.verified_by.first_name }}, {{ r.verified_at|date:"j M" }}</span>{% endif %}
+  </td>
+</tr>

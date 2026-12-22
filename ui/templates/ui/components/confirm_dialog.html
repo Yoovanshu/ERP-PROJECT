@@ -1,0 +1,11 @@
+{# Any form with data-confirm="Question?" opens this before submitting. #}
+<dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+  <form method="dialog" class="dialog__body">
+    <h3 id="confirm-title" data-confirm-title>Please confirm</h3>
+    <p class="muted" data-confirm-text></p>
+    <div class="dialog__actions">
+      <button value="cancel" class="btn">Go back</button>
+      <button value="ok" class="btn btn--primary" data-confirm-ok autofocus>Confirm</button>
+    </div>
+  </form>
+</dialog>

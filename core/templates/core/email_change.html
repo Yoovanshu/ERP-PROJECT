@@ -1,0 +1,19 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Change my sign-in email{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'core:account' as back %}{% include "ui/components/page_header.html" with title="Change my sign-in email" lead="Two people and the new address must all agree, so nobody can take over your account by changing it." back=back back_label="My account" %}
+<form method="post" class="form card" novalidate>
+  {% csrf_token %}
+  <ol class="small muted mb-3">
+    <li>You ask for the new address here.</li>
+    <li>A Dean or the super admin checks who you are and approves.</li>
+    <li>We send a link to the new address and a notice to the old one.</li>
+    <li>The email changes only when you open the link from the new address. You are then signed out everywhere.</li>
+  </ol>
+  {% include "ui/components/form_errors.html" %}
+  {% field form.new_email hint="Not an address that another account already uses." %}
+  {% field form.reason %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "mail" %}Ask to change my email</button></div>
+</form>
+{% endblock %}

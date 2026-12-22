@@ -1,0 +1,81 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ scholar.student.full_name }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'phd/phd.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{{ back }}">{% icon "chevron-left" size=16 %}{% if coordinator and not supervisor %}Doctoral programme{% else %}My scholars{% endif %}</a>
+    <h1>{{ scholar.student.full_name }}</h1>
+    <p class="lead">PhD in Commerce, batch {{ scholar.student.batch.label }}{% if scholar.registration_date %}, registered {{ scholar.registration_date|fulldate }}{% endif %}.{% if scholar.is_demo %} Demo scholar.{% endif %}</p>
+  </div>
+  <div class="page-head__actions">{% chip scholar.stage scholar.get_stage_display tone="lilac" %}</div>
+</header>
+
+<section class="thesis mb-6">
+  <div>
+    <span class="thesis__label">Tentative title</span>
+    <div class="thesis__title">{{ scholar.tentative_title|default:"Not settled yet" }}</div>
+    <div class="thesis__meta">
+      {% if scholar.research_area %}<span class="tag tone-sky"><span class="dot"></span>{{ scholar.research_area }}</span>{% endif %}
+      <span class="tag tone-neem"><span class="dot"></span>{{ scholar.get_fellowship_display }}</span>
+      {% if scholar.coursework_phase %}<span class="tag tag--outline">{{ scholar.coursework_phase }}</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="grid-main" style="--main: 1.4fr">
+  <section class="card">
+    <h2 class="card__title mb-4">Milestones</h2>
+    <ul class="rows">
+      {% for m in milestones %}
+      <li style="align-items:flex-start">
+        <span class="ms-icon">{% icon m.icon size=18 %}</span>
+        <div class="row-main">
+          <span class="row-title">{{ m.label }}{% if m.is_public %} <span class="tag tone-bougainvillea" style="margin-left:6px">Public</span>{% endif %}</span>
+          <span class="row-meta">{% if m.scheduled_at %}{{ m.scheduled_at|fulldate }}, {{ m.scheduled_at|clock }}{% if m.venue_name %}, {{ m.venue_name }}{% endif %}{% elif m.due_on %}Due {{ m.due_on|fulldate }}{% endif %}{% if m.submitted_at %} · submitted {{ m.submitted_at|shortdate }}{% endif %}</span>
+          {% if m.notes and reads %}<p class="small mt-2" style="white-space: pre-line">{{ m.notes }}</p>{% endif %}
+          {% if m.needs_sign_off and supervisor or m.needs_sign_off and coordinator %}
+          <form method="post" class="mt-3" x-data="{ note: '' }">{% csrf_token %}<input type="hidden" name="milestone" value="{{ m.pk }}">
+            <textarea class="textarea" name="note" rows="2" x-model="note" placeholder="A note for the scholar (needed to send it back)" aria-label="Note for the scholar" style="min-height: 64px"></textarea>
+            <div class="cluster cluster-sm mt-2">
+              {% if m.document_id and reads and m.document|can_open:request.user %}<a class="btn btn--sm btn--ghost" href="{% url 'core:stored_file' m.document_id %}">{% icon "file-down" size=16 %}Read the report</a>{% elif m.document_id %}<span class="faint small">File kept by the supervisors</span>{% endif %}
+              <button class="btn btn--sm btn--good" name="action" value="sign_off" type="submit">{% icon "signature" size=16 %}Sign off</button>
+              <button class="btn btn--sm" name="action" value="send_back" type="submit" :disabled="!note.trim()">{% icon "rotate-ccw" size=16 %}Ask for changes</button>
+            </div>
+          </form>
+          {% elif coordinator and m.kind == "viva" and supervisor and m.status == "scheduled" and m.when and m.when <= today %}
+          <p class="small muted mt-3">{% icon "info" size=14 %} You supervise this scholar, so another PhD coordinator records the viva. The Dean then approves the award.</p>
+          {% elif coordinator and m.status == "scheduled" and m.when and m.when <= today %}
+          <form method="post" class="cluster cluster-sm mt-3">{% csrf_token %}<input type="hidden" name="milestone" value="{{ m.pk }}"><input type="hidden" name="action" value="complete">
+            <input class="input" name="outcome" placeholder="Outcome, e.g. Recommended for award" style="flex: 1 1 220px; min-height: 36px" aria-label="Outcome"><button class="btn btn--sm btn--good" type="submit">{% icon "check" size=16 %}Record as held</button></form>
+          {% if m.kind == "viva" %}<p class="tiny faint mt-2">The degree is awarded after the Dean approves.</p>{% endif %}
+          {% elif m.document_id and reads and m.document|can_open:request.user %}<a class="small mt-2" style="display:inline-block" href="{% url 'core:stored_file' m.document_id %}">Open the file</a>{% elif m.document_id %}<span class="faint small mt-2" style="display:inline-block">File kept by the supervisors</span>{% endif %}
+          {% with award=awards|get_item:m.pk %}{% if award %}<p class="small mt-2">{% icon "graduation-cap" size=14 %} Award: {% if award.status == "pending" %}waiting for the Dean{% elif award.status == "approved" %}approved by {{ award.decided_by.full_name|default:"the Dean" }}, {{ award.decided_at|fulldate }}{% else %}{{ award.get_status_display|lower }}{% if award.decision_note %}: {{ award.decision_note }}{% endif %}{% endif %}.</p>{% endif %}{% endwith %}
+        </div>
+        {% if m.needs_sign_off %}{% chip "submitted" "To sign off" %}{% elif m.is_overdue %}{% chip "overdue" "Overdue" %}{% else %}{% chip m.status m.get_status_display %}{% endif %}
+      </li>
+      {% empty %}<li class="small muted">No milestones recorded yet.</li>{% endfor %}
+    </ul>
+  </section>
+
+  <div class="stack">
+    <section class="card card--wash"><h2 class="card__title mb-4">Journey</h2>{% include "phd/partials/journey.html" %}</section>
+    <section class="card"><h2 class="card__title mb-3">Supervision</h2>{% include "phd/partials/supervisors.html" %}</section>
+    {% if coordinator %}
+    <section class="card" x-data="formState({ kind: '{{ form.kind.value|default:'drc'|escapejs }}' })">
+      <h2 class="card__title mb-3">Schedule a meeting, seminar or viva</h2>
+      <form method="post" class="form" novalidate @change="track($event)">{% csrf_token %}<input type="hidden" name="action" value="schedule">
+        {% include "ui/components/form_errors.html" %}
+        {% field form.kind %}
+        <div class="grid-2" style="--gap: 12px">{% field form.day %}{% field form.time %}</div>
+        {% field form.venue %}
+        <div class="field"><label class="check"><input type="checkbox" name="is_public" value="on" :checked="kind === 'pre_submission'"><span>Show on the website and post a notice</span></label>
+          <div class="field__hint">Pre-submission seminars are open to all. A viva goes on the website only after the Dean approves the award.</div></div>
+        <button class="btn btn--primary" type="submit">{% icon "calendar-plus" %}Schedule</button>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

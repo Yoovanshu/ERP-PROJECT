@@ -1,0 +1,27 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}My scholars{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'phd/phd.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>My scholars</h1><p class="lead">{% if waiting %}{{ waiting }} report{{ waiting|pluralize }} waiting for your sign-off.{% else %}Nothing waiting for your sign-off.{% endif %} Each scholar's journey, next step and reports.</p></div>
+  {% if coordinator %}<div class="page-head__actions"><a class="btn" href="{% url 'phd:office' %}">{% icon "graduation-cap" %}Doctoral programme</a></div>{% endif %}
+</header>
+{% if rows %}
+<ul class="scholar-list" role="list">
+  {% for s in rows %}
+  <li class="scholar-row">
+    <span class="avatar tone-lilac">{{ s.student.full_name|initials }}</span>
+    <div>
+      <a class="scholar-row__name" href="{% url 'phd:scholar' s.pk %}">{{ s.student.full_name }}</a>
+      <div class="scholar-row__title">{{ s.tentative_title|default:s.research_area|truncatechars:90 }}</div>
+      <div class="tiny faint mt-1">{{ s.role }} · {{ s.get_stage_display }}{% if s.next %} · next: {{ s.next.label|lower }}, {{ s.next.when|date:"j M Y" }}{% endif %}</div>
+    </div>
+    {% if s.to_sign %}<a class="btn btn--sm btn--primary" href="{% url 'phd:scholar' s.pk %}">{% icon "signature" size=16 %}Sign off {{ s.to_sign|length }}</a>{% else %}{% chip s.stage s.get_stage_display tone="lilac" %}{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% include "ui/components/empty.html" with icon="graduation-cap" title="No scholars yet" text="When the PhD office records you as a supervisor, your scholars appear here with their reports." tone="lilac" %}
+{% endif %}
+{% endblock %}

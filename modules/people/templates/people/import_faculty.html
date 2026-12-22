@@ -1,0 +1,29 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Import faculty{% endblock %}
+{% block content %}
+{% url 'people:faculty' as back %}{% include "ui/components/page_header.html" with title="Import faculty" lead="Upload a list of new teachers. Each gets a faculty record, an account and the faculty role. Nothing is saved until you check the preview and confirm." back=back back_label="Faculty and staff" %}
+{% if checked %}
+<div class="callout {% if bad %}tone-marigold{% else %}tone-neem{% endif %} mb-5">{% icon "info" %}<div><strong>{{ good }} row{{ good|pluralize }} ready{% if bad %}, {{ bad }} with problems{% endif %}.</strong><p class="small">Nothing has been saved yet. Rows with problems are skipped. Fix them in the file and upload it again, or import the good rows now. New records are not shown on the public directory until you list them in Faculty and staff.{% if hidden %} Every problem is shown first, then a sample of the ready rows ({{ hidden }} more not shown).{% endif %}</p></div></div>
+<div class="table-wrap mb-5"><table class="table table--compact">
+  <thead><tr><th>Line</th><th>Name</th><th>Email</th><th>Designation</th><th>Check</th></tr></thead>
+  <tbody>{% for r in checked %}<tr{% if r.errors %} class="is-flagged"{% endif %}><td class="num">{{ r.line }}</td><td>{{ r.data.title }} {{ r.data.first_name }} {{ r.data.last_name }}</td><td class="small">{{ r.data.email }}</td><td class="small">{{ r.data.designation|default:"" }}</td>
+    <td>{% if r.errors %}<span class="small" style="color:var(--alert-ink)">{{ r.errors|join:" " }}</span>{% elif r.note %}<span class="small muted">{{ r.note }}</span>{% else %}{% chip "valid" "Ready" %}{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<form method="post" class="cluster">{% csrf_token %}<input type="hidden" name="confirm" value="1">
+  <label class="check"><input type="checkbox" name="send_invites" {% if send_invites %}checked{% endif %}><span>Ask for a sign-in link for each person (sent in the background)</span></label>
+  <button class="btn btn--primary" type="submit" {% if not good %}disabled{% endif %}>{% icon "check" %}Import {{ good }} teacher{{ good|pluralize }}</button>
+  <a class="btn btn--ghost" href="{% url 'people:import_faculty' %}">Start again</a>
+</form>
+{% else %}
+<form method="post" enctype="multipart/form-data" class="card form form--wide">{% csrf_token %}
+  {% field form.file %}{% field form.send_invites %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "eye" %}Preview import</button><a class="btn btn--ghost" href="?template=1">{% icon "download" %}Download the template</a></div>
+</form>
+<p class="small muted mt-4">Designation can be a word such as Professor or Associate Professor. Teachers who already have an account, students, staff members and accounts with a staff role are refused with a reason. Sign-in links go out in the background.</p>
+{% if runs %}
+<section class="card mt-6"><h2 class="card__title mb-3">Earlier imports</h2>
+  <ul class="rows rows--tight">{% for run in runs %}<li><div class="row-main"><a class="row-link" href="{% url 'people:import_run' run.pk %}">{{ run.created_at|fulldate }}</a><span class="row-meta">{{ run.created_count }} new, {{ run.updated_count }} linked. See who has set a password.</span></div></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ body.name }}{% endblock %}
+{% block content %}
+{% url 'bookings:bodies' as back %}{% include "ui/components/page_header.html" with title=body.name lead=body.description back=back back_label="Student bodies" %}
+<div class="grid-2" style="align-items:start">
+  <div class="stack">
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">Members</h2><span class="small muted">Office bearers can book halls</span></div>
+      <ul class="rows">{% for m in members %}<li><span class="avatar avatar--sm tone-{{ m.student|tone }}">{{ m.student.full_name|initials }}</span><div class="row-main"><span class="row-title">{{ m.student.full_name }}</span><span class="row-meta">{{ m.get_position_display }}, {{ m.student.programme.short_name }} {{ m.student.batch.label }}</span></div>
+        {% if m.is_office_bearer %}{% chip "active" "Office bearer" %}{% endif %}
+        <form method="post" data-confirm="End {{ m.student.full_name }}'s membership?">{% csrf_token %}<input type="hidden" name="action" value="end"><input type="hidden" name="membership" value="{{ m.pk }}"><button class="btn btn--sm btn--ghost" type="submit">End</button></form></li>
+      {% empty %}<li class="muted">No members yet.</li>{% endfor %}</ul>
+      <form method="post" class="cluster mt-4">{% csrf_token %}<input type="hidden" name="action" value="member">
+        <select class="select" name="student" aria-label="Student" style="flex:1 1 220px">{% for s in candidates %}<option value="{{ s.pk }}">{{ s.full_name }}, {{ s.programme.short_name }} {{ s.batch.label }}</option>{% endfor %}</select>
+        <select class="select" name="position" aria-label="Position">{% for key, label in positions %}<option value="{{ key }}" {% if key == "member" %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button class="btn btn--primary" type="submit">Add</button>
+      </form>
+    </section>
+    <section class="card"><h2 class="card__title mb-3">Recent bookings</h2>
+      <ul class="rows rows--tight">{% for b in bookings %}<li><div class="row-main"><a class="row-title" href="{% url 'bookings:detail' b.pk %}">{{ b.title }}</a><span class="row-meta">{{ b.venue.name }}, {{ b.starts_at|shortdate }}</span></div>{% chip b.status b.get_status_display %}</li>{% empty %}<li class="muted small">None yet.</li>{% endfor %}</ul>
+    </section>
+  </div>
+  <form method="post" class="card form">{% csrf_token %}
+    <h2 class="card__title">Details</h2>
+    {% field form.name %}<div class="form-row">{% field form.kind %}{% field form.tone %}</div>{% field form.faculty_advisor %}{% field form.programmes %}{% field form.description %}
+    <div class="form-row">{% field form.email %}{% field form.website %}</div>{% field form.is_public %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">Save</button></div>
+  </form>
+</div>
+{% endblock %}

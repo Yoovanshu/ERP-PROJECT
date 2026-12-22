@@ -1,0 +1,46 @@
+/* Placements: the public story per programme. Builds on ui/css/base.css tokens. */
+
+.pl-hero { background: radial-gradient(1000px 420px at 90% -10%, var(--marigold-100), transparent 60%), radial-gradient(900px 400px at -10% 120%, var(--bougainvillea-50), transparent 60%); }
+
+/* Programme switcher */
+.pl-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; border-radius: var(--r-pill); background: var(--wash); width: fit-content; max-width: 100%; }
+.pl-tabs button { border: 0; background: transparent; padding: 10px 18px; border-radius: var(--r-pill); font: inherit; font-weight: 650; color: var(--ink-soft); cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2), box-shadow var(--dur-2); }
+.pl-tabs button:hover { color: var(--ink); }
+.pl-tabs button[aria-selected="true"] { background: var(--card); color: var(--tone-ink); box-shadow: var(--shadow-rest), 0 0 0 1.5px var(--tone-100); }
+.pl-tabs .dot { display: inline-block; margin-right: 8px; vertical-align: 1px; }
+
+.pl-panel { animation: pl-in 520ms var(--ease-out) both; }
+@keyframes pl-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Big numbers */
+.pl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
+.pl-stat { position: relative; padding: var(--s5); border-radius: var(--r-panel); background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+.pl-stat::after { content: ""; position: absolute; right: -40px; bottom: -40px; width: 120px; height: 120px; border-radius: 50%; background: var(--tone-50); }
+.pl-stat__value { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 6px; font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(2.2rem, 1.5rem + 2.6vw, 3.6rem); letter-spacing: -0.045em; line-height: 1; color: var(--tone-ink); }
+.pl-stat__value small { font-size: 0.38em; letter-spacing: 0; font-weight: 650; color: var(--ink-soft); }
+.pl-stat__label { position: relative; z-index: 1; margin-top: 10px; font-weight: 600; }
+.pl-stat__hint { position: relative; z-index: 1; font-size: var(--step--1); color: var(--ink-soft); margin-top: 2px; }
+.pl-stat .ring { position: absolute; right: 18px; top: 18px; z-index: 1; }
+@media (max-width: 900px) { .pl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .pl-stats { grid-template-columns: 1fr; } }
+
+.pl-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--s4); margin-top: var(--s4); align-items: start; }
+.pl-chart { padding: var(--s5); border-radius: var(--r-panel); background: var(--card); border: 1px solid var(--line); }
+.pl-chart h3 { font-size: var(--step-1); margin-bottom: var(--s4); }
+
+/* Recruiters ticker: two copies of the list slide left forever; hover pauses it. */
+.marquee { position: relative; overflow: hidden; padding-block: 6px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee__track { display: flex; gap: 12px; width: max-content; animation: marquee var(--marquee-time, 40s) linear infinite; }
+.marquee:hover .marquee__track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.recruiter { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); white-space: nowrap; font-weight: 650; }
+.recruiter__mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--tone-50); color: var(--tone-ink); font-size: 0.8rem; font-weight: 750; }
+.recruiter small { color: var(--ink-faint); font-weight: 600; }
+.no-motion .marquee__track { animation: none; flex-wrap: wrap; width: auto; }
+.no-motion .marquee { -webkit-mask-image: none; mask-image: none; }
+.no-motion .marquee__track [aria-hidden="true"] { display: none; }
+
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--s4); }

@@ -1,0 +1,13 @@
+{# One waiver request. Needs `w` (FeeWaiver) and `can_decide`. A decision swaps this card (`done`, `error`). #}
+<article class="card card--tone tone-lilac{% if done %} pop-in{% endif %}" id="waiver-{{ w.pk }}">
+  <div class="split">
+    <div>
+      <a class="row-title" href="{% url 'fees:student' w.record.student_id %}" style="font-size:1.08rem">{{ w.record.student.full_name }}</a>
+      <p class="small muted">{{ w.record.student.class_label }}. {{ w.record.schedule.title }}, {{ w.record.schedule.amount|rupees }}, due {{ w.record.schedule.due_on|fulldate }}.</p>
+      <p class="small mt-2"><strong>Reason:</strong> {{ w.reason }}</p>
+      <p class="tiny faint mt-2">Asked by {{ w.requested_by.full_name }}, {{ w.created_at|fulldate }}.</p>
+    </div>
+    {% if error %}<span class="chip chip--bad">{{ error }}</span>{% elif w.status != "pending" %}{% chip w.status w.get_status_display %}{% else %}<span class="small muted">Waiting for the Dean</span>{% endif %}
+  </div>
+  {% if can_decide %}<div class="mt-4">{% url 'fees:waiver_decide' w.pk as decide_url %}{% include "core/partials/approval_actions.html" with action_url=decide_url target_prefix="waiver-" target_id=w.pk %}</div>{% endif %}
+</article>

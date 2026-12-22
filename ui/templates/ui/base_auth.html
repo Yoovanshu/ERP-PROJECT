@@ -1,0 +1,18 @@
+{% extends "ui/base.html" %}
+{% load static %}
+{% block styles %}<link rel="stylesheet" href="{% static 'ui/css/auth.css' %}">{% endblock %}
+{% block body %}
+<div class="auth">
+  <aside class="auth__art">
+    {% include "ui/components/brand.html" with slot="signin" note=True %}
+    <div class="mosaic--animate">{% mosaic 7 6 %}</div>
+    <p class="auth__quote">{% block quote %}Sixty years of commerce at the Delhi School of Economics.<span>One sign-in for students, faculty and the department office.</span>{% endblock %}</p>
+  </aside>
+  <main class="auth__panel" id="main">
+    <div class="auth__theme">{% include "ui/components/theme_toggle.html" %}</div>
+    <div class="auth__card">
+      {% block card %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

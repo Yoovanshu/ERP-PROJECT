@@ -1,0 +1,45 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Book a hall{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Book a hall" lead="Tell us when and how many people. We show the halls that are free and big enough, and hold yours while it is approved." %}
+<div class="book">
+  <form method="get" class="card form book__find">
+    <h2 class="card__title">1. When and how big</h2>
+    {% field find.date %}
+    <div class="form-row">{% field find.start %}{% field find.end %}</div>
+    {% field find.attendance %}
+    {% field find.facilities %}
+    <div class="form-actions"><button class="btn btn--primary btn--block" type="submit">{% icon "search" %}Find free halls</button></div>
+    {% if not bodies and not faculty %}<p class="small muted">You are not an office bearer of any student body yet.</p>{% endif %}
+  </form>
+  <div class="stack">
+    {% if window %}
+      <h2 class="card__title">2. Choose a hall <span class="muted small">{{ window.0|fulldate }}, {{ window.0|clock }} to {{ window.1|clock }}</span></h2>
+      {% for r in results %}
+      <article class="card hall-option{% if chosen and chosen.pk == r.venue.pk %} is-chosen{% endif %}">
+        <div class="split">
+          <div><h3 style="font-size:1.1rem">{{ r.venue.name }}</h3><p class="small muted">{{ r.venue.get_kind_display }}, {{ r.venue.capacity }} seats{% for f in r.venue.facility_labels %}, {{ f|lower }}{% endfor %}</p></div>
+          {% if r.problems %}<span class="chip chip--warn">Check the rules</span>{% elif chosen and chosen.pk == r.venue.pk %}{% chip "confirmed" "Selected" %}{% else %}<a class="btn btn--sm btn--tone tone-neem" href="?{{ request.GET.urlencode }}&venue={{ r.venue.pk }}#details">Choose</a>{% endif %}
+        </div>
+        {% if r.problems %}<p class="small mt-2" style="color:var(--marigold-ink)">{{ r.problems|join:" " }}</p>{% endif %}
+      </article>
+      {% empty %}
+      {% include "ui/components/empty.html" with icon="door-open" title="Nothing free that fits" text="Try another time, fewer facilities, or a smaller group." tone="marigold" %}
+      {% endfor %}
+      {% if form %}
+      <form method="post" class="card form form--wide pop-in" id="details" novalidate>{% csrf_token %}
+        <h2 class="card__title">3. About the {{ form.kind.value|default:"event" }} in {{ chosen.name }}</h2>
+        {% include "ui/components/form_errors.html" %}
+        {% field form.title %}
+        <div class="form-row">{% field form.kind %}{% field form.body %}</div>
+        {% field form.description %}{% field form.equipment %}{% field form.guests %}{% field form.public_listing %}
+        <div class="callout tone-marigold">{% icon "hourglass" %}<p class="small">{{ chosen.name }} will be held for you straight away. It is confirmed once {% if faculty %}the office approves{% else %}your faculty advisor and the office approve{% endif %}. If nobody decides within two days, the hold lapses.</p></div>
+        <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit">{% icon "send" %}Request {{ chosen.name }}</button></div>
+      </form>
+      {% endif %}
+    {% else %}
+      {% include "ui/components/empty.html" with icon="calendar-plus" title="Start with a time" text="Choose a date, a time and how many people are coming." tone="sky" %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

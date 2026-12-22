@@ -1,0 +1,20 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Student bodies{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Student bodies" lead="Councils, committees, cells and clubs. Office bearers can book halls for their body; the faculty advisor approves first." %}
+<div class="grid-2" style="align-items:start">
+  <div class="grid-2" style="--gap:16px">
+    {% for b in rows %}
+    <a class="card card--link card--tone tone-{{ b.tone }}" href="{% url 'bookings:body' b.pk %}">
+      <strong>{{ b.name }}</strong><span class="small muted" style="display:block">{{ b.get_kind_display }}{% if b.faculty_advisor %}, advisor {{ b.faculty_advisor.display_name }}{% endif %}</span>
+      <span class="small" style="display:block;margin-top:8px">{{ b.memberships.all|length }} members{% if b.is_demo %}, demo{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+  <form method="post" class="card form">{% csrf_token %}
+    <h2 class="card__title">Add a student body</h2>
+    {% field form.name %}<div class="form-row">{% field form.kind %}{% field form.tone %}</div>{% field form.faculty_advisor %}{% field form.programmes %}{% field form.description %}{% field form.is_public %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">Add body</button></div>
+  </form>
+</div>
+{% endblock %}

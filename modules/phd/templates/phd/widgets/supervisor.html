@@ -1,0 +1,4 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "graduation-cap" %}My scholars</h2><a class="widget__more" href="{% url 'phd:supervision' %}">All {{ count }}</a></div>
+{% if to_sign %}
+<ul class="rows rows--tight">{% for m in to_sign %}<li><span class="avatar avatar--sm tone-lilac">{{ m.scholar.student.full_name|initials }}</span><div class="row-main"><a class="row-title" href="{% url 'phd:scholar' m.scholar_id %}">{{ m.scholar.student.full_name }}</a><span class="row-meta">{{ m.label }}, sent {{ m.submitted_at|shortdate }}</span></div><a class="btn btn--sm btn--primary" href="{% url 'phd:scholar' m.scholar_id %}">Sign off</a></li>{% endfor %}</ul>
+{% else %}<p class="small muted">Nothing waiting for your sign-off.</p>{% endif %}

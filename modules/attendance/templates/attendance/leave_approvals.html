@@ -1,0 +1,32 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Leave requests{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Leave requests</h1>
+  <p class="lead">{% if office_read %}Duty and medical leave across every programme. The programme coordinator of each student decides; you read the requests.{% else %}Duty and medical leave waiting for you. Approving marks every class in those dates as on duty or medical, so no one edits registers by hand.{% endif %}</p></div></header>
+{% if rows %}
+<div class="stack">{% for l in rows %}
+  <article class="card card--tone tone-{% if l.kind == 'medical' %}lilac{% else %}sky{% endif %}">
+    <div class="split"><div><h2 class="card__title">{{ l.student.full_name }}</h2><p class="small muted mt-2">{{ l.student.class_label }} · <span class="num">{{ l.ref_no }}</span> · asked {{ l.created_at|timesince }} ago</p></div>
+      <span class="tag">{{ l.get_kind_display }}</span></div>
+    <dl class="kv mt-4">
+      <dt>Dates</dt><dd>{{ l.from_date|fulldate }}{% if l.to_date != l.from_date %} to {{ l.to_date|fulldate }}{% endif %}</dd>
+      <dt>Reason</dt><dd>{{ l.reason }}</dd>
+      <dt>Evidence</dt><dd>{% if l.evidence_id %}{% if l.evidence|can_open:request.user %}<a href="{% url 'core:stored_file' l.evidence_id %}" target="_blank" rel="noopener">{% icon "file-check" size=16 %} Open the letter</a>{% else %}<span class="faint">Letter kept by the office</span>{% endif %}{% else %}<span class="faint">None attached</span>{% endif %}</dd>
+    </dl>
+    <div class="mt-5" id="leave-{{ l.pk }}">{% url 'attendance:leave_decide' l.pk as decide_url %}{% include "core/partials/approval_actions.html" with action_url=decide_url target_prefix="leave-" target_id=l.pk %}</div>
+  </article>
+{% endfor %}</div>
+{% elif not watching %}
+{% include "ui/components/empty.html" with icon="inbox" title="Nothing waiting" text="New duty and medical leave requests from your programmes appear here." tone="sky" %}
+{% endif %}
+{% if watching %}
+<section class="{% if rows %}mt-7{% endif %}"><h2 class="card__title mb-3">Waiting for the programme coordinators</h2>
+  <ul class="rows">{% for l in watching %}<li><div class="row-main"><span class="row-title">{{ l.student.full_name }}, {{ l.get_kind_display|lower }}</span><span class="row-meta">{{ l.student.programme.short_name }} · {{ l.from_date|date:"j M" }}{% if l.to_date != l.from_date %} to {{ l.to_date|date:"j M" }}{% endif %} · {{ l.ref_no }} · asked {{ l.created_at|timesince }} ago</span></div>{% chip l.status l.get_status_display %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if recent %}
+<section class="mt-7"><h2 class="card__title mb-3">Recently decided</h2>
+  <ul class="rows">{% for l in recent %}<li><div class="row-main"><span class="row-title">{{ l.student.full_name }}, {{ l.get_kind_display|lower }}</span><span class="row-meta">{{ l.from_date|date:"j M" }}{% if l.to_date != l.from_date %} to {{ l.to_date|date:"j M" }}{% endif %} · {{ l.ref_no }}</span></div>{% chip l.status l.get_status_display %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

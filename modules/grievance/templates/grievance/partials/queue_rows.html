@@ -1,0 +1,16 @@
+{% if page.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Grievance</th><th>Due</th><th class="hide-sm">From</th><th class="hide-sm">Status</th><th class="hide-sm">With</th></tr></thead>
+  <tbody>{% for g in page %}
+  <tr class="{% if g.is_overdue %}is-overdue{% elif g.is_open and g.due_on == today %}is-today{% endif %}">
+    <td><div class="gv-row-title"><span class="gv-icon tone-{{ g.tone }}">{% icon g.icon %}</span><div><a class="row-link strong" href="{% url 'grievance:ticket' g.pk %}">{{ g.subject|truncatechars:70 }}</a><div class="tiny faint"><span class="num">{{ g.ticket_no }}</span> · {{ g.get_category_display }}</div></div></div></td>
+    <td class="nowrap">{% if g.is_open and g.due_on %}{% if g.due_on < today %}<span class="due due--late">{% icon "triangle-alert" size=14 %}{{ g.due_on|date:"D j M" }}</span>{% elif g.due_on == today %}<span class="due due--today">{% icon "clock" size=14 %}Today</span>{% else %}<span class="due">{{ g.due_on|date:"D j M" }}</span>{% endif %}{% else %}<span class="small muted">{{ g.updated_at|date:"j M" }}</span>{% endif %}</td>
+    <td class="small hide-sm">{% if g.is_anonymous %}<span class="anon">{% icon "eye-off" size=14 %}Anonymous</span>{% else %}{{ g.name|default:"–" }}{% endif %}</td>
+    <td class="hide-sm">{% chip g.status g.get_status_display %}</td>
+    <td class="small hide-sm">{% if g.assigned_to %}{{ g.assigned_to.first_name }}{% else %}<span class="faint">No one yet</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}
+{% else %}
+{% include "ui/components/empty.html" with icon="scale" title="Nothing here" text="No grievances match. New ones appear here with the date they must be answered by." tone="neem" %}
+{% endif %}

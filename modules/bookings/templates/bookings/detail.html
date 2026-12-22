@@ -1,0 +1,49 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ b.title }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% if mine %}{% url 'bookings:mine' %}{% else %}{% url 'bookings:approvals' %}{% endif %}">{% icon "chevron-left" size=16 %}Hall requests</a>
+    <h1>{{ b.title }}</h1>
+    <p class="lead">{{ b.venue.name }}, {{ b.starts_at|fulldate }}, {{ b.starts_at|clock }} to {{ b.ends_at|clock }}.</p>
+  </div>
+  <div class="page-head__actions">{% if b.status == "pending" %}<span class="chip chip--warn chip--live">Held, waiting for approval</span>{% else %}{% chip b.status b.get_status_display %}{% endif %}</div>
+</header>
+<div class="grid-2" style="align-items:start">
+  <section class="card">
+    <dl class="kv">
+      <dt>Reference</dt><dd class="num">{{ b.ref_no }}</dd>
+      <dt>Organised by</dt><dd>{% if b.body %}{{ b.body.name }}{% else %}{{ b.requester.full_name }}{% endif %}</dd>
+      <dt>Asked by</dt><dd>{{ b.requester.full_name }}</dd>
+      <dt>Kind</dt><dd>{{ b.get_kind_display }}</dd>
+      <dt>People expected</dt><dd class="num">{{ b.expected_attendance }}</dd>
+      <dt>Set-up and clearing</dt><dd>{{ b.setup_minutes }} minutes before, {{ b.teardown_minutes }} after</dd>
+      {% if b.equipment %}<dt>Equipment</dt><dd>{{ b.equipment|join:", " }}</dd>{% endif %}
+      {% if b.external_guests %}<dt>Guests</dt><dd>{% for g in b.external_guests %}{{ g.name }}{% if g.organisation %} ({{ g.organisation }}){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</dd>{% endif %}
+      <dt>Public listing</dt><dd>{% if b.public_listing %}Yes, once approved{% else %}No{% endif %}</dd>
+      {% if b.hold_expires_at and b.status == "pending" %}<dt>Hold lapses</dt><dd>{{ b.hold_expires_at|fulldate }}, {{ b.hold_expires_at|clock }}</dd>{% endif %}
+    </dl>
+    {% if b.description %}<p class="mt-4">{{ b.description }}</p>{% endif %}
+    {% if b.decision_note %}<div class="callout tone-marigold mt-4">{% icon "message-square" %}<p>{{ b.decision_note }}</p></div>{% endif %}
+    {% if mine and b.status in "pending,returned,approved" and not past %}
+    <form method="post" class="mt-5" data-confirm="Cancel this request? The hall will be released for others." data-confirm-ok="Cancel request">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="btn btn--danger" type="submit">Cancel request</button></form>
+    {% endif %}
+  </section>
+  <div class="stack">
+    <section class="card"><h2 class="card__title mb-4">Approval</h2>{% include "ui/components/steps.html" with rows=b.approval_progress %}
+      {% if can_act %}<div class="mt-5" id="decide-{{ b.pk }}">{% url 'bookings:decide' b.pk as decide_url %}{% include "core/partials/approval_actions.html" with action_url=decide_url target_prefix="decide-" target_id=b.pk %}</div>{% endif %}
+    </section>
+    {% if mine and past and b.status == "approved" %}
+    <section class="card">
+      <h2 class="card__title mb-3">After the event</h2>
+      {% if b.report %}<p class="small muted">Report sent: {{ b.report.actual_attendance }} people came.</p><p class="mt-2">{{ b.report.summary }}</p>
+      {% else %}
+      <form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}<input type="hidden" name="action" value="report">
+        {% field report_form.attendance %}{% field report_form.summary %}{% field report_form.photos %}
+        <div class="form-actions"><button class="btn btn--primary" type="submit">Send report</button></div>
+      </form>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

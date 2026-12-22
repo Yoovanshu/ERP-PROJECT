@@ -1,0 +1,6 @@
+{% comment %}
+  A video, or what stands in for it. Needs: video (a VideoView or None). A real video shows to everyone. An empty slot shows an editor-only placeholder and visitors
+  see nothing at all (the caller decides whether to print a heading). Optional: hint (what to tell the editor), compact, video_link and video_link_label (where the note points).
+{% endcomment %}
+{% if video %}{% include "website/partials/video.html" %}
+{% elif brand.can_edit %}{% include "website/partials/slot_placeholder.html" with compact=compact title="Video: a video goes here" size=hint|default:"An uploaded MP4 or WebM file, or a YouTube or Vimeo link, with a poster picture 1280 by 720 pixels. If a video was chosen already, its file or poster may be missing: open it in Videos and add it again." link=video_link link_label=video_link_label %}{% endif %}

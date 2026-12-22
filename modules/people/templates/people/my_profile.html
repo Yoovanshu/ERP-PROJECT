@@ -1,0 +1,11 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}My public profile{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>My public profile</h1><p class="lead">What visitors see on your page in the faculty directory.</p></div>
+{% if person.is_public and not person.is_demo %}<div class="page-head__actions"><a class="btn" href="{{ person.get_absolute_url }}">{% icon "external-link" %}View my page</a></div>{% endif %}</header>
+<form method="post" enctype="multipart/form-data" class="card form form--wide" novalidate>{% csrf_token %}
+  {% field form.bio %}{% field form.areas_text %}{% field form.orcid %}{% field form.publications_text %}{% field form.photo hint="Square, at least 400 pixels. It appears on your public page." %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">Save profile</button></div>
+</form>
+{% endblock %}

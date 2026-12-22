@@ -1,0 +1,39 @@
+# LOAD-TEST STACK ONLY. An override of compose.prod.yaml that turns the production stack into a place where the load test (scripts/load/locustfile.py) may sign in:
+#   docker compose -f compose.prod.yaml -f scripts/load/compose.load.yaml up -d --build --scale web=3
+#   docker compose -f compose.prod.yaml -f scripts/load/compose.load.yaml exec web python manage.py seed_demo
+#   docker compose -f compose.prod.yaml -f scripts/load/compose.load.yaml exec web python manage.py seed_load_users --students 2600 --faculty 60 --office 25
+# What it changes, and why it must never be used for the real site:
+#   * the project is called fcb-load, so it has its own volumes and can never attach to the production data (the production project is fcb-digital-campus);
+#   * DEMO_MODE is on, so seed_demo and seed_load_users may run and every demo account has a known password;
+#   * office staff need no two-step code (REQUIRE_TWO_STEP_FOR_STAFF off), because the load test signs in as office staff;
+#   * email is printed to the log (the console backend of .env.example), which production refuses unless ALLOW_CONSOLE_EMAIL_IN_PRODUCTION says on purpose that
+#     this is a test stack: the load test needs no mail relay and must never send a real email;
+#   * each web container runs LOAD_WEB_CONCURRENCY Gunicorn workers (3): with 3 containers that is 9 = 2 x 4 CPUs + 1, which is what a 4-CPU machine can use;
+#   * PgBouncer lets the user fcb read its admin console (SHOW POOLS), which scripts/load/sample_stack.py samples.
+# Needs .env as for production (SECRET_KEY, FIELD_ENCRYPTION_KEY, POSTGRES_PASSWORD, SITE_DOMAIN=localhost, SITE_URL=https://localhost, CSRF_TRUSTED_ORIGINS=https://localhost,
+# ALLOWED_HOSTS=localhost); use fresh throw-away secrets. Stop it with `down` WITHOUT -v when you are done: nothing here deletes a volume.
+name: fcb-load
+
+x-load-environment: &load-environment
+  DEMO_MODE: "true"
+  ALLOW_DEMO_MODE_IN_PRODUCTION: "true"         # production settings refuse DEMO_MODE without it (config/settings/prod.py)
+  ALLOW_CONSOLE_EMAIL_IN_PRODUCTION: "true"     # production settings refuse a backend that only prints email without it (config/settings/prod.py)
+  REQUIRE_TWO_STEP_FOR_STAFF: "false"
+
+services:
+  web:
+    environment:
+      <<: *load-environment
+      WEB_CONCURRENCY: ${LOAD_WEB_CONCURRENCY:-3}
+  worker:
+    environment:
+      <<: *load-environment
+  jobs:
+    environment:
+      <<: *load-environment
+  migrate:
+    environment:
+      <<: *load-environment
+  pgbouncer:
+    environment:
+      ADMIN_USERS: ${DB_APP_USER:-fcb}

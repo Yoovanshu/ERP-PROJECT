@@ -1,0 +1,13 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{% if person %}{{ person }}{% else %}Add staff member{% endif %}{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'people:faculty' as back %}{% if person %}{% include "ui/components/page_header.html" with title=person.full_name back=back back_label="Faculty and staff" %}{% else %}{% include "ui/components/page_header.html" with title="Add staff member" back=back back_label="Faculty and staff" %}{% endif %}
+<form method="post" class="card form form--wide" novalidate>{% csrf_token %}
+  <div class="form-row">{% field form.title %}{% field form.full_name %}</div>
+  <div class="form-row">{% field form.designation %}{% field form.employment %}</div>
+  <div class="form-row">{% field form.email %}{% field form.sort_order %}</div>
+  {% field form.is_public %}
+  {% if can_change %}<div class="form-actions"><button class="btn btn--primary" type="submit">Save</button></div>{% else %}<p class="small muted">You can read this record. The office changes it.</p>{% endif %}
+</form>
+{% endblock %}

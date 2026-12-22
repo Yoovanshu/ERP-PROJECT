@@ -1,0 +1,15 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Your recovery codes{% endblock %}
+{% block card %}
+<div>
+  <h1>{% if first_time %}Two-step sign-in is on{% else %}Your new recovery codes{% endif %}</h1>
+  <p class="lead mt-2">Save these {{ codes|length }} recovery codes now. If you lose your phone, each code lets you sign in once. This is the only time they are shown.</p>
+</div>
+<div class="callout tone-marigold">{% icon "triangle-alert" %}<div>Keep them away from your phone: on paper, or in a password manager. Anyone who has a code and your password can sign in as you.{% if not first_time %} Your older codes no longer work.{% endif %}</div></div>
+<ol class="recovery-codes" aria-label="Recovery codes">{% for code in codes %}<li>{{ code }}</li>{% endfor %}</ol>
+<div class="cluster no-print">
+  <a class="btn" download="fcb-recovery-codes.txt" href="data:text/plain;charset=utf-8,{{ file_text|urlencode }}">{% icon "download" size=16 %}Download as a text file</a>
+  <button class="btn" type="button" data-print>{% icon "printer" size=16 %}Print</button>
+</div>
+<a class="btn btn--primary btn--lg btn--block no-print" href="{% url 'core:account' %}">I have saved my codes</a>
+{% endblock %}

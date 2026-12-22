@@ -1,0 +1,19 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Approval chains{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Approval chains" lead="Who approves what, in order. A request moves to the next step only when the current one approves." %}
+<div class="grid-2">
+  {% for p in policies %}
+  <a class="card card--link" href="{% url 'core:settings_approval_policy' p.pk %}">
+    <div class="card__head"><h2 class="card__title">{{ p.name }}</h2>{% icon "chevron-right" size=18 %}</div>
+    <p class="small muted mb-4">{{ p.description }}</p>
+    <ol class="steps">
+      {% for s in p.steps.all %}<li class="is-todo"><span class="step__mark"><span class="small strong">{{ s.order }}</span></span><div><div class="step__title">{{ s.label }}</div><div class="step__meta">{{ s.role.name }}{% if s.scope != "any" %}, {{ s.get_scope_display|lower }}{% endif %}</div></div></li>
+      {% empty %}<li class="muted small">No steps: requests are approved straight away.</li>{% endfor %}
+    </ol>
+  </a>
+  {% empty %}
+  {% include "ui/components/empty.html" with icon="route" title="No chains yet" text="Run the demo data or add a chain from the maintainer admin." %}
+  {% endfor %}
+</div>
+{% endblock %}

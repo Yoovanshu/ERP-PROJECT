@@ -1,0 +1,70 @@
+{% extends "ui/base_public.html" %}
+{% load static %}
+{% block title %}Placements{% endblock %}
+{% block description %}Placement figures for the MBA and M.Com programmes at the Department of Commerce, Delhi School of Economics: students placed, packages, sectors and recruiters.{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'placements/placements.css' %}">{% endblock %}
+{% block content %}
+<section class="pl-hero">
+  <div class="wrap pagehead">
+    <h1>Where our graduates go</h1>
+    <p class="lead">Each programme's placement season in numbers: how many took part, how many were placed, what they were offered and where. Figures are totals for a season. The department never publishes individual offers.</p>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom: clamp(56px, 8vw, 110px)" {% if stories %}x-data="{ tab: '{{ stories.0.programme.code }}' }"{% endif %}>
+  {% if demo %}<div class="callout tone-marigold mb-6">{% icon "info" %}<div><strong>Illustrative figures</strong><p>The numbers, sectors and recruiter names below are demo data that show how this page works. They are not the department's placement results. The placement teams add real figures in the portal, and nothing appears here until the office publishes it.</p></div></div>{% endif %}
+
+  {% if stories %}
+  <div class="pl-tabs mb-6" role="tablist" aria-label="Programme">
+    {% for s in stories %}<button type="button" role="tab" class="tone-{{ s.programme.colour }}" :aria-selected="tab === '{{ s.programme.code }}'" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" @click="tab = '{{ s.programme.code }}'"><span class="dot"></span>{{ s.programme.short_name }}</button>{% endfor %}
+  </div>
+
+  {% for s in stories %}
+  <div class="pl-panel tone-{{ s.programme.colour }}" role="tabpanel" aria-label="{{ s.programme.name }}" x-show="tab === '{{ s.programme.code }}'" {% if not forloop.first %}x-cloak{% endif %}>
+    <header class="split mb-4"><h2>{{ s.programme.name }}, {{ s.latest.label }}</h2>{% if s.latest.notes %}<span class="small muted">{{ s.latest.notes }}</span>{% endif %}</header>
+    <div class="pl-stats">
+      <div class="pl-stat tone-{{ s.programme.colour }}">
+        {% include "ui/components/ring.html" with value=s.latest.placed_percent label="" tone=s.programme.colour size=56 aria="Share placed" %}
+        <div class="pl-stat__value"><span class="num" data-count="{{ s.latest.placed_percent }}">{{ s.latest.placed_percent }}</span><small>%</small></div>
+        <div class="pl-stat__label">Placed</div><div class="pl-stat__hint">{{ s.latest.placed }} of {{ s.latest.eligible }} who took part</div>
+      </div>
+      <div class="pl-stat tone-lilac">
+        <div class="pl-stat__value"><small>₹</small><span class="num" data-count="{{ s.latest.median_ctc|default:0 }}" data-decimals="1">{{ s.latest.median_ctc|floatformat:1|default:"–" }}</span><small>lakh</small></div>
+        <div class="pl-stat__label">Median package</div><div class="pl-stat__hint">{% if s.median_change is not None %}{% if s.median_change >= 0 %}Up{% else %}Down{% endif %} {{ s.median_change|floatformat:1|cut:"-" }}% on the season before{% else %}Per year, cost to company{% endif %}</div>
+      </div>
+      <div class="pl-stat tone-sky">
+        <div class="pl-stat__value"><small>₹</small><span class="num" data-count="{{ s.latest.average_ctc|default:0 }}" data-decimals="1">{{ s.latest.average_ctc|floatformat:1|default:"–" }}</span><small>lakh</small></div>
+        <div class="pl-stat__label">Average package</div><div class="pl-stat__hint">Per year, cost to company</div>
+      </div>
+      <div class="pl-stat tone-bougainvillea">
+        <div class="pl-stat__value"><small>₹</small><span class="num" data-count="{{ s.latest.highest_ctc|default:0 }}" data-decimals="1">{{ s.latest.highest_ctc|floatformat:1|default:"–" }}</span><small>lakh</small></div>
+        <div class="pl-stat__label">Highest package</div><div class="pl-stat__hint">Domestic offers</div>
+      </div>
+    </div>
+
+    <div class="pl-charts">
+      <div class="pl-chart"><h3>Placed, season by season</h3>{% columns s.placed_rows height=170 %}</div>
+      <div class="pl-chart"><h3>Median package, lakh a year</h3>{% columns s.median_rows height=170 %}</div>
+      {% if s.sectors %}<div class="pl-chart"><h3>Where they went</h3>{% donut s.sectors size=150 stroke=18 label=s.sectors.0.display sub=s.sectors.0.label %}</div>{% endif %}
+    </div>
+
+    {% if s.recruiters %}
+    <h3 class="mt-7 mb-4">Recruiters this season</h3>
+    <div class="marquee" style="--marquee-time: {{ s.recruiters|length|add:10 }}s">
+      <div class="marquee__track">
+        {% for copy in "12" %}<span class="marquee__set" style="display: contents"{% if forloop.last %} aria-hidden="true"{% endif %}>{% for r in s.recruiters %}<span class="recruiter tone-{% cycle 'sky' 'bougainvillea' 'marigold' 'neem' 'lilac' %}"><span class="recruiter__mark">{{ r.name|initials }}</span>{{ r.name }}{% if r.sector %}<small>{{ r.sector }}</small>{% endif %}</span>{% endfor %}</span>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  {% include "ui/components/empty.html" with icon="briefcase" title="Figures coming soon" text="The placement teams publish each season's figures here once the season closes." tone="marigold" %}
+  {% endif %}
+
+  <h2 class="mt-7 mb-4">Recruit from the department</h2>
+  <div class="contact-grid">
+    {% for name, email in contacts %}<div class="card"><h3 class="small strong">{{ name }}</h3><a class="small mt-2" style="display:inline-block" href="mailto:{{ email }}">{{ email }}</a></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

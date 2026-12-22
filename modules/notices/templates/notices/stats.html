@@ -1,0 +1,18 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ notice.title }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'notices:manage' %}">{% icon "chevron-left" size=16 %}Notices</a>
+    <h1>{{ notice.title }}</h1><p class="lead">{{ who }} · {{ notice.publish_at|fulldate }}{% if notice.author %} · by {{ notice.author.full_name }}{% endif %}</p></div>
+  <div class="page-head__actions"><a class="btn" href="{% url 'notices:read' notice.slug %}">{% icon "eye" size=16 %}Read it</a>
+    {% if notice.requires_ack and waiting %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="remind"><button class="btn btn--primary" type="submit">{% icon "bell-ring" size=16 %}Remind {{ waiting|length }}</button></form>{% endif %}</div>
+</header>
+<div class="kpis">
+  <div class="kpi tone-sky"><span class="kpi__value num">{{ total }}</span><span class="kpi__label">Reached</span><span class="kpi__hint">Inbox and notification</span></div>
+  <div class="kpi tone-neem"><span class="kpi__value num">{{ read }}</span><span class="kpi__label">Opened it</span><span class="kpi__hint">{% widthratio read total|default:1 100 %}% of those reached</span></div>
+  {% if notice.requires_ack %}<div class="kpi tone-marigold"><span class="kpi__value num">{{ acked }}</span><span class="kpi__label">Confirmed</span><span class="kpi__hint">Pressed “I have read this”</span></div>{% endif %}
+</div>
+{% if waiting %}<section class="card"><h2 class="card__title mb-3">{% if notice.requires_ack %}Not confirmed yet{% else %}Not opened yet{% endif %} ({{ waiting|length }})</h2>
+  <div class="cluster cluster-sm">{% for r in waiting %}<span class="tag">{{ r.user.full_name|default:r.user.email }}</span>{% endfor %}</div></section>
+{% elif total %}<div class="callout tone-neem">{% icon "circle-check" %}<p>Everyone has {% if notice.requires_ack %}confirmed{% else %}opened{% endif %} it.</p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "portals/base_portal.html" %}
+{% load static wagtailcore_tags %}
+{% block title %}{{ notice.title }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'notices/notices.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'notices:inbox' %}">{% icon "chevron-left" size=16 %}Notices</a>
+    <div class="cluster cluster-sm mb-3"><span class="tag tone-{{ notice.tone }}"><span class="dot"></span>{{ notice.get_category_display }}</span><span class="small muted">{{ notice.publish_at|fulldate }}{% if notice.author %}, from {{ notice.author.full_name }}{% endif %}</span></div>
+    <h1>{{ notice.title }}</h1>{% if notice.summary %}<p class="lead">{{ notice.summary }}</p>{% endif %}</div>
+</header>
+<div class="notice-page">
+  <article class="card">
+    {% if notice.body %}<div class="prose">{{ notice.body|richtext }}</div>{% else %}<p class="muted">No further text.</p>{% endif %}
+    {% if notice.link_url %}<a class="btn btn--primary mt-5" href="{{ notice.link_url }}" target="_blank" rel="noopener">{{ notice.link_label|default:"Open the document" }}{% icon "external-link" size=16 %}</a>{% endif %}
+  </article>
+  <div class="notice-aside">
+    {% if notice.requires_ack %}
+    <div class="card tone-marigold card--tone">
+      {% if receipt.acknowledged_at %}<p class="strong cluster cluster-sm">{% icon "circle-check" %}Confirmed {{ receipt.acknowledged_at|fulldate }}</p>
+      {% elif receipt %}<p class="small">The office asks everyone to confirm they have read this.</p>
+        <form method="post" class="mt-3">{% csrf_token %}<input type="hidden" name="action" value="ack"><button class="btn btn--primary btn--block" type="submit">{% icon "check" %}I have read this</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if notice.is_public %}<a class="btn btn--ghost" href="{{ notice.get_absolute_url }}" target="_blank" rel="noopener">{% icon "globe" size=16 %}Public page</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Faculty and staff{% endblock %}
+{% block description %}The faculty of the Department of Commerce, Delhi School of Economics: designations, areas of teaching and research, and roles.{% endblock %}
+{% block content %}
+<section class="wrap pagehead">
+  <div class="pagehead__rule tone-sky"></div>
+  <h1>Faculty and staff</h1>
+  <p class="lead">{{ count }} faculty members across accounting, finance, marketing, human resources, international business and analytics.</p>
+</section>
+<section class="wrap">
+  <form class="filters" hx-get="{% url 'people:directory' %}" hx-target="#dir-results" hx-trigger="input changed delay:250ms from:input, change from:select" hx-vals='{"partial": "1"}' hx-push-url="true">
+    <label class="search"><span class="sr-only">Search faculty</span>{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name, area or role"></label>
+    <select class="select" name="area" aria-label="Area"><option value="">Every area</option>{% for a in areas %}<option value="{{ a }}" {% if a == area %}selected{% endif %}>{{ a }}</option>{% endfor %}</select>
+    <select class="select" name="designation" aria-label="Designation"><option value="">Every designation</option>{% for key, label in designations %}<option value="{{ key }}" {% if key == designation %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  </form>
+  <div id="dir-results">{% include "people/partials/directory_results.html" %}</div>
+</section>
+<section class="wrap section">
+  <h2 class="mb-5">Department office</h2>
+  <div class="staff-grid">{% for s in staff %}<div class="staff-row"><strong>{{ s }}</strong><span class="small muted">{{ s.designation }}{% if s.employment != "regular" %}, {{ s.get_employment_display|lower }}{% endif %}</span></div>{% endfor %}</div>
+</section>
+{% endblock %}

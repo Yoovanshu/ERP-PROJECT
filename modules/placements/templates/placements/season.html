@@ -1,0 +1,62 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{% if item %}{{ item }}{% else %}Add a season{% endif %}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% url 'placements:office' %}">{% icon "chevron-left" size=16 %}Placements</a>
+    <h1>{% if item %}{{ item.programme.short_name }}, {{ item.label }}{% else %}Add a season{% endif %}</h1>
+    <p class="lead">Totals only: how many took part, how many were placed, and the packages. Never individual offers.</p>
+  </div>
+  {% if item %}<div class="page-head__actions">{% if item.published %}{% chip "published" "On the website" %}{% else %}{% chip "draft" "Draft" %}{% endif %}</div>{% endif %}
+</header>
+
+<div class="grid-main">
+  <section class="card">
+    {% if not can_draft %}
+    <dl class="kv">
+      <dt>Programme</dt><dd>{{ item.programme.name }}</dd><dt>Season</dt><dd>{{ item.label }}</dd>
+      <dt>Took part</dt><dd>{{ item.eligible }}</dd><dt>Placed</dt><dd>{{ item.placed }} ({{ item.placed_percent }}%)</dd>
+      <dt>Median</dt><dd>{% if item.median_ctc %}₹{{ item.median_ctc|floatformat:1 }} lakh{% else %}–{% endif %}</dd>
+      <dt>Average</dt><dd>{% if item.average_ctc %}₹{{ item.average_ctc|floatformat:1 }} lakh{% else %}–{% endif %}</dd>
+      <dt>Highest</dt><dd>{% if item.highest_ctc %}₹{{ item.highest_ctc|floatformat:1 }} lakh{% else %}–{% endif %}</dd>
+      {% for r in item.sectors %}<dt>{{ r.name }}</dt><dd>{{ r.share|floatformat:"-1" }}%</dd>{% endfor %}
+      {% if item.notes %}<dt>Notes</dt><dd>{{ item.notes }}</dd>{% endif %}
+    </dl>
+    <p class="small muted mt-4">Office staff change the figures. You can publish them if someone else entered them.</p>
+    {% else %}
+    <form method="post" class="form" novalidate>{% csrf_token %}
+      {% include "ui/components/form_errors.html" %}
+      <div class="grid-2" style="--gap: 12px">{% field form.programme %}{% field form.label %}</div>
+      <div class="grid-2" style="--gap: 12px">{% field form.eligible %}{% field form.placed %}</div>
+      <div class="grid-3" style="--gap: 12px">{% field form.median_ctc label="Median (lakh)" %}{% field form.average_ctc label="Average (lakh)" %}{% field form.highest_ctc label="Highest (lakh)" %}</div>
+      {% field form.sectors_text %}
+      {% field form.recruiters_text %}
+      {% field form.notes %}
+      {% field form.is_demo %}
+      <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "check" %}Save as draft</button>{% if item and item.published %}<span class="small muted">Changing the figures takes them off the website until you publish again.</span>{% endif %}</div>
+    </form>
+    {% endif %}
+  </section>
+  {% if item %}
+  <div class="stack">
+    <section class="card tone-{% if item.published %}neem{% else %}marigold{% endif %} card--tone">
+      <h2 class="card__title mb-2">{% if item.published %}On the website{% else %}Ready to publish?{% endif %}</h2>
+      {% if problems %}<div class="callout tone-alert mb-3">{% icon "triangle-alert" %}<div>{% for p in problems %}<p>{{ p }}</p>{% endfor %}</div></div>{% endif %}
+      <dl class="kv">
+        <dt>Placed</dt><dd>{{ item.placed_percent }}% ({{ item.placed }} of {{ item.eligible }})</dd>
+        <dt>Sectors</dt><dd>{{ item.sectors|length }}</dd>
+        <dt>Recruiters</dt><dd>{{ item.recruiters.count }}</dd>
+        {% if item.drafted_by %}<dt>Entered by</dt><dd>{{ item.drafted_by.full_name }}</dd>{% endif %}
+        {% if item.approved_by %}<dt>Published by</dt><dd>{{ item.approved_by.full_name }}</dd>{% endif %}
+      </dl>
+      <form method="post" class="mt-4">{% csrf_token %}
+        {% if item.published %}<button class="btn" name="action" value="unpublish" type="submit">{% icon "eye-off" %}Take it off the website</button>
+        {% elif can_publish %}<button class="btn btn--good" name="action" value="publish" type="submit"{% if problems %} disabled{% endif %}>{% icon "globe" %}Publish</button>
+        {% elif is_drafter %}<p class="small muted">You entered these figures, so someone else publishes them: another member of the office, or the Dean.</p>
+        {% else %}<p class="small muted">Only office staff or the Dean publish placement figures.</p>{% endif %}
+      </form>
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

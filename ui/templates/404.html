@@ -1,0 +1,11 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Page not found{% endblock %}
+{% block banner %}{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead">
+  <div class="pagehead__rule tone-marigold"></div>
+  <h1>This page has moved or never existed.</h1>
+  <p class="lead">The old website's links do not all work here. Try search, or start from one of these.</p>
+  <div class="cluster mt-6"><a class="btn btn--primary btn--lg" href="/search/">{% icon "search" %}Search the site</a><a class="btn btn--lg" href="/">Go to the home page</a><a class="btn btn--lg" href="/notices/">Latest notices</a></div>
+</section>
+{% endblock %}

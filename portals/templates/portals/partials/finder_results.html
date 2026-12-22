@@ -1,0 +1,15 @@
+{% if hits %}
+  <div role="listbox" aria-label="Results">
+  {% for hit in hits %}
+  <a class="finder__hit" href="{{ hit.url }}" role="option" aria-selected="false">
+    <span class="avatar tone-{{ hit.tone|default:'sky' }}">{% if hit.kind == "Page" %}{% icon "arrow-up-right" size=16 %}{% else %}{{ hit.title|initials }}{% endif %}</span>
+    <span class="grow"><span class="strong truncate" style="display:block">{{ hit.title }}</span>{% if hit.snippet %}<span class="small muted truncate" style="display:block">{{ hit.snippet }}</span>{% endif %}</span>
+    <span class="finder__kind">{{ hit.kind }}</span>
+  </a>
+  {% endfor %}
+  </div>
+{% elif q %}
+  <p class="finder__empty">Nothing matches “{{ q }}”. Try a name, a course code or a request number.</p>
+{% else %}
+  <p class="finder__empty">Type at least two letters.</p>
+{% endif %}

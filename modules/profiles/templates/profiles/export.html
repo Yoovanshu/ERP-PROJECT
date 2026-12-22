@@ -1,0 +1,22 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Export profile answers{% endblock %}
+{% block content %}
+{% url 'profiles:verification' as back %}{% include "ui/components/page_header.html" with title="Export profile answers" lead="Pick the questions you need. Every export is recorded in the audit log." back=back back_label="Verification" %}
+<form method="get" class="card form form--wide mb-5">
+  <div class="field"><label class="field__label" for="schema">Form</label><select class="select" id="schema" name="schema" data-autosubmit>{% for s in schemas %}<option value="{{ s.pk }}" {% if s == schema %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+</form>
+<form method="post" class="card form form--wide">
+  {% csrf_token %}
+  <input type="hidden" name="schema" value="{{ schema.pk }}">
+  {% include "ui/components/form_errors.html" %}
+  {% for section in sections %}<fieldset class="export-set"><legend class="field__label">{{ section.title }}</legend><div class="pf-checks">{% for f in section.fields.all %}{% if not f.retired %}<label class="check"><input type="checkbox" name="keys" value="{{ f.key }}" {% if not f.restricted %}checked{% endif %}><span>{{ f.label }}{% if f.restricted %} (restricted){% endif %}</span></label>{% endif %}{% endfor %}</div></fieldset>{% endfor %}
+  {% if can_restricted %}
+  <div class="callout tone-lilac">{% icon "shield-check" %}<div><strong>Restricted questions</strong><p class="small">Ticked restricted questions are left out unless you include them below. Including them needs a reason, is recorded with every student it covers, and tells every Dean.</p></div></div>
+  {% field form.include_restricted %}
+  {% field form.reason %}
+  {% else %}
+  <p class="small muted">Restricted questions are left out of your export. Only office staff can include them, with a reason.</p>
+  {% endif %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "download" %}Download Excel</button></div>
+</form>
+{% endblock %}

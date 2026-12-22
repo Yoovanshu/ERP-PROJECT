@@ -1,0 +1,10 @@
+{# Asks for a short reason before the values of a restricted change request are shown. Needs `change`, `action_url`, `min_reason`; optional `error`, `reason`. #}
+<div id="change-{{ change.pk }}-values">
+<form class="form" method="post" action="{{ action_url }}" hx-post="{{ action_url }}" hx-target="#change-{{ change.pk }}-values" hx-swap="outerHTML">
+  {% csrf_token %}
+  <div class="field"><label class="field__label" for="reason-{{ change.pk }}">Reason for opening these values (at least {{ min_reason }} letters)</label>
+    <input class="input" id="reason-{{ change.pk }}" name="reason" required minlength="{{ min_reason }}" maxlength="300" value="{{ reason }}">
+    {% if error %}<span class="field__error">{% icon "circle-alert" size=14 %}{{ error }}</span>{% endif %}</div>
+  <button class="btn btn--sm" type="submit">{% icon "eye" size=16 %}Show the values</button>
+</form>
+</div>

@@ -1,0 +1,28 @@
+{% comment %}
+  One video, ready to show. Needs: video (a VideoView from media_services.video_view, never None here). Used by partials/video_slot.html.
+  An uploaded file is a player with controls: no autoplay, no loop, preload none (nothing downloads until the visitor presses play), playsinline for phones.
+  A YouTube or Vimeo video is click to load: the page holds only the poster, a play button and a note. The script website/media.js builds the player (an iframe on
+  the privacy-friendly host of the provider) after the click, from the provider and id below, so the page makes no request to those companies before then.
+  Without JavaScript the play button is an ordinary link to the video on its own site.
+{% endcomment %}
+<figure class="video-block">
+  {% if video.kind == "file" %}
+  <div class="video-frame">
+    <video class="video-frame__player" controls preload="none" playsinline poster="{{ video.poster.src }}" aria-label="{{ video.title }}">
+      <source src="{{ video.src }}" type="{{ video.mime }}">
+      {% if video.captions %}<track kind="captions" src="{{ video.captions }}" srclang="en" label="English" default>{% endif %}
+      <a href="{{ video.src }}">Download the video: {{ video.title }}</a>
+    </video>
+  </div>
+  {% if brand.can_edit and not video.captions %}<p class="media-note small" role="note">{% icon "triangle-alert" size=16 %}<span><strong>Editors only:</strong> this video has no captions. Add a captions file (a .vtt file) in Videos. Visitors do not see this note.</span></p>{% endif %}
+  {% else %}
+  <div class="video-frame video-embed" data-video-embed data-provider="{{ video.provider }}" data-video-id="{{ video.video_id }}"{% if video.extra %} data-video-hash="{{ video.extra }}"{% endif %} data-video-title="{{ video.title }}">
+    <a class="video-embed__play" href="{{ video.watch_url }}" target="_blank" rel="noopener noreferrer" data-video-play aria-label="Play the video: {{ video.title }}">
+      <img class="video-frame__poster" src="{{ video.poster.src }}"{% if video.poster.srcset %} srcset="{{ video.poster.srcset }}" sizes="(min-width: 900px) 880px, 100vw"{% endif %} width="{{ video.poster.width }}" height="{{ video.poster.height }}" alt="" loading="lazy" decoding="async">
+      <span class="video-embed__button" aria-hidden="true">{% icon "play" size=34 %}</span>
+    </a>
+  </div>
+  <p class="video-embed__note small">Pressing play loads the video from {{ video.provider_name }}, which can then see that you are watching it. Nothing is loaded from {{ video.provider_name }} before you press play.</p>
+  {% endif %}
+  <figcaption class="small muted">{{ video.title }}</figcaption>
+</figure>

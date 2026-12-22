@@ -1,0 +1,60 @@
+{% extends "ui/base_public.html" %}
+{% load static %}
+{% block title %}{% if item %}{{ item.ticket_no }}{% else %}Follow a grievance{% endif %}{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+{% if item %}
+<section class="wrap pagehead">
+  <a class="pagehead__back" href="{% url 'grievance:public' %}">{% icon "chevron-left" size=16 %}Grievances</a>
+  <div class="cluster cluster-sm mb-4"><span class="tag tone-{{ item.tone }}"><span class="dot"></span>{{ item.get_category_display }}</span>{% chip item.status item.get_status_display %}</div>
+  <h1 style="max-width: 24ch; font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem)">{{ item.subject }}</h1>
+  <p class="lead">Ticket <span class="num strong">{{ item.ticket_no }}</span>, received {{ item.created_at|fulldate }}.{% if item.is_open and item.due_on %} The committee aims to answer by {{ item.due_on|fulldate }}.{% endif %}</p>
+</section>
+
+<section class="wrap" style="padding-bottom: var(--s9)">
+  <div class="grid-2" style="align-items:start">
+    <div class="card">
+      {% if item.resolution and item.status in "resolved,closed" %}<div class="resolution mb-5"><h2 class="as-h3">{% icon "circle-check" %}What was done</h2><p>{{ item.resolution }}</p></div>{% endif %}
+      {% include "grievance/partials/thread.html" %}
+      {% if item.status == "resolved" %}
+      <form method="post" class="composer">{% csrf_token %}<input type="hidden" name="action" value="reopen">
+        <label class="field__label" for="reopen-body">Not fixed? Tell the committee what is still wrong</label>
+        <textarea class="textarea" id="reopen-body" name="body" rows="3" required></textarea>
+        <div class="composer__row"><span class="small muted">This reopens the grievance with a new date.</span><button class="btn" type="submit">{% icon "rotate-ccw" %}Reopen</button></div>
+      </form>
+      {% elif item.status != "closed" %}
+      <form method="post" class="composer">{% csrf_token %}<input type="hidden" name="action" value="reply">
+        <label class="field__label" for="reply-body">Add something</label>
+        <textarea class="textarea" id="reply-body" name="body" rows="3" required placeholder="A detail you forgot, or an answer to the committee's question"></textarea>
+        <div class="composer__row"><span class="small muted">The committee sees it at once.</span><button class="btn btn--primary" type="submit">{% icon "send" %}Send</button></div>
+      </form>
+      {% endif %}
+    </div>
+    <div class="stack">
+      <section class="card card--wash"><h2 class="card__title mb-4">Where it is</h2>{% include "grievance/partials/progress.html" with rows=progress %}</section>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="forget"><button class="btn btn--ghost btn--sm" type="submit">{% icon "log-out" size=16 %}Close this ticket on this device</button></form>
+      <p class="small muted">This device forgets the ticket by itself after {{ idle_minutes }} minutes of no use. On a shared computer, close it yourself when you finish.</p>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="wrap wrap--narrow pagehead">
+  <a class="pagehead__back" href="{% url 'grievance:public' %}">{% icon "chevron-left" size=16 %}Grievances</a>
+  <h1>Follow a grievance</h1>
+  <p class="lead">Type the ticket number and the access code you were given. No account needed.</p>
+</section>
+<section class="wrap wrap--narrow" style="padding-bottom: var(--s9)">
+  <div class="card" style="padding: clamp(20px, 4vw, 36px); max-width: 560px">
+    {% if expired %}<div class="callout tone-marigold mb-4">{% icon "hourglass" %}<div><strong>Closed on this device</strong><p>The ticket was closed after {{ idle_minutes }} minutes of no use. Type the ticket number and access code to open it again.</p></div></div>{% endif %}
+    {% if limited %}<div class="callout tone-marigold mb-4">{% icon "hourglass" %}<div><strong>Too many tries</strong><p>Please wait ten minutes and try again.</p></div></div>{% endif %}
+    <form method="post" class="form" novalidate>{% csrf_token %}<input type="hidden" name="action" value="find">
+      {% include "ui/components/form_errors.html" %}
+      {% field form.ticket %}
+      {% field form.code hint="Six letters and numbers, shown when you sent the grievance." %}
+      <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit">{% icon "ticket" %}Open it</button><a class="small" href="{% url 'grievance:public' %}#write">Raise a new one instead</a></div>
+    </form>
+  </div>
+  <p class="small muted mt-5">Lost the code? Write to the department office from the email you gave, with the ticket number.</p>
+</section>
+{% endif %}
+{% endblock %}

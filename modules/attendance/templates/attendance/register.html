@@ -1,0 +1,71 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Register: {{ session.group.course.title }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'attendance/attendance.css' %}">{% endblock %}
+{% block module_scripts %}<script src="{% static 'attendance/attendance.js' %}" defer></script>{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% if teaches %}{% url 'attendance:faculty' %}{% else %}{% url 'attendance:programme' %}{% endif %}">{% icon "chevron-left" size=16 %}Attendance</a>
+    <h1>{{ session.group.course.title }}</h1>
+    <p class="lead">{{ session.starts_at|fulldate }}, {{ session.starts_at|clock }} to {{ session.ends_at|clock }} · {{ session.group.label }}{% if session.venue %} · {{ session.venue.name }}{% endif %} · {{ rows|length }} students</p>
+  </div>
+  <div class="page-head__actions">{% if has_register %}{% chip "done" "Marked" %}{% else %}{% chip "due" "Not marked yet" %}{% endif %}</div>
+</header>
+{% if can_edit %}{% if reopen %}<div class="callout tone-marigold mb-5">{% icon "triangle-alert" %}<p>The programme coordinator reopened this register until {{ reopen.expires_at|date:"j M, H:i" }}. Reason: {{ reopen.reason }}. Every change is kept in the audit log with the old and new mark.</p></div>{% endif %}
+{% elif teaches %}<div class="callout tone-sky mb-5">{% icon "lock" %}<p>This register can no longer be changed here. If something is wrong, ask the programme coordinator to reopen it for you.</p></div>
+{% else %}<div class="callout tone-sky mb-5">{% icon "lock" %}<p>You read this register as the programme coordinator. Only the teacher of the class marks it. If the teacher needs to change it after the edit window, reopen it for them below.</p></div>{% endif %}
+{% if reopen and not can_edit %}<div class="callout tone-marigold mb-5">{% icon "info" %}<p>Reopened for the teacher until {{ reopen.expires_at|date:"j M, H:i" }}. Reason: {{ reopen.reason }}.</p></div>{% endif %}
+{% if can_reopen %}
+<form method="post" class="card form mb-5">{% csrf_token %}<input type="hidden" name="action" value="reopen">
+  <h2 class="card__title">Reopen for the teacher</h2><p class="small muted">The teacher can change this register for a limited time. You give a reason, and it is kept in the audit log. You do not mark the register yourself.</p>
+  <div class="cluster cluster-sm mt-3"><input class="input" name="reason" required maxlength="200" placeholder="Reason for reopening" aria-label="Reason for reopening" style="flex: 1 1 260px; min-height: 40px"><button class="btn" type="submit">Reopen register</button></div>
+</form>
+{% endif %}
+
+<form method="post" x-data="register({{ marks_json }})">
+  {% csrf_token %}
+  <div class="reg-bar">
+    <div class="reg-counts" aria-live="polite">
+      <span style="color: var(--neem-ink)"><b x-text="count('present')">{{ rows|length }}</b> present</span>
+      <span style="color: var(--alert-ink)"><b x-text="count('absent')">0</b> absent</span>
+      <span style="color: var(--marigold-ink)"><b x-text="count('late')">0</b> late</span>
+    </div>
+    {% if can_edit %}<div class="cluster cluster-sm">
+      <button class="btn btn--sm btn--ghost" type="button" @click="setAll('present')">Everyone present</button>
+      <button class="btn btn--sm btn--ghost" type="button" @click="setAll('absent')">Everyone absent</button>
+      {% if teaches and code_open %}<a class="btn btn--sm" href="{% url 'attendance:code' session.pk %}" target="_blank" rel="noopener">{% icon "qr-code" size=16 %}Show class code</a>{% endif %}
+    </div>{% endif %}
+  </div>
+
+  <div class="reg-grid">
+    {% for row in rows %}{% with s=row.student %}
+      {% if row.locked %}
+      <div class="reg-tile is-locked" title="{{ row.record.get_status_display }} ({{ row.record.note }})">
+        {% if row.photo %}<img src="{{ row.photo }}" width="56" height="56" alt="" loading="lazy" decoding="async">{% else %}<span class="avatar tone-{{ s.colour }}">{{ s.full_name|initials }}</span>{% endif %}
+        <span class="reg-tile__name">{{ s.full_name }}</span>
+        <span class="reg-tile__roll">{{ s.exam_roll_no }}</span>
+        <span class="reg-tile__mark">{% if row.record.status == "on_duty" %}On duty{% else %}Medical{% endif %}</span>
+      </div>
+      {% else %}
+      <button class="reg-tile" type="button" :class="'is-' + marks['{{ s.pk }}']" @click="cycle('{{ s.pk }}')" {% if not can_edit %}disabled{% endif %}
+              :aria-label="'{{ s.full_name|escapejs }} {{ s.exam_roll_no|escapejs }}: ' + label(marks['{{ s.pk }}']){% if row.record and row.record.method == "qr" %} + ', checked in with the code'{% endif %}">
+        {% if row.photo %}<img src="{{ row.photo }}" width="56" height="56" alt="" loading="lazy" decoding="async">{% else %}<span class="avatar tone-{{ s.colour }}" aria-hidden="true" data-initials="{{ s.full_name|initials }}"></span>{% endif %}
+        <span class="reg-tile__name">{{ s.full_name }}</span>
+        <span class="reg-tile__roll">{{ s.exam_roll_no }}</span>
+        <span class="reg-tile__mark" x-text="label(marks['{{ s.pk }}'])">Present</span>
+        {% if row.record and row.record.method == "qr" %}<span class="tiny faint">Checked in with the code</span>{% endif %}
+      </button>
+      {% endif %}
+    {% endwith %}{% endfor %}
+  </div>
+  <template x-for="pair in entries()" :key="pair[0]"><input type="hidden" :name="'s_' + pair[0]" :value="pair[1]"></template>
+
+  {% if can_edit %}
+  <div class="reg-save">
+    <input class="input" name="topic" value="{{ session.topic }}" placeholder="What was covered (optional)" aria-label="What was covered">
+    <button class="btn btn--primary btn--lg" type="submit">{% icon "check" %}Save register</button>
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

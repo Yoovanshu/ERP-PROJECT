@@ -1,0 +1,23 @@
+{% extends "ui/base_public.html" %}
+{% load wagtailcore_tags %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content %}
+<section class="wrap pagehead tone-bougainvillea">
+  <div class="pagehead__rule"></div>
+  <h1>{{ page.title }}</h1>
+  <p class="lead">{{ page.intro }}</p>
+</section>
+<section class="wrap">
+  <div class="grid-3">
+    {% for c in cycles %}
+    <a class="card card--link cycle-tile tone-{{ c.tone }} reveal" href="{% pageurl c %}">
+      <div class="split"><span class="tag">{{ c.programmes_label }}</span>{% chip c.status c.get_status_display %}</div>
+      <h2 class="mt-4" style="font-size:1.6rem">{{ c.title }}</h2>
+      <p class="muted small mt-2">{{ c.intro|truncatechars:140 }}</p>
+      <p class="small strong mt-4" style="color: var(--tone-ink)">{{ c.steps.count }} steps{% if c.current_step %}, now at: {{ c.current_step.title }}{% endif %}</p>
+    </a>
+    {% empty %}{% include "ui/components/empty.html" with icon="graduation-cap" title="No admission rounds yet" text="The next round will appear here with every step." %}{% endfor %}
+  </div>
+  <div class="callout tone-sky mt-7">{% icon "info" %}<p>Examination results are published by the University of Delhi on its results portal. Each admission step links to the University page or document where the University owns the process.</p></div>
+</section>
+{% endblock %}

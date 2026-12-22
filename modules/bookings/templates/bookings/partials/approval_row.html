@@ -1,0 +1,12 @@
+<article class="card card--tone tone-{{ b.colour }}{% if done %} pop-in{% endif %}" id="booking-{{ b.pk }}">
+  <div class="split">
+    <div>
+      <a class="row-title" href="{% url 'bookings:detail' b.pk %}" style="font-size:1.08rem">{{ b.title }}</a>
+      <p class="small muted">{{ b.venue.name }}, {{ b.starts_at|date:"l j F" }}, {{ b.starts_at|clock }} to {{ b.ends_at|clock }}. {{ b.expected_attendance }} people. {% if b.body %}{{ b.body.name }}{% else %}{{ b.requester.full_name }}{% endif %}.</p>
+      {% if b.description %}<p class="small mt-2">{{ b.description|truncatechars:180 }}</p>{% endif %}
+    </div>
+    {% if done %}{% if error %}<span class="chip chip--bad">{{ error }}</span>{% elif b.status == "pending" %}<span class="chip chip--info">Sent to {{ b.current_step_def.label|default:"the next step" }}</span>{% else %}{% chip b.status b.get_status_display %}{% endif %}
+    {% else %}<span class="small muted">Step {{ b.current_step }}: {{ b.current_step_def.label }}</span>{% endif %}
+  </div>
+  {% if not done %}<div class="mt-4">{% url 'bookings:decide' b.pk as decide_url %}{% include "core/partials/approval_actions.html" with action_url=decide_url target_prefix="booking-" target_id=b.pk %}</div>{% endif %}
+</article>

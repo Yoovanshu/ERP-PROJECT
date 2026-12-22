@@ -1,0 +1,74 @@
+{% extends "ui/base_public.html" %}
+{% load static %}
+{% block title %}Doctoral research{% endblock %}
+{% block description %}PhD in Commerce at the Department of Commerce, Delhi School of Economics: upcoming pre-submission seminars and viva voce examinations, research areas and contacts.{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'phd/phd.css' %}">{% endblock %}
+{% block content %}
+<section class="phd-hero">
+  <div class="wrap pagehead">
+    <a class="pagehead__back" href="/research/">{% icon "chevron-left" size=16 %}Research</a>
+    <h1>Doctoral research</h1>
+    <p class="lead">Scholars in the PhD in Commerce work with the department's faculty on finance, accounting, marketing, human resources, international business and more. Pre-submission seminars and viva voce examinations are open to all, and appear here as soon as they are fixed.</p>
+    <div class="pagehead__meta">
+      <a class="btn btn--primary" href="#coming-up">{% icon "calendar-days" %}Seminars and vivas</a>
+      <a class="btn" href="/programmes/phd/">{% icon "book-open" %}The PhD programme</a>
+      {% if notices_url %}<a class="btn" href="{{ notices_url }}?category=phd">{% icon "megaphone" %}Doctoral notices</a>{% endif %}
+    </div>
+    <div class="phd-numbers reveal">
+      <div class="phd-number tone-lilac"><strong class="num" data-count="{{ numbers.scholars }}">{{ numbers.scholars }}</strong><span>Scholars at work</span></div>
+      <div class="phd-number tone-sky"><strong class="num" data-count="{{ numbers.supervisors }}">{{ numbers.supervisors }}</strong><span>Faculty supervising</span></div>
+      <div class="phd-number tone-neem"><strong class="num" data-count="{{ numbers.fellows }}">{{ numbers.fellows }}</strong><span>On a fellowship</span></div>
+      <div class="phd-number tone-bougainvillea"><strong class="num" data-count="{{ numbers.awarded }}">{{ numbers.awarded }}</strong><span>Vivas held in five years</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="coming-up" style="padding-block: clamp(40px, 6vw, 80px) 0">
+  {% if demo %}<div class="callout tone-marigold mb-5">{% icon "info" %}<div><strong>Demo data</strong><p>The scholars, titles and events on this page are fictional, to show how the page works. Real ones appear once the PhD office records them.</p></div></div>{% endif %}
+  <header class="split mb-5"><h2>Coming up</h2><span class="small muted">Open to all. Add one to your calendar.</span></header>
+  {% if upcoming %}
+  <ul class="event-list" role="list">
+    {% for m in upcoming %}
+    <li class="event-card reveal">
+      <div class="date-tile tone-{% if m.kind == 'viva' %}bougainvillea{% else %}lilac{% endif %}"><small>{{ m.scheduled_at|date:"M" }}</small><b>{{ m.scheduled_at|date:"j" }}</b><small>{{ m.scheduled_at|date:"D" }}</small></div>
+      <div>
+        <span class="tag tone-{% if m.kind == 'viva' %}bougainvillea{% else %}lilac{% endif %}"><span class="dot"></span>{{ m.get_kind_display }}</span>
+        <div class="event-card__title">{{ m.scholar.tentative_title|default:m.label }}</div>
+        <div class="event-card__meta">
+          <span>{% icon "user-round" size=16 %}{{ m.scholar.student.full_name }}</span>
+          {% with sup=m.scholar.supervisions.all %}{% if sup %}<span>{% icon "graduation-cap" size=16 %}{% for v in sup %}{% if v.faculty %}{{ v.faculty.display_name }}{% else %}{{ v.external_name }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}{% endwith %}
+          <span>{% icon "clock" size=16 %}{{ m.scheduled_at|fulldate }}, {{ m.scheduled_at|clock }}</span>
+          {% if m.venue_name %}<span>{% icon "map-pin" size=16 %}{{ m.venue_name }}</span>{% endif %}
+        </div>
+        <a class="btn btn--sm mt-4" href="{% url 'phd:calendar' m.pk %}">{% icon "calendar-plus" size=16 %}Add to calendar</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  {% include "ui/components/empty.html" with icon="calendar-days" title="Nothing scheduled right now" text="Seminars and vivas appear here as soon as the PhD office fixes a date." tone="lilac" %}
+  {% endif %}
+</section>
+
+{% if recent %}
+<section class="wrap" style="padding-top: clamp(40px, 6vw, 72px)">
+  <header class="split mb-5"><h2>Recently held</h2></header>
+  <ul class="rows">{% for m in recent %}<li><span class="ms-icon">{% icon m.icon size=18 %}</span><div class="row-main"><span class="row-title">{{ m.get_kind_display }}: {{ m.scholar.student.full_name }}</span><span class="row-meta">{{ m.scheduled_at|fulldate }}{% if m.scholar.tentative_title %} · {{ m.scholar.tentative_title }}{% endif %}</span></div>{% if m.kind == "viva" and m.scholar.stage == "awarded" %}<span class="tag tone-neem">Degree recommended</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if areas %}
+<section class="wrap" style="padding-top: clamp(40px, 6vw, 72px)">
+  <header class="split mb-5"><h2>What scholars are working on</h2></header>
+  <div class="area-cloud">{% for area, n in areas %}<span class="tone-{% cycle 'lilac' 'sky' 'marigold' 'neem' 'bougainvillea' %}">{{ area }}<small>{{ n }}</small></span>{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="wrap" style="padding-block: clamp(40px, 6vw, 72px) clamp(56px, 8vw, 110px)">
+  <div class="grid-3">
+    <div class="card"><h3>Admission</h3><p class="small muted mt-2">Through the University of Delhi PhD admission portal, under Ordinance VI and UGC regulations.</p><a class="small strong mt-3" style="display:inline-block" href="https://admission.uod.ac.in/?Ph.D.-Admissions" target="_blank" rel="noopener">University admission portal</a></div>
+    <div class="card"><h3>For scholars</h3><p class="small muted mt-2">Progress reports, sign-offs, seminars and ethics clearance are all in the portal.</p><a class="small strong mt-3" style="display:inline-block" href="/portal/">Sign in</a></div>
+    <div class="card"><h3>Write to us</h3><p class="small muted mt-2">Questions about the doctoral programme.</p><a class="small strong mt-3" style="display:inline-block" href="mailto:phd@commerce.example">phd@commerce.example</a></div>
+  </div>
+</section>
+{% endblock %}

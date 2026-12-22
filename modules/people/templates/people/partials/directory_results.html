@@ -1,0 +1,10 @@
+{% if leaders %}
+<h2 class="dir-heading">Leadership and coordinators</h2>
+<div class="people-grid">{% for f in leaders %}{% include "people/partials/person_card.html" %}{% endfor %}</div>
+<h2 class="dir-heading">Faculty</h2>
+{% endif %}
+{% if others %}
+<div class="people-grid">{% for f in others %}{% include "people/partials/person_card.html" %}{% endfor %}</div>
+{% elif not leaders %}
+{% include "ui/components/empty.html" with icon="users" title="No one matches" text="Try a surname, or an area such as finance or marketing." %}
+{% endif %}

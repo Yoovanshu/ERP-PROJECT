@@ -1,0 +1,7 @@
+{# Avatars and names of a scholar's supervisors. Needs: scholar. #}
+<ul class="rows rows--tight">
+  {% for s in scholar.supervisions.all %}
+  <li><span class="avatar avatar--sm tone-{% if s.faculty %}{{ s.faculty.colour }}{% else %}sky{% endif %}">{% if s.faculty %}{{ s.faculty.full_name|initials }}{% else %}{{ s.external_name|initials }}{% endif %}</span>
+    <div class="row-main"><span class="row-title">{% if s.faculty %}{{ s.faculty.display_name }}{% else %}{{ s.external_name }}{% endif %}</span><span class="row-meta">{{ s.get_role_display }}{% if s.external_institution %}, {{ s.external_institution }}{% endif %}</span></div></li>
+  {% empty %}<li class="small muted">No supervisor recorded yet. The PhD office adds one after the proposal.</li>{% endfor %}
+</ul>

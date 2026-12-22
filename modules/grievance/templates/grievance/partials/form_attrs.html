@@ -1,0 +1,1 @@
+x-data="formState({ category: '{{ form.category.value|default:''|escapejs }}', anonymous: {{ form.anonymous.value|yesno:'true,false' }} })" @change="track($event)"

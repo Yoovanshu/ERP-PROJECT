@@ -1,0 +1,9 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "inbox" %}Service desk</h2><a class="widget__more" href="{% url 'services:queue' %}">Open the queue</a></div>
+<div class="kpis" style="--kpi-min: 118px; margin: 0">
+  <a class="kpi tone-sky" href="{% url 'services:queue' %}"><span class="kpi__value num">{{ stats.open }}</span><span class="kpi__label">Open</span></a>
+  <a class="kpi tone-marigold" href="{% url 'services:queue' %}"><span class="kpi__value num">{{ stats.due_today }}</span><span class="kpi__label">Due today</span></a>
+  <a class="kpi tone-{% if stats.overdue %}alert{% else %}neem{% endif %}" href="{% url 'services:queue' %}?status=overdue"><span class="kpi__value num">{{ stats.overdue }}</span><span class="kpi__label">Overdue</span></a>
+  <a class="kpi tone-lilac" href="{% url 'services:queue' %}?status=ready_to_collect"><span class="kpi__value num">{{ stats.to_collect }}</span><span class="kpi__label">To hand over</span></a>
+</div>
+{% if oldest %}<ul class="rows rows--tight mt-4">{% for r in oldest %}<li><span class="dot tone-{{ r.service_type.tone }}"></span><div class="row-main"><a class="row-title" href="{% url 'services:office_request' r.pk %}">{{ r.service_type.name }} for {{ r.student.full_name }}</a><span class="row-meta">{{ r.ref_no }}</span></div>{% if r.due_on and r.due_on < today %}<span class="chip chip--bad">Overdue</span>{% elif r.due_on == today %}<span class="chip chip--warn">Today</span>{% else %}<span class="small muted nowrap">{{ r.due_on|date:"D j M" }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if stats.avg_days is not None %}<p class="tiny faint mt-3">Letters issued in the last 30 days took {{ stats.avg_days }} days on average, from request to PDF.</p>{% endif %}

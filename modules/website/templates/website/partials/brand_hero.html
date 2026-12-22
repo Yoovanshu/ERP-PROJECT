@@ -1,0 +1,9 @@
+{% comment %}
+  The hero picture slot (Settings, Brand and media), as the backdrop of the pinned opening scene in home_page.html. It takes the place of the
+  timetable mosaic and moves with the scroll the same way (data-range). The picture is the largest thing on the first screen, so it loads at once
+  with high priority. A soft scrim made from page tokens keeps the headline readable in both themes. Alt text is required by the settings form.
+  Included only when brand.hero is set.
+{% endcomment %}
+<div class="hero__picture" data-range="0 0.7">
+  <img src="{{ brand.hero.src }}" srcset="{{ brand.hero.srcset }}" sizes="100vw" width="{{ brand.hero.width }}" height="{{ brand.hero.height }}" alt="{{ brand.hero.alt }}" loading="eager" fetchpriority="high" decoding="async">
+</div>

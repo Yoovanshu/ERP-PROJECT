@@ -1,0 +1,10 @@
+# Development tools. The site does not need them to run. Install with:  .venv/bin/python -m pip install -r requirements-dev.txt
+#   pip-audit   known weaknesses in the packages pinned in requirements.lock      (scripts/dev/security_scan.sh)
+#   bandit      risky patterns in our own code                                    (scripts/dev/security_scan.sh)
+#   playwright  drives a real browser to check the content security policy        (scripts/dev/csp_check.py)
+#   locust      the load test: simulated people signing in and clicking about       (scripts/load/locustfile.py)
+# Playwright also needs a browser: run `.venv/bin/python -m playwright install chromium` once, or point PLAYWRIGHT_BROWSERS_PATH at a folder that has one.
+pip-audit==2.10.*
+bandit==1.9.*
+playwright==1.56.*
+locust==2.46.*

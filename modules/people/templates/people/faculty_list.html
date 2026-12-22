@@ -1,0 +1,13 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Faculty and staff{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Faculty and staff</h1><p class="lead">These records drive the public directory. Demo faculty are fictional and never shown publicly.</p></div>
+{% if can_change %}<div class="page-head__actions"><a class="btn" href="{% url 'people:import_faculty' %}">{% icon "upload" %}Import faculty</a><a class="btn" href="{% url 'people:staff_new' %}">{% icon "plus" %}Add staff member</a></div>{% endif %}</header>
+<div class="table-wrap mb-7"><table class="table">
+  <thead><tr><th>Name</th><th>Designation</th><th>Role</th><th>Account</th><th>Public</th></tr></thead>
+  <tbody>{% for f in faculty %}<tr><td><span class="cluster cluster-sm"><span class="avatar avatar--sm tone-{{ f.colour }}">{{ f.full_name|initials }}</span><a class="row-link" href="{% url 'people:faculty_edit' f.pk %}">{{ f.display_name }}</a>{% if f.is_demo %}{% chip "draft" "Demo" %}{% endif %}</span></td><td class="small">{{ f.get_designation_display }}</td><td class="small muted">{{ f.role_note|default:"" }}</td><td class="small">{% if f.user %}{% if f.user.is_active %}{% chip "active" "Linked" %}{% else %}{% chip "inactive" "Switched off" %}{% endif %}{% else %}<span class="muted">None</span>{% endif %}</td><td>{% if f.is_public %}{% chip "published" "Listed" %}{% else %}{% chip "draft" "Hidden" %}{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2 class="card__title mb-4">Office staff</h2>
+<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Designation</th><th>Employment</th></tr></thead>
+<tbody>{% for s in staff %}<tr><td><a class="row-link" href="{% url 'people:staff_edit' s.pk %}">{{ s }}</a></td><td>{{ s.designation }}</td><td class="small muted">{{ s.get_employment_display }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

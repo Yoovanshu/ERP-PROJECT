@@ -1,0 +1,18 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{% if window %}Edit {{ window.title }}{% else %}New elective window{% endif %}{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><a class="page-head__crumb" href="{% if window %}{% url 'electives:window' window.pk %}{% else %}{% url 'electives:windows' %}{% endif %}">{% icon "chevron-left" size=16 %}Electives</a>
+  <h1>{% if window %}Edit window{% else %}New elective window{% endif %}</h1>
+  <p class="lead">Choose who ranks and which courses they choose from. Save it as a draft and open it when ready.</p></div></header>
+<form method="post" class="card form form--wide" novalidate>{% csrf_token %}
+  {% include "ui/components/form_errors.html" %}
+  <div class="form-row">{% field form.title hint="e.g. Semester IV programme electives, MBA (BA)" %}{% field form.term %}</div>
+  <div class="form-row">{% field form.programme %}{% field form.basket %}</div>
+  {% field form.batches %}
+  <div class="form-row">{% field form.courses %}<div class="stack">{% field form.capacity %}<p class="small muted">How places are given: every student's first choice is looked at before anyone's second. When a course is full, the earlier submission gets the place.</p></div></div>
+  <div class="form-row">{% field form.min_choices %}{% field form.max_choices %}{% field form.picks %}</div>
+  <div class="form-row">{% field form.opens_at %}{% field form.closes_at %}</div>
+  {% field form.instructions %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "check" %}Save</button></div>
+</form>
+{% endblock %}

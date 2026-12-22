@@ -1,0 +1,73 @@
+# Pieces to add to a COPY of docker/Caddyfile (option A in waf/README.md).
+# This file is not a Caddyfile on its own. docker/Caddyfile itself is never edited for this.
+#
+#   cp docker/Caddyfile docker/Caddyfile.waf
+#   then paste piece 1 at the very top of docker/Caddyfile.waf and piece 2 as the FIRST
+#   directive inside the site block.
+#
+# Check the result before using it (the stack must have been built with Dockerfile.caddy-waf):
+#   docker compose -f compose.prod.yaml -f deploy/server/waf/compose.waf.yaml run --rm --no-deps caddy \
+#       caddy validate --config /etc/caddy/Caddyfile
+# Keep the copy in step with the original. This must show only the two pieces below:
+#   diff docker/Caddyfile docker/Caddyfile.waf
+#
+# The CRS rules and the path names that start with "@" are compiled into the program. They are
+# not files on the disk, and "load_owasp_crs" is what makes them available.
+
+# ------------------------------------------------------------------------------------------------
+# Piece 1: a global block at the very top of the file. Caddy needs this line, or the firewall
+# directive does nothing.
+# ------------------------------------------------------------------------------------------------
+{
+	order coraza_waf first
+}
+
+# ------------------------------------------------------------------------------------------------
+# Piece 2: the first directive inside the site block, before "encode" and "handle_path".
+# ------------------------------------------------------------------------------------------------
+	coraza_waf {
+		load_owasp_crs
+		directives `
+			Include @coraza.conf-recommended
+			Include @crs-setup.conf.example
+
+			# ---- Our settings. They come after the recommended file, so they replace its values. ----
+
+			# DETECTION ONLY: the firewall writes what it would block and blocks nothing.
+			# Change this word to On only after the steps in waf/README.md, "From detection to blocking".
+			SecRuleEngine DetectionOnly
+
+			# Do not inspect pages and files that the site sends back: it costs time and memory, and
+			# what the site sends back is mostly personal data.
+			SecResponseBodyAccess Off
+
+			# Largest request the firewall will look at, in bytes (here 20 MB). Set it ABOVE the
+			# largest upload the site allows,
+			# or large uploads are refused. The recommended file uses 12.5 MB.
+			SecRequestBodyLimit 20971520
+
+			# Write one line per relevant event to the container's output (so it goes to journald),
+			# as JSON. Parts A, H, K and Z only: the time and address, the result and the rules that
+			# matched. Part B (request headers) is left out ON PURPOSE: it carries the Cookie header, and
+			# session cookies must never be logged. Parts C, E, F, I and J carry form data, passwords and
+			# files: also left out.
+			SecAuditEngine RelevantOnly
+			SecAuditLogType Serial
+			SecAuditLog /dev/stdout
+			SecAuditLogFormat JSON
+			SecAuditLogParts AHKZ
+
+			# ---- Local exclusions. They must come BEFORE the CRS rules. ----
+			# Example, keep until the false positives in /cms/ are understood: the page editor sends
+			# rich text (HTML tags) that the rules read as an attack. This keeps /cms/ in detection only
+			# even after the rest of the site is set to On. The editor is already behind two-step
+			# sign-in and, if DUCC sets it, an address allow-list (ADMIN_ALLOWED_NETWORKS).
+			SecRule REQUEST_URI "@beginsWith /cms/" "id:10001,phase:1,pass,nolog,ctl:ruleEngine=DetectionOnly"
+
+			# Example for one rule that wrongly blocks one field (replace the numbers with the rule id and
+			# field name from the audit log; do not guess them):
+			# SecRule REQUEST_URI "@beginsWith /some/path/" "id:10002,phase:1,pass,nolog,ctl:ruleRemoveTargetById=<rule id>;ARGS:<field name>"
+
+			Include @owasp_crs/*.conf
+		`
+	}

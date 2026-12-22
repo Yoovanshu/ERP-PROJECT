@@ -1,0 +1,99 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Marks: {{ item.course.title }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'assessments/assessments.css' %}">{% endblock %}
+{% block module_scripts %}<script src="{% static 'assessments/assessments.js' %}" defer></script>{% endblock %}
+{% block content_class %}content--wide{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% if request.portal == 'office' or coordinator and not teacher %}{% url 'assessments:office' %}{% else %}{% url 'assessments:teaching' %}{% endif %}">{% icon "chevron-left" size=16 %}Marks</a>
+    <h1>{{ item.course.title }}</h1>
+    <p class="lead"><span class="num">{{ item.course.code }}</span> · {{ item.term }} · {{ rows|length }} students · internal marks out of {{ internal_max }}</p>
+  </div>
+  <div class="page-head__actions">
+    {% if locked %}{% chip "done" "Locked" %}{% else %}{% chip "in_progress" "Open for entry" %}{% endif %}
+    {% if can_export %}<a class="btn" href="?export=1">{% icon "file-spreadsheet" size=16 %}Excel</a>{% endif %}
+  </div>
+</header>
+
+<div class="stack stack-lg">
+  {% if office_view %}<div class="callout tone-sky">{% icon "lock" %}<p>You see marks only after the instructor of the group has released them, or after the programme coordinator has locked the course. Entered marks that are not released yet stay hidden.</p></div>{% endif %}
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Components</h2><span class="small {% if weights == 100 %}muted{% else %}strong{% endif %}" {% if weights != 100 %}style="color: var(--marigold-ink)"{% endif %}>Weights add up to {{ weights|floatformat:"-1" }}%{% if weights != 100 %}; they must reach 100% before marks are locked{% endif %}</span></div>
+    <div class="comp-list">
+      {% for row in component_rows %}{% with c=row.component %}
+      {% if can_components %}
+      <form method="post" class="comp">{% csrf_token %}<input type="hidden" name="action" value="component"><input type="hidden" name="component" value="{{ c.pk }}">
+        <input class="input" name="name" value="{{ c.name }}" aria-label="Name" {% if locked %}disabled{% endif %}>
+        <input class="input" name="max_marks" value="{{ c.max_marks|floatformat:'-1' }}" inputmode="decimal" aria-label="Maximum marks" title="Maximum marks" {% if locked %}disabled{% endif %}>
+        <input class="input" name="weight" value="{{ c.weight|floatformat:'-1' }}" inputmode="decimal" aria-label="Weight in percent" title="Weight (%)" {% if locked %}disabled{% endif %}>
+        <span class="cluster cluster-sm">{% if not locked %}<button class="btn btn--sm" type="submit">Save</button>{% endif %}
+          {% if row.released and row.released == row.groups %}<span class="chip chip--good" title="Released {{ c.released_at|date:'j M' }}">Students see it</span>
+          {% elif row.released %}<span class="chip chip--good" title="Released to {{ row.released }} of {{ row.groups }} groups">{{ row.released }} of {{ row.groups }} groups</span>{% endif %}
+          {% if row.can_release and not locked %}<button class="btn btn--sm btn--ghost" name="action" value="release" type="submit" data-confirm="Release {{ c.name }} to the students of your groups?" data-confirm-ok="Release">{% icon "send" size=14 %}Release</button>{% endif %}</span>
+      </form>
+      {% else %}
+      <div class="comp"><span class="strong">{{ c.name }}</span><span class="small muted">Out of {{ c.max_marks|floatformat:"-1" }}</span><span class="small muted">{{ c.weight|floatformat:"-1" }}%</span>
+        <span class="cluster cluster-sm">{% if row.released and row.released == row.groups %}<span class="chip chip--good">Released</span>{% elif row.released %}<span class="chip chip--good">{{ row.released }} of {{ row.groups }} groups</span>{% else %}<span class="chip">Not released</span>{% endif %}</span></div>
+      {% endif %}
+      {% endwith %}{% empty %}<p class="small muted">No components yet.</p>{% endfor %}
+      {% if can_components and not locked %}
+      <form method="post" class="comp">{% csrf_token %}<input type="hidden" name="action" value="component">
+        <input class="input" name="name" placeholder="New component, e.g. Case presentation" required aria-label="Name">
+        <input class="input" name="max_marks" placeholder="Out of" inputmode="decimal" required aria-label="Maximum marks">
+        <input class="input" name="weight" placeholder="Weight %" inputmode="decimal" required aria-label="Weight in percent">
+        <button class="btn btn--sm btn--primary" type="submit">{% icon "plus" size=14 %}Add</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if components %}
+  <form method="post" x-data="marksGrid">{% csrf_token %}<input type="hidden" name="action" value="grid">
+    <div class="split mb-3">
+      <h2 class="card__title">Marks</h2>
+      {% if can_enter %}<div class="cluster cluster-sm">
+        <span class="small muted" x-show="filled" x-cloak x-text="filled + ' cells filled from Excel. Check them, then save.'"></span>
+        <button class="btn btn--sm" type="button" @click="pasting = !pasting">{% icon "table" size=16 %}Paste from Excel</button>
+        <button class="btn btn--sm btn--primary" type="submit">{% icon "check" size=16 %}Save marks</button></div>{% endif %}
+    </div>
+    {% if can_enter %}<div class="card mb-4" x-show="pasting" x-cloak>
+      <p class="small muted mb-3">Copy the rows from Excel (roll number first, or just the marks in the order shown) and paste them here. Type AB for absent.</p>
+      <textarea class="textarea mono" x-model="text" rows="6" placeholder="25010119&#9;17&#9;18.5"></textarea>
+      <div class="form-actions"><button class="btn btn--primary btn--sm" type="button" @click="fill()">Fill the grid</button></div>
+    </div>{% endif %}
+    <div class="table-wrap"><table class="table table--compact marks-table">
+      <thead><tr><th>Student</th>{% for c in components %}<th class="center">{{ c.name }}<small>out of {{ c.max_marks|floatformat:"-1" }} · {{ c.weight|floatformat:"-1" }}%</small></th>{% endfor %}<th class="num">Internal so far<small>out of {{ internal_max }}</small></th></tr></thead>
+      <tbody>{% for row in rows %}{% with student=row.student marks=row.marks %}
+        <tr data-roll="{{ student.exam_roll_no }}"><td><span class="strong">{{ student.full_name }}</span><span class="tiny faint num" style="display:block">{{ student.exam_roll_no }}</span></td>
+          {% for c in components %}{% with m=marks|get_item:c.pk %}
+          <td class="center"><input data-mark name="m_{{ student.pk }}_{{ c.pk }}" value="{% if m.absent %}AB{% elif m.marks is not None %}{{ m.marks|floatformat:'-1' }}{% endif %}" inputmode="decimal" autocomplete="off" aria-label="{{ student.full_name }}, {{ c.name }}" {% if locked or not row.editable %}disabled{% endif %}></td>
+          {% endwith %}{% endfor %}
+          <td class="num strong">{{ row.total|default:"–" }}</td></tr>
+      {% endwith %}{% endfor %}</tbody>
+    </table></div>
+  </form>
+  {% endif %}
+
+  {% if coordinator %}
+  <section class="card card--wash">
+    {% if locked %}
+      <h2 class="card__title">Locked</h2><p class="small muted mt-2">Students see their final internal marks. Unlocking lets teachers correct them; the reason is recorded and the lock is kept in the history below.</p>
+      <form method="post" class="cluster cluster-sm mt-4">{% csrf_token %}<input type="hidden" name="action" value="unlock"><input class="input" name="reason" required placeholder="Reason for unlocking" style="flex: 1 1 260px; min-height: 40px"><button class="btn" type="submit">Unlock</button></form>
+    {% else %}
+      <h2 class="card__title">Lock and release</h2><p class="small muted mt-2">Locking releases every component to every group and stops further changes. Do it once the teachers have finished. You read the marks; you do not enter them.</p>
+      <form method="post" class="mt-4" data-confirm="Lock marks for {{ item.course.title }}? Students will see their totals." data-confirm-ok="Lock marks">{% csrf_token %}<input type="hidden" name="action" value="lock"><button class="btn btn--primary" type="submit">{% icon "lock" size=16 %}Lock marks</button></form>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if history %}
+  <section class="card">
+    <h2 class="card__title mb-3">Lock history</h2>
+    <ul class="rows rows--tight">{% for h in history %}<li><div class="row-main"><span class="row-title">Locked by {{ h.locked_by.full_name|default:"someone" }}, {{ h.created_at|fulldate }}</span>
+      <span class="row-meta">{% if h.unlocked_at %}Unlocked by {{ h.unlocked_by.full_name|default:"someone" }}, {{ h.unlocked_at|fulldate }}. Reason: {{ h.unlock_reason }}{% else %}Still locked{% endif %}</span></div></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

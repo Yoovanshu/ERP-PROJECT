@@ -1,0 +1,19 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Lost your phone{% endblock %}
+{% block card %}
+<div>
+  <h1>Lost your phone and your recovery codes?</h1>
+  <p class="lead mt-2">A reset turns off two-step sign-in so you can set it up again. It needs two people: you ask, then a Dean or the super admin checks who you are and approves. Your password stays the same.</p>
+</div>
+{% if open_request %}
+<div class="callout tone-sky">{% icon "hourglass" %}<div><strong>Your request is waiting.</strong> You asked on {{ open_request.created_at|fulldate }}. A Dean or the super admin will contact you. It stays open until {{ open_request.expires_at|fulldate }}. When it is approved you are signed out everywhere and can sign in with your password.</div></div>
+{% else %}
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% field form.reason label="What happened (optional)" hint="Anything that helps them check it is you, such as how to reach you." %}
+  <button class="btn btn--primary btn--lg btn--block" type="submit">{% icon "send" %}Ask for a reset</button>
+</form>
+{% endif %}
+<p class="auth__foot"><a href="{% url 'core:two_step_verify' %}">Back to the code page</a></p>
+<form method="post" action="{% url 'core:logout' %}">{% csrf_token %}<button class="link-btn" type="submit">Sign out</button></form>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Attendance{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'attendance/attendance.css' %}">{% endblock %}
+{% block content %}
+{% with o=summary.overall %}
+<section class="att-hero">
+  {% if o.pct is None %}{% include "ui/components/ring.html" with value=0 label="–" tone="ink" size=132 %}
+  {% else %}{% include "ui/components/ring.html" with value=o.pct label=o.pct|stringformat:"d"|add:"%" tone=o.tone size=132 %}{% endif %}
+  <div>
+    <h1>{% if o.state == "none" %}No classes marked yet{% elif o.state == "short" %}Below {{ summary.min_percent }}% overall{% else %}{{ o.pct }}% this term{% endif %}</h1>
+    <p class="lead mt-3">{{ summary.present }} of {{ summary.held }} marked classes attended. The minimum is {{ summary.min_percent }}% in every subject, not just overall.</p>
+    {% if trend|length > 1 %}<div class="att-hero__trend">{% sparkline trend tone="neem" width=160 height=40 lo=50 hi=100 %}<span>Week by week</span></div>{% endif %}
+  </div>
+  <div class="checkin">
+    <h2 class="cluster cluster-sm">{% icon "scan-line" %}In class now?</h2>
+    <p class="small muted mt-2">Type the four digits on the screen, or scan the code with your phone camera.</p>
+    <form method="post" action="{% url 'attendance:check_in' %}">{% csrf_token %}{{ code_form.code }}<button class="btn btn--primary" type="submit">Mark me present</button></form>
+  </div>
+</section>
+{% endwith %}
+
+<header class="split mb-4"><h2>By subject</h2><a class="btn btn--sm" href="{% url 'attendance:leave' %}">{% icon "calendar-x" size=16 %}Duty or medical leave</a></header>
+{% if summary.rows %}
+<div class="subj-list">{% for r in summary.rows %}{% include "attendance/partials/subject_row.html" with minimum=summary.min_percent me=True %}{% endfor %}</div>
+{% else %}
+{% include "ui/components/empty.html" with icon="clipboard-check" title="No subjects yet" text="Subjects appear once this term's classes are set up." tone="neem" %}
+{% endif %}
+
+{% if leaves %}
+<section class="mt-7">
+  <h2 class="card__title mb-3">Leave requests</h2>
+  <ul class="rows">{% for l in leaves %}<li><div class="row-main"><span class="row-title">{{ l.get_kind_display }}</span><span class="row-meta">{{ l.from_date|date:"j M" }}{% if l.to_date != l.from_date %} to {{ l.to_date|date:"j M" }}{% endif %} · {{ l.ref_no }}</span></div>{% chip l.status l.get_status_display %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

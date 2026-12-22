@@ -1,0 +1,26 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Confirm your new sign-in email{% endblock %}
+{% block card %}
+{% if state == "ask" %}
+<div>
+  <h1>Confirm your new sign-in email</h1>
+  <p class="lead mt-2">The department approved changing the sign-in email of your account to <strong>{{ change.new_email }}</strong>. Nothing changes until you press the button. You will be signed out on every device and sign in again with this address.</p>
+</div>
+<form method="post" class="form" novalidate>{% csrf_token %}<button class="btn btn--primary btn--lg btn--block" type="submit">{% icon "mail" %}Use this address to sign in</button></form>
+<p class="auth__foot">Did not ask for this? Close this page and tell the department office.</p>
+{% elif state == "done" %}
+<div>
+  <h1>Your sign-in email is changed</h1>
+  <p class="lead mt-2">Sign in with <strong>{{ change.new_email }}</strong> from now on. Your password is the same. You were signed out on every device.</p>
+</div>
+<a class="btn btn--primary btn--lg btn--block" href="{% url 'core:login' %}">Go to sign in</a>
+{% elif state == "refused" %}
+<h1>The email was not changed</h1>
+<p class="lead">{{ problem }} Ask the department office if you need help.</p>
+<a class="btn" href="{% url 'core:login' %}">Go to sign in</a>
+{% else %}
+<h1>This link does not work</h1>
+<p class="lead">A confirmation link works once and for {{ days|default:3 }} days. If it has stopped working, ask the person who runs your account, or the department office, to start again.</p>
+<a class="btn" href="{% url 'core:login' %}">Go to sign in</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ app.ref_no }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{{ back }}">{% icon "chevron-left" size=16 %}{% if reviewer %}Ethics applications{% else %}Research ethics{% endif %}</a>
+    <h1>{{ app.title }}</h1>
+    <p class="lead"><span class="num">{{ app.ref_no }}</span>, from {{ app.applicant.full_name }}{% if app.supervisor %}, supervised by {{ app.supervisor.display_name }}{% endif %}. Sent {{ app.created_at|fulldate }}.</p>
+  </div>
+  <div class="page-head__actions">{% chip app.status app.get_status_display %}<button class="btn btn--sm btn--ghost" type="button" data-print>{% icon "printer" size=16 %}Print</button></div>
+</header>
+
+<div class="grid-main">
+  <div class="stack">
+    {% if app.status in "approved,rejected,returned" and app.decided_at %}
+    <section class="decision-box tone-{{ app.tone }}">
+      <h2 class="as-h3">{% if app.status == "approved" %}{% icon "badge-check" %}Cleared{% elif app.status == "returned" %}{% icon "rotate-ccw" %}Sent back for changes{% else %}{% icon "circle-x" %}Not cleared{% endif %}</h2>
+      {% if app.decision_note %}<p class="mt-2" style="white-space: pre-line">{{ app.decision_note }}</p>{% endif %}
+      <p class="tiny faint mt-3">{{ app.decided_by.full_name|default:"The committee" }}, {{ app.decided_at|fulldate }}</p>
+      {% if app.status == "approved" and letters_url %}<a class="btn btn--sm mt-4" href="{{ letters_url }}">{% icon "file-badge" size=16 %}Clearance letter in Documents</a>{% endif %}
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h2 class="card__title mb-3">The study</h2>
+      <p style="white-space: pre-line">{{ app.summary }}</p>
+      <dl class="kv mt-5">
+        <dt>People take part</dt><dd>{{ app.involves_human_participants|yesno:"Yes,No" }}</dd>
+        <dt>Data</dt><dd style="white-space: pre-line">{{ app.data_collection|default:"–" }}</dd>
+      </dl>
+      {% if documents %}<div class="cluster cluster-sm mt-5">{% for d in documents %}{% if d|can_open:request.user %}<a class="doc-chip" href="{% url 'core:stored_file' d.pk %}">{% icon "file-down" size=16 %}{{ d.original_name|truncatechars:36 }}</a>{% else %}<span class="tiny faint">File kept by the ethics committee</span>{% endif %}{% endfor %}</div>{% endif %}
+    </section>
+
+    {% if edit %}
+    <section class="card tone-marigold card--tone">
+      <h2 class="card__title mb-2">Make the changes and send it again</h2>
+      <p class="small muted mb-4">The committee's note is above. Change what it asks for, attach new documents if needed.</p>
+      <form method="post" enctype="multipart/form-data" class="form" novalidate>{% csrf_token %}<input type="hidden" name="action" value="resubmit">
+        {% include "ui/components/form_errors.html" with form=edit %}
+        {% field edit.summary %}
+        {% field edit.data_collection %}
+        {% field edit.consent_form %}
+        {% field edit.instrument %}
+        <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "send" %}Send it again</button></div>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+
+  <div class="stack">
+    <section class="card card--wash">
+      <h2 class="card__title mb-4">Where it is</h2>
+      <ol class="steps">
+        {% for key, label in steps %}
+        <li class="{% if forloop.counter < reached or forloop.counter == reached and app.status in 'approved,rejected' %}is-done{% elif forloop.counter == reached %}is-current{% endif %}{% if forloop.last and app.status == 'rejected' %} is-rejected{% endif %}">
+          <span class="step__mark">{% if forloop.counter < reached or forloop.counter == reached and app.status in 'approved,rejected' %}{% if forloop.last and app.status == 'rejected' %}{% icon "x" %}{% else %}{% icon "check" %}{% endif %}{% elif forloop.counter == reached %}{% icon "hourglass" %}{% else %}{% icon "circle-dot" %}{% endif %}</span>
+          <div><div class="step__title">{{ label }}</div><div class="step__meta">{% if forloop.first %}{{ app.created_at|fulldate }}{% if app.status == "returned" %}. Sent back for changes{% endif %}{% elif forloop.last %}{% if app.decided_at and app.status in "approved,rejected" %}{{ app.get_status_display }}, {{ app.decided_at|fulldate }}{% else %}Cleared, sent back, or not cleared{% endif %}{% else %}{% if reached >= 2 %}The committee is reading it{% else %}Waiting for a reviewer{% endif %}{% endif %}</div></div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    {% if app.status in "submitted,in_review" and reviewer %}
+    <section class="card">
+      <h2 class="card__title mb-3">Decision</h2>
+      {% if can_review and app.status == "submitted" %}<form method="post" class="mb-4">{% csrf_token %}<input type="hidden" name="action" value="take"><button class="btn btn--sm" type="submit">{% icon "eye" size=16 %}Take it up for review</button></form>{% endif %}
+      {% if can_review or can_decide %}
+        {% if app.status == "in_review" or can_review %}
+        <form method="post" class="form" novalidate>{% csrf_token %}<input type="hidden" name="action" value="decide">
+          {% include "ui/components/form_errors.html" with form=decision %}
+          {% field decision.decision %}
+          {% field decision.note hint="Needed when you send it back or do not clear it." %}
+          <button class="btn btn--primary" type="submit">{% icon "gavel" %}Record the decision</button>
+        </form>
+        {% else %}<p class="small muted">The ethics committee takes the application up first. You decide it afterwards.</p>{% endif %}
+      {% else %}
+        <p class="small muted">The ethics committee reviews an application and the Dean decides it. You can read it, but not decide it.</p>
+      {% endif %}
+      {% if can_decide %}<p class="tiny faint mt-3">Clearing a student's study issues a numbered clearance letter with a QR code to them.</p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

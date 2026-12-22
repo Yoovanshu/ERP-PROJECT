@@ -1,0 +1,44 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Copyright and linking{% endblock %}
+{% block description %}Draft policy on copying material from this website and linking to it. To confirm with the legal office.{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead tone-lilac">
+  <div class="pagehead__rule"></div>
+  <h1>Copyright and linking</h1>
+  <p class="lead">When you may copy something from this website, and how to link to it.</p>
+</section>
+<article class="wrap wrap--narrow prose-page">
+  <div class="prose">
+    {% include "website/info/_draft_note.html" %}
+
+    <h2>Copyright</h2>
+    <p>The words, notices, tables, charts and pictures made by the Faculty belong to the Faculty and the University of Delhi, unless a page says otherwise. Names, logos and pictures of other people and bodies belong to them.</p>
+    <ul>
+      <li>You may share a public page, a notice or a figure, and quote from it, if you name this website as the source and do not change what it means.</li>
+      <li>Ask the department office before you use the logo, the photographs or the design of the site, or before you use anything for a commercial purpose.</li>
+      <li>Where we use something that belongs to someone else, we need their permission first. If you think we have used your work without it, write to us and we will look at it at once.</li>
+    </ul>
+
+    <h2>Linking to this website</h2>
+    <ul>
+      <li>You may link to any public page. You do not need to ask first.</li>
+      <li>Please link to the page itself and do not show our pages inside a frame on your own site (the site does not allow it).</li>
+      <li>A link does not say that the Faculty approves of your site.</li>
+    </ul>
+
+    <h2>Links from this website</h2>
+    <p>We link to other sites when they help our readers. We check a link when we add it, but we do not control the other site, and we cannot promise that it stays correct or that it works for everyone. We do not link to a site only because it asks us to.</p>
+
+    <h2>Write to us</h2>
+    <p>For permissions and for anything on this page: <a href="mailto:{{ site_settings.website_email }}">{{ site_settings.website_email }}</a>.</p>
+
+    <h2>To be decided by the legal office</h2>
+    <ul>
+      <li>Whether the University's own copyright and hyperlinking policy replaces this page.</li>
+      <li>Who gives permission to reuse material, and how long they take to answer.</li>
+      <li>Whether reuse by other government bodies needs a different rule.</li>
+    </ul>
+    <p class="small muted">Draft last changed on {{ updated|fulldate }}.</p>
+  </div>
+</article>
+{% endblock %}

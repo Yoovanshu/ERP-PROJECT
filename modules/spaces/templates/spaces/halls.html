@@ -1,0 +1,52 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Halls{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Halls</h1><p class="lead">Every use of every hall in one place: classes, bookings, exams and maintenance. Two uses can never overlap.</p></div>
+  {% if can_write %}<div class="page-head__actions"><a class="btn btn--primary" href="{% url 'spaces:hall_new' %}">{% icon "plus" %}Add a hall</a></div>{% endif %}
+</header>
+
+<section class="stack">
+  <div class="split">
+    <h2 class="card__title">{{ day|fulldate }}</h2>
+    <div class="cluster cluster-sm">
+      <a class="btn btn--sm" href="?date={{ prev|date:'Y-m-d' }}" hx-get="?date={{ prev|date:'Y-m-d' }}&partial=1" hx-target="#daygrid" hx-swap="outerHTML" hx-push-url="?date={{ prev|date:'Y-m-d' }}">{% icon "chevron-left" size=16 %}Previous day</a>
+      <a class="btn btn--sm" href="?">Today</a>
+      <a class="btn btn--sm" href="?date={{ next|date:'Y-m-d' }}" hx-get="?date={{ next|date:'Y-m-d' }}&partial=1" hx-target="#daygrid" hx-swap="outerHTML" hx-push-url="?date={{ next|date:'Y-m-d' }}">Next day{% icon "chevron-right" size=16 %}</a>
+    </div>
+  </div>
+  {% include "spaces/partials/daygrid.html" %}
+  <div class="legend"><span><span class="dot tone-sky"></span>Classes and confirmed bookings, coloured by programme</span><span><span class="dot tone-marigold"></span>Held, waiting for approval</span></div>
+</section>
+
+<div class="grid-2 mt-7" style="align-items:start">
+  <section class="card card--flush">
+    <div class="card__head" style="padding:20px 20px 0"><h2 class="card__title">All halls</h2><span class="small muted">{{ venues|length }} halls</span></div>
+    <ul class="rows" style="padding:0 20px">
+      {% for v in venues %}
+      <li>
+        <span class="avatar tone-{% if v.kind == 'lab' %}lilac{% elif v.kind == 'seminar_room' %}neem{% elif v.kind == 'conference' %}bougainvillea{% else %}sky{% endif %}">{% icon "door-open" size=18 %}</span>
+        <div class="row-main">{% if can_write %}<a class="row-title" href="{% url 'spaces:hall_edit' v.pk %}">{{ v.name }}</a>{% else %}<span class="row-title">{{ v.name }}</span>{% endif %}<span class="row-meta">{{ v.get_kind_display }}, {{ v.capacity }} seats{% for f in v.facility_labels %}, {{ f|lower }}{% endfor %}</span></div>
+        {% if not v.is_active %}{% chip "inactive" "Not in use" %}{% elif v.is_demo %}{% chip "draft" "Demo" %}{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Blackouts</h2><span class="small muted">No bookings during these times</span></div>
+    <ul class="rows">
+      {% for b in blackouts %}
+      <li>{% icon "ban" %}<div class="row-main"><span class="row-title">{{ b.reason }}</span><span class="row-meta">{{ b.venue.name|default:"Every hall" }}, {{ b.starts_at|shortdate }} {{ b.starts_at|clock }} to {{ b.ends_at|shortdate }} {{ b.ends_at|clock }}</span></div>
+        {% if can_write %}<form method="post" action="{% url 'spaces:blackout_end' b.pk %}" data-confirm="End this blackout now?">{% csrf_token %}<button class="btn btn--sm btn--ghost" type="submit">End now</button></form>{% endif %}</li>
+      {% empty %}<li class="muted small">No blackouts coming up.</li>{% endfor %}
+    </ul>
+    {% if can_write %}<details class="mt-4"><summary class="btn btn--sm">{% icon "plus" size=16 %}Add a blackout</summary>
+      <form method="post" class="form mt-4" novalidate>{% csrf_token %}
+        {% field form.reason %}{% field form.venue %}
+        <div class="form-row">{% field form.starts_at %}{% field form.ends_at %}</div>
+        <div class="form-actions"><button class="btn btn--primary" type="submit">Add blackout</button></div>
+      </form>
+    </details>{% endif %}
+  </section>
+</div>
+{% endblock %}

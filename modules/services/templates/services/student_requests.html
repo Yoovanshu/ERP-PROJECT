@@ -1,0 +1,33 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Documents for {{ student.full_name }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% url 'people:student_detail' student.pk %}">{% icon "chevron-left" size=16 %}{{ student.full_name }}</a>
+    <h1>Documents and requests</h1>
+    <p class="lead">{{ student.full_name }}, {{ student.class_label }}. Everything issued to this student, with its serial number.</p>
+  </div>
+</header>
+<div class="grid-2" style="align-items:start">
+  <section class="card card--flush">
+    <div style="padding: var(--s5) var(--s5) 0"><h2 class="card__title">Issued</h2></div>
+    <ul class="rows" style="padding: var(--s4) var(--s5) var(--s5)">{% for d in docs %}
+      <li><span class="dot tone-{{ d.service_type.tone|default:'sky' }}"></span><div class="row-main"><span class="row-title">{{ d.title }}</span><span class="row-meta num">{{ d.serial_no }}, {{ d.issued_at|shortdate }}</span></div>
+        {% if d.revoked_at %}{% chip "revoked" "Withdrawn" %}{% elif not d.is_valid %}{% chip "expired" "Expired" %}{% else %}{% chip "valid" "Valid" %}{% endif %}
+        {% if d.file_id %}{% if d.file|can_open:request.user %}<a class="btn btn--sm btn--ghost btn--icon" href="{% url 'core:stored_file' d.file_id %}" aria-label="Download {{ d.title }}">{% icon "download" size=16 %}</a>{% else %}<span class="faint small">File kept by the office</span>{% endif %}{% endif %}</li>
+    {% empty %}<li class="muted small">Nothing issued yet.</li>{% endfor %}</ul>
+  </section>
+  <div class="stack">
+    <section class="card">
+      <h2 class="card__title mb-3">Requests</h2>
+      <ul class="rows rows--tight">{% for r in rows %}<li><span class="dot tone-{{ r.service_type.tone }}"></span><div class="row-main"><a class="row-title" href="{% url 'services:office_request' r.pk %}">{{ r.service_type.name }}</a><span class="row-meta">{{ r.ref_no }}, {{ r.created_at|shortdate }}{% if r.purpose %}, {{ r.purpose|lower }}{% endif %}</span></div>{% chip r.status r.get_status_display %}</li>{% empty %}<li class="muted small">No requests.</li>{% endfor %}</ul>
+    </section>
+    <section class="card">
+      <h2 class="card__title mb-3">Library cards</h2>
+      <ul class="rows rows--tight">{% for c in library %}<li><div class="row-main"><span class="row-title num">{{ c.card_no }}</span><span class="row-meta">Issued {{ c.issued_on|shortdate }}, valid until {{ c.valid_until|shortdate }}</span></div>{% chip c.status c.get_status_display %}</li>{% empty %}<li class="muted small">No library card.</li>{% endfor %}</ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

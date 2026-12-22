@@ -1,0 +1,50 @@
+// Settings for automatic security updates on the FCB Digital Campus server.
+//
+// Install as /etc/apt/apt.conf.d/52unattended-upgrades-fcb:
+//   sudo install -m 644 -o root -g root deploy/server/apt/52unattended-upgrades-fcb /etc/apt/apt.conf.d/52unattended-upgrades-fcb
+// The number 52 makes this file load after Ubuntu's own 50unattended-upgrades, so the lines
+// here win. Ubuntu's file already allows the security updates (and Ubuntu Pro ESM updates if
+// DUCC has Ubuntu Pro). This file does not repeat that list.
+//
+// Check that it works (a dry run; installs nothing):
+//   sudo unattended-upgrade --dry-run --debug
+// Look at what it did:
+//   sudo tail -n 50 /var/log/unattended-upgrades/unattended-upgrades.log
+//   journalctl -t unattended-upgrade --since "-7 days"
+
+// ---- Mail -----------------------------------------------------------------------------------
+// DUCC fills in an address that is read every day, for example a shared mailbox of the team that
+// runs the server. Remove the two slashes at the start of the line to switch it on.
+// The server needs a working mail program to send it ("sudo apt install bsd-mailx" and a mail
+// relay that DUCC provides). To confirm: DUCC's mail relay and the sending address.
+// Unattended-Upgrade::Mail "FILL-IN@your-ducc-mail-domain";
+// Send mail only when something went wrong (other values: "on-change", "always").
+Unattended-Upgrade::MailReport "only-on-error";
+
+// ---- Reboots --------------------------------------------------------------------------------
+// OFF by default. Some updates (the kernel, the C library) take effect only after a reboot. The
+// file /var/run/reboot-required appears when one is waiting. Plan a reboot in a quiet hour once
+// a month, or whenever that file exists. After a reboot check that the stack came back:
+//   docker compose -f compose.prod.yaml ps      (all services "running" or "healthy")
+Unattended-Upgrade::Automatic-Reboot "false";
+// OPTION: let the server reboot itself at night. Remove the slashes from both lines. It reboots
+// only when an update needs it. The site is unavailable for a few minutes. Tell the department
+// first and choose an hour with no exams, results or fee deadlines.
+// Unattended-Upgrade::Automatic-Reboot "true";
+// Unattended-Upgrade::Automatic-Reboot-Time "02:30";
+
+// ---- Housekeeping ---------------------------------------------------------------------------
+// Do not remove unused packages by themselves. A person decides ("sudo apt autoremove").
+Unattended-Upgrade::Remove-Unused-Dependencies "false";
+// Write a line to the system log for every run, so that it is kept with the other logs.
+Unattended-Upgrade::SyslogEnable "true";
+// Packages that must NOT be updated automatically. Docker is not on the list of allowed sources,
+// so it is not updated automatically in any case. The line below is a second safeguard, because a
+// Docker upgrade restarts the Docker service.
+Unattended-Upgrade::Package-Blacklist {
+    "docker-ce";
+    "docker-ce-cli";
+    "containerd.io";
+    "docker-compose-plugin";
+    "docker-buildx-plugin";
+};

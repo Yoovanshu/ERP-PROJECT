@@ -1,0 +1,14 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Confirm it is you{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'core:account' as back %}{% include "ui/components/page_header.html" with title="Confirm it is you" lead="For your safety, type your password again before you go on, for example to add a passkey or to download your data. This stays valid for 10 minutes." back=back back_label="My account" %}
+<form method="post" class="form card" novalidate>
+  {% csrf_token %}
+  {% include "ui/components/form_errors.html" %}
+  {% field form.password %}
+  {% if form.code %}{% field form.code hint="If you use two-step sign-in, a current code from your authenticator app works instead of the password." %}{% endif %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "shield-check" %}Confirm</button></div>
+  <p class="small muted">No password yet? Use Forgot your password? on the sign-in page to choose one.</p>
+</form>
+{% endblock %}

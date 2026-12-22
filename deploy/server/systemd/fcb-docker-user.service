@@ -1,0 +1,30 @@
+# Puts the FCB rules into the Docker firewall chain (DOCKER-USER) at every boot and every time
+# Docker restarts. The rules themselves are in docker-user-rules.sh.
+#
+# Install:
+#   sudo install -m 755 -o root -g root deploy/server/docker-user-rules.sh /usr/local/sbin/fcb-docker-user-rules.sh
+#   sudo install -m 644 -o root -g root deploy/server/systemd/fcb-docker-user.service /etc/systemd/system/fcb-docker-user.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now fcb-docker-user.service
+# Check:
+#   systemctl status fcb-docker-user.service
+#   sudo iptables -S FCB-DOCKER-FILTER
+[Unit]
+Description=FCB Digital Campus: only ports 80 and 443 reach the containers from outside (DOCKER-USER chain)
+Documentation=file:///usr/local/sbin/fcb-docker-user-rules.sh
+After=docker.service network-online.target
+Requires=docker.service
+# Run again whenever Docker is restarted, because Docker rebuilds its own firewall chains then.
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Only if DUCC puts its own web application firewall in front (waf/README.md, option B): remove the "#"
+# at the start of the next line and put the device's address in. Then run: sudo systemctl daemon-reload
+# and sudo systemctl restart fcb-docker-user.service
+# Environment=WEB_ALLOWED_SOURCES=203.0.113.10/32
+ExecStart=/usr/local/sbin/fcb-docker-user-rules.sh --apply
+
+[Install]
+WantedBy=multi-user.target

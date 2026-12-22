@@ -1,0 +1,16 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Settings" lead="How the platform is set up. Changes here need no developer." %}
+<div class="grid-2">
+  {% for c in cards %}
+  <a class="card card--link" href="{% url c.url %}">
+    <div class="cluster">{% icon c.icon size=22 %}<h2 class="card__title">{{ c.title }}</h2></div>
+    <p class="muted mt-2">{{ c.text }}</p>
+  </a>
+  {% endfor %}
+  {% for e in extra %}
+  <a class="card card--link" href="{{ e.url }}"><div class="cluster">{% icon e.icon size=22 %}<h2 class="card__title">{{ e.label }}</h2></div></a>
+  {% endfor %}
+</div>
+{% endblock %}

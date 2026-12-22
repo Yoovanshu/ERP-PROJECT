@@ -1,0 +1,28 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Placements{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Placements</h1><p class="lead">Season figures for each programme. Office staff enter them as a draft; a different person, another member of the office or the Dean, checks and publishes them. The public page and its charts then update by themselves.{% if drafts %} {{ drafts }} draft{{ drafts|pluralize }} waiting.{% endif %}</p></div>
+  <div class="page-head__actions"><a class="btn" href="{% url 'placements:public' %}" target="_blank" rel="noopener">{% icon "external-link" %}Public page</a>{% if can_draft %}<a class="btn btn--primary" href="{% url 'placements:new' %}">{% icon "plus" %}Add a season</a>{% endif %}</div>
+</header>
+{% for programme, seasons in groups %}
+<section class="card mb-5">
+  <div class="card__head"><h2 class="card__title cluster cluster-sm"><span class="dot tone-{{ programme.colour }}"></span>{{ programme.name }}</h2></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Season</th><th>Placed</th><th class="hide-sm">Median</th><th class="hide-sm">Highest</th><th class="hide-sm">Recruiters</th><th>Status</th></tr></thead>
+    <tbody>{% for s in seasons %}<tr>
+      <td><a class="row-link strong" href="{% url 'placements:season' s.pk %}">{{ s.label }}</a>{% if s.is_demo %} <span class="tag tag--outline">Demo</span>{% endif %}</td>
+      <td class="num">{{ s.placed }} of {{ s.eligible }} <span class="small muted">({{ s.placed_percent }}%)</span></td>
+      <td class="num hide-sm">{% if s.median_ctc %}₹{{ s.median_ctc|floatformat:1 }} lakh{% else %}–{% endif %}</td>
+      <td class="num hide-sm">{% if s.highest_ctc %}₹{{ s.highest_ctc|floatformat:1 }} lakh{% else %}–{% endif %}</td>
+      <td class="num hide-sm">{{ s.recruiters.all|length }}</td>
+      <td>{% if s.published %}{% chip "published" "On the website" %}{% else %}{% chip "draft" "Draft" %}{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% empty %}
+{% url 'placements:new' as new_url %}
+{% if can_draft %}{% include "ui/components/empty.html" with icon="briefcase" title="No placement figures yet" text="Add a season for a programme. Nothing is public until someone else publishes it." action_url=new_url action_label="Add a season" tone="marigold" %}
+{% else %}{% include "ui/components/empty.html" with icon="briefcase" title="No placement figures yet" text="Office staff add a season for a programme. Nothing is public until it is published." tone="marigold" %}{% endif %}
+{% endfor %}
+{% endblock %}

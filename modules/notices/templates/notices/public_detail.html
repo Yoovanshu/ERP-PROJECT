@@ -1,0 +1,26 @@
+{% extends "ui/base_public.html" %}
+{% load static wagtailcore_tags %}
+{% block title %}{{ notice.title }}{% endblock %}
+{% block description %}{{ notice.summary|default:notice.title }}{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'notices/notices.css' %}">{% endblock %}
+{% block content %}
+<section class="wrap pagehead tone-{{ notice.tone }}">
+  <a class="pagehead__back" href="{% url 'notices:list' %}">{% icon "chevron-left" size=16 %}Notices</a>
+  <div class="cluster cluster-sm mb-4"><span class="tag tone-{{ notice.tone }}"><span class="dot"></span>{{ notice.get_category_display }}</span><span class="small muted">{{ notice.publish_at|fulldate }}</span></div>
+  <h1 style="max-width: 24ch; font-size: clamp(2rem, 1.4rem + 2.6vw, 3.75rem)">{{ notice.title }}</h1>
+  {% if notice.summary %}<p class="lead">{{ notice.summary }}</p>{% endif %}
+</section>
+<section class="wrap notice-page">
+  <article>
+    {% if notice.body %}<div class="prose">{{ notice.body|richtext }}</div>{% endif %}
+    {% if notice.link_url %}<a class="btn btn--primary btn--lg mt-6" href="{{ notice.link_url }}" target="_blank" rel="noopener">{{ notice.link_label|default:"Open the document" }}{% icon "external-link" size=18 %}</a>{% endif %}
+    {% for doc in notice.attachments.all %}<a class="btn mt-4" href="{{ doc.url }}">{% icon "file-down" size=18 %}{{ doc.title }}</a>{% endfor %}
+    {% if notice.expire_at %}<p class="small muted mt-6">This notice is up until {{ notice.expire_at|fulldate }}.</p>{% endif %}
+  </article>
+  <div class="notice-aside">
+    {% if more %}<div class="card"><h2 class="card__title mb-3">More {{ notice.get_category_display|lower }} notices</h2>
+      <ul class="rows rows--tight">{% for m in more %}<li><div class="row-main"><a class="row-title" href="{{ m.get_absolute_url }}">{{ m.title }}</a><span class="row-meta">{{ m.publish_at|shortdate }}</span></div></li>{% endfor %}</ul></div>{% endif %}
+    <div class="card card--wash"><p class="small">Students and staff also get notices in their portal inbox, with a notification.</p><a class="btn btn--sm mt-3" href="/accounts/login/">{% icon "log-in" size=16 %}Sign in</a></div>
+  </div>
+</section>
+{% endblock %}

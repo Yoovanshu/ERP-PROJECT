@@ -1,0 +1,10 @@
+{# Asks for a short reason before restricted answers are shown. Needs `response`, `action_url`, `min_reason`; optional `error`, `reason`. #}
+<h2 class="card__title">Restricted answers</h2>
+<p class="small muted mt-2">Category, disability, Aadhaar and bank details are encrypted. Opening them is recorded in the audit log with your name and your reason.</p>
+<form class="form mt-3" method="post" action="{{ action_url }}" hx-post="{{ action_url }}" hx-target="#restricted" hx-swap="innerHTML">
+  {% csrf_token %}
+  <div class="field"><label class="field__label" for="reveal-reason">Why do you need to see them? (at least {{ min_reason }} letters)</label>
+    <textarea class="textarea" id="reveal-reason" name="reason" rows="2" required minlength="{{ min_reason }}" maxlength="300" placeholder="For example: checking the category certificate for a scholarship form.">{{ reason }}</textarea>
+    {% if error %}<span class="field__error">{% icon "circle-alert" size=14 %}{{ error }}</span>{% endif %}</div>
+  <button class="btn" type="submit">{% icon "eye" %}Show restricted answers</button>
+</form>

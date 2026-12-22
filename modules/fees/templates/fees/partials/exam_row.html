@@ -1,0 +1,7 @@
+{# One student in the exam form tracker (office). Needs `r` (ExamRegistration). Each tick swaps this row. #}
+<tr id="reg-{{ r.pk }}">
+  <td><span class="cluster cluster-sm" style="flex-wrap:nowrap"><span class="avatar avatar--sm tone-{{ r.student.colour }}">{{ r.student.full_name|initials }}</span><span><a class="row-link" href="{% url 'fees:student' r.student_id %}">{{ r.student.full_name }}</a><span class="tiny faint" style="display:block">{{ r.student.class_label }}</span></span></span></td>
+  <td class="num small hide-sm">{{ r.student.exam_roll_no|default:"–" }}</td>
+  <td class="center">{% include "fees/partials/exam_tick.html" with flag="form_submitted" on=r.form_submitted label="Exam form submitted" %}</td>
+  <td class="center">{% include "fees/partials/exam_tick.html" with flag="admit_card_received" on=r.admit_card_received label="Admit card received" %}</td>
+</tr>

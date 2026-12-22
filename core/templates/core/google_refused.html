@@ -1,0 +1,12 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Google sign-in{% endblock %}
+{% block card %}
+<div>
+  <h1>Google sign-in did not work</h1>
+  <p class="lead mt-2">{{ message }}</p>
+</div>
+<div class="cluster">
+  <a class="btn btn--primary" href="{% url 'core:login' %}">{% icon "log-in" %}Back to sign in</a>
+  <a class="btn" href="{% url 'core:password_reset' %}">{% icon "key-round" %}Forgot your password?</a>
+</div>
+{% endblock %}

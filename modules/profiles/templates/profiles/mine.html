@@ -1,0 +1,41 @@
+{% extends "portals/base_portal.html" %}
+{% load static profile_tags %}
+{% block title %}My profile{% endblock %}
+{% block module_scripts %}<script src="{% static 'profiles/profiles.js' %}" defer></script>{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>My profile</h1><p class="lead">{{ response.schema.name }}. Answers save as you go; submit when you are done.</p></div></header>
+{% if response.status == "needs_correction" %}<div class="callout tone-marigold mb-5">{% icon "message-square" %}<div><strong>The office asked for a correction</strong><p>{{ response.office_comment }}</p></div></div>{% endif %}
+{% if response.status == "submitted" %}<div class="callout tone-sky mb-5">{% icon "hourglass" %}<p>Submitted on {{ response.submitted_at|fulldate }}. The office is checking it; you will get a notification.</p></div>{% endif %}
+{% if locked %}<div class="callout tone-neem mb-5">{% icon "badge-check" %}<p>Verified on {{ response.verified_at|fulldate }}. To change a verified answer, use “Request a change” under it.</p></div>{% endif %}
+<div class="pf-layout" x-data="profileForm({{ answers_json }})">
+  <div class="pf-aside">
+    <div class="card"><div id="pf-progress">{% include "profiles/partials/progress.html" %}</div>
+      <nav class="pf-toc mt-4" aria-label="Sections">{% for s in sections %}<a href="#sec-{{ forloop.counter }}">{{ s.section.title }}</a>{% endfor %}</nav>
+      {% if response.status == "draft" or response.status == "needs_correction" %}
+      <form method="post" class="mt-5">{% csrf_token %}<input type="hidden" name="action" value="submit"><button class="btn btn--primary btn--block" type="submit">{% icon "send" %}Submit to the office</button></form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="stack stack-lg">
+    {% for s in sections %}
+    <section class="card pf-section" id="sec-{{ forloop.counter }}">
+      <h2 class="card__title">{{ s.section.title }}</h2>
+      {% if s.section.description %}<p class="small muted">{{ s.section.description }}</p>{% endif %}
+      <div class="pf-grid mt-4">
+        {% for f in s.fields %}
+          {% if locked and f.lock_after_verify %}
+            <div class="field pf-field pf-field--locked"><span class="field__label">{{ f.label }}</span><div class="pf-value">{% if f.restricted %}<span class="faint">Restricted, stored securely</span>{% else %}{% show_answer f answers %}{% endif %}</div>
+              {% if f.key in pending_changes %}<span class="chip chip--info">Change requested</span>
+              {% elif f.key in no_request %}<p class="small muted">To change this, ask the office to send your profile back.</p>{% else %}
+              <details><summary class="link-btn small">Request a change</summary><form method="post" action="{% url 'profiles:change_request' %}" class="form mt-2">{% csrf_token %}<input type="hidden" name="key" value="{{ f.key }}"><input class="input" name="new_value" placeholder="The correct answer"><input class="input" name="reason" placeholder="Why it should change" required><button class="btn btn--sm" type="submit">Send request</button></form></details>{% endif %}
+            </div>
+          {% else %}
+            {% include "profiles/partials/field_input.html" with disabled=readonly address_parts=address_parts %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+# FCB Digital Campus runtime dependencies (pinned to minor versions).
+Django==5.2.*
+wagtail==7.4.*
+psycopg[binary]==3.3.*
+dj-database-url==3.*
+django-htmx==1.*
+whitenoise==6.*
+gunicorn==26.*
+openpyxl==3.1.*
+weasyprint==70.*
+segno==1.6.*
+Pillow==13.*
+cryptography==50.*
+pyotp==2.*
+redis==8.1.*
+Authlib==1.9.*
+webauthn==3.0.*
+requests==2.34.*
+
+# Web server for one computer (Windows app, or any machine that is not a Docker server): python manage.py serve
+waitress==3.*
+
+# Windows only (pip skips these lines on a Mac or Linux)
+tzdata; sys_platform == "win32"
+colorama; sys_platform == "win32"
+pystray==0.19.*; sys_platform == "win32"
+
+# Tests
+pytest==9.*
+pytest-django==4.*
+brotli==1.*

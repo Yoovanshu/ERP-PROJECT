@@ -1,0 +1,30 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Leavers{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Leavers" lead="People whose account was switched off because they left, and leavings that are scheduled. Every record of a leaver is kept." %}
+{% if scheduled %}<div class="callout tone-sky mb-4">{% icon "calendar-clock" %}<p>{{ scheduled }} leaving{{ scheduled|pluralize }} scheduled. The account is switched off on the day, by a job that runs every five minutes.</p></div>{% endif %}
+<form class="filters" method="get">
+  <label class="search"><span class="sr-only">Search</span>{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name, email or reason"></label>
+  <select class="select" name="state" aria-label="State" data-autosubmit><option value="">Every state</option>{% for key, label in states %}<option value="{{ key }}" {% if key == state %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select class="select" name="source" aria-label="Source" data-autosubmit><option value="">Any source</option>{% for key, label in sources %}<option value="{{ key }}" {% if key == source %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+</form>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Person</th><th>Leaving on</th><th>State</th><th>Reason</th><th>Started by</th></tr></thead>
+    <tbody>
+      {% for row in page.object_list %}
+      <tr>
+        <td><a class="row-link" href="{% url 'core:settings_person' row.user.pk %}">{{ row.user.full_name|default:row.user.email }}</a><div class="tiny faint">{{ row.user.email }}</div></td>
+        <td class="nowrap">{{ row.leaving_on|fulldate }}</td>
+        <td>{% chip row.chip.0 row.chip.1 row.chip.2 %}{% if row.note %}<div class="tiny faint">{{ row.note }}</div>{% endif %}</td>
+        <td class="small">{{ row.reason }}</td>
+        <td class="small">{% if row.by %}{{ row.by.full_name|default:row.by.email }}{% else %}The system ({{ row.get_source_display|lower }}){% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="muted center" style="padding:32px">No leavings match. Offboard someone from their page in People and roles.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "ui/components/pagination.html" %}
+{% endblock %}

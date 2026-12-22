@@ -1,0 +1,13 @@
+<div class="split" style="padding: 6px 10px 10px"><strong>Notifications</strong><a class="small" href="{% url 'core:notifications' %}">See all</a></div>
+{% if rows %}
+<div class="notif-list">
+  {% for n in rows %}
+  <a class="notif{% if not n.read_at %} is-unread{% endif %}" href="{% url 'core:notification_open' n.pk %}">
+    <span class="notif__dot"></span>
+    <span><span class="notif__title">{{ n.title }}</span><br><span class="notif__meta">{{ n.created_at|timesince }} ago</span></span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted small" style="padding: 16px 10px">Nothing new. You are all caught up.</p>
+{% endif %}

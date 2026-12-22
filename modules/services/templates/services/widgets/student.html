@@ -1,0 +1,5 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "file-badge" %}Documents</h2><a class="widget__more" href="{% url 'services:desk' %}">Ask for one</a></div>
+{% if rows %}
+<ul class="rows rows--tight">{% for r in rows %}<li><span class="dot tone-{{ r.service_type.tone }}"></span><div class="row-main"><a class="row-title" href="{% url 'services:request' r.pk %}">{{ r.service_type.name }}</a><span class="row-meta">{{ r.created_at|shortdate }}{% if r.purpose %}, {{ r.purpose|lower }}{% endif %}</span></div>{% chip r.status r.get_status_display %}</li>{% endfor %}</ul>
+{% else %}<p class="small muted">Bonafide, NOC and character certificates, ready to download. No queue at the office window.</p>{% endif %}
+<a class="btn btn--sm btn--tone tone-bougainvillea mt-4" href="{% url 'services:id_card' %}">{% icon "id-card" size=16 %}{% if id_doc %}My digital ID card{% else %}ID card: not printed yet{% endif %}</a>

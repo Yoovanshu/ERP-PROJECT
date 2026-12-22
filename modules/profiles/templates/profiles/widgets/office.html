@@ -1,0 +1,4 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "badge-check" %}Profiles to verify</h2><a class="widget__more" href="{% url 'profiles:verification' %}">Open queue</a></div>
+<div class="grid-2" style="--gap:12px"><div class="stat"><span class="stat__value num">{{ waiting }}</span><span class="stat__label">Waiting</span></div><div class="stat"><span class="stat__value num">{{ verified_pct }}%</span><span class="stat__label">Students verified</span></div></div>
+{% if oldest %}<p class="small muted mt-3">Oldest waiting: {{ oldest.student.full_name }}, {{ oldest.submitted_at|timesince }} ago.</p>{% endif %}
+{% if changes %}<p class="small mt-2"><a href="{% url 'profiles:changes' %}">{{ changes }} change request{{ changes|pluralize }}</a></p>{% endif %}

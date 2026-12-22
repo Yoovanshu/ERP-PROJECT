@@ -1,0 +1,20 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Student life{% endblock %}
+{% block content %}
+<section class="wrap pagehead">
+  <div class="pagehead__rule tone-bougainvillea"></div>
+  <h1>Student life</h1>
+  <p class="lead">Councils, committees, cells and clubs run by students, with a faculty advisor for each. This is where workshops, competitions and conclaves come from.</p>
+</section>
+{% if upcoming %}
+<section class="wrap section--tight">
+  <h2 class="mb-5">Coming up</h2>
+  <div class="grid-2">{% for b in upcoming %}<div class="event-card tone-{{ b.body.tone|default:'sky' }}"><span class="event-card__date"><strong>{{ b.starts_at|date:"j" }}</strong>{{ b.starts_at|date:"M" }}</span><span class="event-card__body"><span class="tag">{{ b.body.name|default:"Department" }}</span><strong>{{ b.title }}</strong><span class="small muted">{{ b.starts_at|clock }} to {{ b.ends_at|clock }}, {{ b.venue.name }}</span></span></div>{% endfor %}</div>
+</section>
+{% endif %}
+<section class="wrap section--tight">
+  <h2 class="mb-5">Student bodies</h2>
+  <div class="grid-3">{% for b in bodies %}<article class="body-card tone-{{ b.tone }} reveal"><span class="tag">{{ b.get_kind_display }}</span><h3>{{ b.name }}</h3><p>{{ b.description }}</p></article>{% empty %}<p class="muted">Student bodies will be listed here.</p>{% endfor %}</div>
+  <p class="small muted mt-6">Descriptions shown here are placeholders until each body writes its own.</p>
+</section>
+{% endblock %}

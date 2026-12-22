@@ -1,0 +1,25 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Add an extra class{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'timetable:mine' as back %}{% include "ui/components/page_header.html" with title="Add an extra class" lead="Pick a class and we will show times when everyone and a hall are free." back=back back_label="My timetable" %}
+<form method="get" class="card form form--wide">
+  {% field form.group %}{% field form.note %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "search" %}Find free times</button></div>
+</form>
+{% if slots %}
+<section class="card mt-5">
+  <div class="card__head"><h2 class="card__title">Free times</h2></div>
+  <ul class="rows">
+    {% for slot in slots %}
+    <li>{% icon "calendar-plus" %}
+      <div class="row-main"><span class="row-title">{{ slot.starts_at|date:"l j F" }}, {{ slot.starts_at|clock }} to {{ slot.ends_at|clock }}</span></div>
+      <div class="cluster cluster-sm">{% for venue in slot.venues %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="group" value="{{ form.group.value }}"><input type="hidden" name="note" value="{{ form.note.value|default:'' }}"><input type="hidden" name="starts_at" value="{{ slot.starts_at|date:'c' }}"><input type="hidden" name="ends_at" value="{{ slot.ends_at|date:'c' }}"><input type="hidden" name="venue" value="{{ venue.pk }}"><button class="btn btn--sm btn--tone tone-neem" type="submit">{{ venue.name }}</button></form>
+      {% endfor %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

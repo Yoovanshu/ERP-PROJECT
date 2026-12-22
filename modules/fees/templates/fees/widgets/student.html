@@ -1,0 +1,9 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "wallet" %}Fees and exams</h2><a class="widget__more" href="{% url 'fees:mine' %}">Open</a></div>
+{% if next %}
+<div class="split"><div><div class="strong">{{ next.schedule.title }}</div><div class="small muted">{% if next.is_overdue %}Overdue since {{ next.schedule.due_on|date:"j M" }}{% else %}Due {{ next.schedule.due_on|date:"l, j F" }}{% endif %}</div></div>
+  <span class="kpi__value num" style="font-size: var(--step-3)">{{ next.schedule.amount|rupees }}</span></div>
+{% if next.is_overdue %}{% chip "overdue" "Overdue" %}{% elif next.status == "rejected" %}{% chip "rejected" "Proof not accepted" %}{% else %}{% chip "due" "To pay" %}{% endif %}
+{% else %}
+<p class="small">{% if waiting %}{{ waiting }} payment{{ waiting|pluralize }} waiting for the office.{% else %}Everything is paid. {{ paid }} of {{ total }} fees confirmed.{% endif %}</p>
+{% endif %}
+{% if reg %}<p class="small mt-4 cluster cluster-sm">{% if reg.form_submitted %}{% icon "circle-check" size=16 %}Exam form submitted for {{ reg.session.label }}{% else %}{% icon "circle-alert" size=16 %}Exam form for {{ reg.session.label }}{% if reg.session.form_due_on %} due {{ reg.session.form_due_on|date:"j M" }}{% endif %}{% endif %}</p>{% endif %}

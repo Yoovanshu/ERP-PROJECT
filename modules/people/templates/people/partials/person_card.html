@@ -1,0 +1,4 @@
+<a class="person-card tone-{{ f.colour }}" href="{{ f.get_absolute_url }}">
+  <span class="avatar">{% if f.photo %}{% thumb_img f.photo 56 alt="" %}{% else %}{{ f.full_name|initials }}{% endif %}</span>
+  <span><span class="person-card__name">{{ f.display_name }}</span><span class="person-card__role">{{ f.get_designation_display }}{% if f.areas %}, {{ f.areas|join:", "|truncatechars:48 }}{% endif %}</span>{% if f.role_note %}<span class="person-card__note">{{ f.role_note }}</span>{% elif f.on_leave_note %}<span class="person-card__note">{{ f.on_leave_note }}</span>{% endif %}</span>
+</a>

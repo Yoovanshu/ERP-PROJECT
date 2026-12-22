@@ -1,0 +1,22 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ portal_label }} home{% endblock %}
+{% block content %}
+<section class="hello">
+  <div>
+    <p class="hello__date">{{ today|fulldate }}</p>
+    <h1>{{ greeting }}, {{ user.get_short_name }}.</h1>
+    <p class="lead mt-2">{{ lead }}</p>
+  </div>
+</section>
+{% if widgets %}
+<div class="dash">
+  {% for widget, ctx in widgets %}
+  <section class="widget span-{{ widget.span }}{% if widget.tone %} widget--tone tone-{{ widget.tone }}{% endif %}">
+    {% render_widget widget ctx %}
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+  {% include "ui/components/empty.html" with icon="layout-dashboard" title="Nothing to show yet" text="Cards appear here as modules are switched on and your roles are set up." %}
+{% endif %}
+{% endblock %}

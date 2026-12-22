@@ -1,0 +1,16 @@
+{# One subject in a student's attendance. Needs `r` (a row from services.student_summary), `minimum`, `forloop`, and `me` (True on the student's own page). #}
+<article class="subj" style="--i: {{ forloop.counter0 }}">
+  {% if r.pct is None %}{% include "ui/components/ring.html" with value=0 label="–" tone="ink" size=64 %}
+  {% else %}{% include "ui/components/ring.html" with value=r.pct label=r.pct|stringformat:"d"|add:"%" tone=r.tone size=64 %}{% endif %}
+  <div>
+    <h2 class="as-h3">{{ r.group.course.title }}</h2>
+    <div class="subj__meta"><span class="num">{{ r.group.course.code }}</span> · {{ r.present }} of {{ r.held }} classes{% if r.absences %} · last missed {{ r.absences.0.date|date:"D j M" }}{% endif %}</div>
+  </div>
+  <div>
+    {% if r.state == "short" %}<div class="subj__say is-short">{% if me %}Attend the next {{ r.need }} class{{ r.need|pluralize:"es" }} to reach {{ minimum }}%{% else %}Needs the next {{ r.need }} to reach {{ minimum }}%{% endif %}</div>
+    {% elif r.state == "close" %}<div class="subj__say is-close">{% if r.can_miss %}Only {{ r.can_miss }} more can be missed{% else %}No more can be missed{% endif %}</div>
+    {% elif r.state == "good" %}<div class="subj__say is-good">{% if me %}You can miss {{ r.can_miss }} more{% else %}Can miss {{ r.can_miss }} more{% endif %}</div>
+    {% else %}<div class="subj__say">No classes marked yet</div>{% endif %}
+    <div class="meter tone-{{ r.tone }}" style="--value: {{ r.pct|default:0 }}%; --min: {{ minimum }}%" role="img" aria-label="{{ r.pct|default:0 }} percent, minimum {{ minimum }}"><span></span><i></i></div>
+  </div>
+</article>

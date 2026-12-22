@@ -1,0 +1,51 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}My ID card{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>My ID card</h1>
+    <p class="lead">{% if doc %}Show it at the gate, the library or an exam hall. Security staff can scan the QR code on the back to check it.{% else %}Your card is printed once the office has verified your profile.{% endif %}</p></div>
+  {% if doc %}<div class="page-head__actions">{% chip "valid" "Valid" %}</div>{% endif %}
+</header>
+
+<div class="id-stage">
+  <div class="idflip" x-data="{ back: false }" :class="{ 'is-flipped': back }">
+    <div class="idflip__inner" @click="back = !back" data-keyboard-alternative="the Show the back button below">
+      {% include "services/partials/idcard_front.html" %}
+      {% if doc %}{% include "services/partials/idcard_back.html" %}{% endif %}
+    </div>
+    {% if doc %}
+    <div class="idflip__controls">
+      <button class="btn btn--pill" type="button" @click="back = !back">{% icon "refresh-cw" size=16 %}<span x-text="back ? 'Show the front' : 'Show the back'">Show the back</span></button>
+      <a class="btn btn--pill btn--ghost" href="{{ verify_link }}" target="_blank" rel="noopener">{% icon "shield-check" size=16 %}See what a scan shows</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2 mt-6" style="align-items:start">
+  <section class="stack">
+    <h2 class="card__title">Library card</h2>
+    {% if library %}
+    <div class="libcard">
+      <span class="libcard__icon">{% icon "library" %}</span>
+      <div><div class="libcard__no">{{ library.card_no }}</div><small>Valid until {{ library.valid_until|fulldate }}</small></div>
+      {% chip "active" "Active" %}
+    </div>
+    {% else %}
+    <div class="card"><p class="muted">No library card yet.</p><a class="btn btn--sm btn--tone tone-neem mt-3" href="{% url 'services:request_new' 'library-card' %}">{% icon "library" size=16 %}Ask for a library card</a></div>
+    {% endif %}
+  </section>
+  <section class="card card--wash">
+    <h2 class="card__title mb-3">{% if doc %}Lost or damaged?{% else %}Getting your card{% endif %}</h2>
+    {% if doc %}
+      <p class="small">Ask for a replacement. Once the new card is printed, this one stops verifying, so a lost card cannot be misused.</p>
+      <a class="btn btn--sm mt-4" href="{% url 'services:request_new' 'id-card' %}">{% icon "id-card" size=16 %}Ask for a replacement</a>
+    {% else %}
+      <p class="small">Your profile is <strong>{% include "services/partials/profile_state.html" %}</strong>. The office prints cards for each class after checking profiles and photos.</p>
+      {% if profile_status != "verified" %}<a class="btn btn--sm btn--primary mt-4" href="{% url 'profiles:mine' %}">{% icon "id-card" size=16 %}Open my profile</a>{% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

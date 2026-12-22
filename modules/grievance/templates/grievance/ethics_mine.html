@@ -1,0 +1,45 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Research ethics{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <h1>Research ethics</h1>
+    <p class="lead">Studies that involve people, such as surveys, interviews and experiments, need clearance from the department's ethics committee before data collection starts.</p>
+  </div>
+  <div class="page-head__actions">
+    {% if reviewer %}<a class="btn" href="{% url 'grievance:ethics_queue' %}">{% icon "shield-check" %}Review applications</a>{% endif %}
+    {% if may_apply %}<a class="btn btn--primary" href="{% url 'grievance:ethics_new' %}">{% icon "microscope" %}Apply for clearance</a>{% endif %}
+  </div>
+</header>
+
+<h2 class="mb-4">My applications</h2>
+{% if rows %}
+<ul class="eth-list mb-7" role="list">
+  {% for a in rows %}
+  <li class="eth-item tone-{{ a.tone }}">
+    <div><a class="eth-item__title" href="{% url 'grievance:ethics_detail' a.pk %}">{{ a.title }}</a>
+      <div class="eth-item__meta"><span class="num">{{ a.ref_no }}</span> · sent {{ a.created_at|shortdate }}{% if a.supervisor %} · supervisor {{ a.supervisor.display_name }}{% endif %}</div></div>
+    {% chip a.status a.get_status_display %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% url 'grievance:ethics_new' as new_url %}
+{% if may_apply %}{% include "ui/components/empty.html" with icon="microscope" title="No applications yet" text="Apply before you collect data. The committee reviews each study and tells you if anything must change." action_url=new_url action_label="Apply for clearance" tone="lilac" %}{% else %}{% include "ui/components/empty.html" with icon="microscope" title="No applications" text="Students and faculty of the department apply from here." tone="lilac" %}{% endif %}
+{% endif %}
+
+{% if supervised %}
+<h2 class="mb-4 mt-7">Studies you supervise</h2>
+<ul class="eth-list" role="list">
+  {% for a in supervised %}
+  <li class="eth-item tone-{{ a.tone }}">
+    <div><a class="eth-item__title" href="{% url 'grievance:ethics_detail' a.pk %}">{{ a.title }}</a>
+      <div class="eth-item__meta">{{ a.applicant.full_name }} · <span class="num">{{ a.ref_no }}</span> · sent {{ a.created_at|shortdate }}</div></div>
+    {% chip a.status a.get_status_display %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Sitemap{% endblock %}
+{% block description %}A list of the main pages of the Faculty of Commerce and Business website, in groups.{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead tone-neem">
+  <div class="pagehead__rule"></div>
+  <h1>Sitemap</h1>
+  <p class="lead">Every main page of this website, in groups. Pages inside the portals need a sign-in and are not listed one by one.</p>
+</section>
+<article class="wrap wrap--narrow prose-page">
+  <div class="prose">
+    <h2>Study</h2>
+    <ul>
+      <li><a href="/programmes/">Programmes</a>
+        <ul>{% for p in footer_programmes %}<li><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></li>{% endfor %}</ul>
+      </li>
+      <li><a href="/admissions/">Admissions and results</a></li>
+      <li><a href="/timetable/">Timetables</a></li>
+      <li><a href="/student-life/">Student life</a></li>
+    </ul>
+
+    <h2>People and research</h2>
+    <ul>
+      <li><a href="/people/">Faculty and staff</a></li>
+      <li><a href="/research/">Research and the Journal of Commerce and Business Studies</a></li>
+      <li><a href="/research/phd/">PhD research scholars</a></li>
+      <li><a href="/placements/">Placements</a></li>
+    </ul>
+
+    <h2>News and events</h2>
+    <ul>
+      <li><a href="/notices/">Notices</a></li>
+      <li><a href="/events/">Events</a></li>
+      <li><a href="/campus/">Campus now: halls in use and free</a></li>
+    </ul>
+
+    <h2>For students and the public</h2>
+    <ul>
+      <li><a href="/accounts/login/">Sign in to the portal</a></li>
+      <li><a href="/grievance/">Raise a grievance</a></li>
+      <li><a href="/verify/">Check a certificate</a></li>
+      <li><a href="/search/">Search the site</a></li>
+    </ul>
+
+    <h2>About this website</h2>
+    <ul>
+      <li><a href="/about/">About the Faculty</a></li>
+      <li><a href="/contact/">Contact</a></li>
+      <li><a href="/accessibility/">Accessibility statement</a></li>
+      <li><a href="/privacy/">Privacy notice</a></li>
+      <li><a href="/terms/">Terms of use</a> (draft)</li>
+      <li><a href="/copyright/">Copyright and linking</a> (draft)</li>
+      <li><a href="/security/">Reporting a security problem</a></li>
+    </ul>
+  </div>
+</article>
+{% endblock %}

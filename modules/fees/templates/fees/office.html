@@ -1,0 +1,59 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Fees{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'fees/fees.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Fees</h1>
+    <p class="lead">Who has paid, who has sent proof and who needs a nudge. The University collects the money; students record their payments here and you confirm them.</p></div>
+  <div class="page-head__actions">
+    <form method="get" class="cluster cluster-sm"><select class="select" name="term" data-autosubmit aria-label="Term">{% for t in terms %}<option value="{{ t.pk }}"{% if t.pk == term.pk %} selected{% endif %}>{{ t.academic_year.label }}, {{ t.label }}</option>{% endfor %}</select></form>
+    <a class="btn" href="{% url 'fees:waivers' %}">{% icon "handshake" %}Waivers{% if waiting_waivers %} ({{ waiting_waivers }}){% endif %}</a>
+    {% if can_write %}<a class="btn btn--primary" href="{% url 'fees:schedule_new' %}">{% icon "plus" %}New fee</a>{% endif %}
+  </div>
+</header>
+{% if overview.demo %}<div class="callout tone-marigold mb-5">{% icon "info" %}<p><strong>Placeholder amounts.</strong> Office staff replace them with the published fee structure: open a fee and choose Edit. Students see the same note until then.</p></div>{% endif %}
+
+{% if overview %}
+<div class="kpis">
+  <a class="kpi tone-sky" style="--i:0" href="{% url 'fees:proofs' %}"><span class="kpi__value num">{{ overview.proofs }}</span><span class="kpi__label">Proofs to check</span><span class="kpi__hint">Oldest first</span></a>
+  <div class="kpi tone-{% if overview.overdue_students %}alert{% else %}neem{% endif %}" style="--i:1"><span class="kpi__value num">{{ overview.overdue_students }}</span><span class="kpi__label">Students overdue</span><span class="kpi__hint">Past a due date, not paid</span></div>
+  <div class="kpi tone-neem" style="--i:2"><span class="kpi__value num">{{ overview.collected|rupees }}</span><span class="kpi__label">Confirmed this term</span><span class="kpi__hint">Checked against receipts</span></div>
+  <div class="kpi tone-lilac" style="--i:3"><span class="kpi__value num">{{ overview.pct }}%</span><span class="kpi__label">Paid</span><span class="kpi__hint">Across every fee this term</span></div>
+</div>
+
+<div class="sched-list">
+  {% for row in overview.rows %}{% with s=row.schedule %}
+  <article class="sched">
+    <div>
+      <a class="sched__title" href="{% url 'fees:schedule' s.pk %}">{{ s.title }}</a>
+      <div class="sched__meta">{{ s.audience }} · {{ s.amount|rupees }} · due {{ s.due_on|date:"j M" }}{% if s.is_demo %} · <span class="faint">placeholder</span>{% endif %}</div>
+    </div>
+    <div>
+      <div class="split"><span class="pct num">{{ row.pct }}%</span><span class="small muted">{{ row.paid }} of {{ row.total }} paid</span></div>
+      <div class="stackbar mt-2" role="img" aria-label="{{ row.paid }} paid, {{ row.submitted }} waiting for check, {{ row.pending }} not paid, {{ row.overdue }} overdue">{% for key, w in row.bars %}<span class="tone-{% if key == 'verified' %}neem{% elif key == 'submitted' %}sky{% elif key == 'pending' %}marigold{% else %}alert{% endif %}" style="--w: {{ w }}%"></span>{% endfor %}</div>
+      <div class="sched__counts">{% if row.submitted %}<span><i class="dot tone-sky"></i>{{ row.submitted }} to check</span>{% endif %}{% if row.pending %}<span><i class="dot tone-marigold"></i>{{ row.pending }} not paid</span>{% endif %}{% if row.overdue %}<span><i class="dot tone-alert"></i>{{ row.overdue }} overdue</span>{% endif %}{% if not row.submitted and not row.pending and not row.overdue %}<span><i class="dot tone-neem"></i>Everyone has paid</span>{% endif %}</div>
+    </div>
+    <div class="sched__actions">
+      <a class="btn btn--sm" href="{% url 'fees:schedule' s.pk %}">Open</a>
+      {% if can_write and row.pending or can_write and row.overdue %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="remind"><input type="hidden" name="schedule" value="{{ s.pk }}">
+        <button class="btn btn--sm btn--ghost" type="submit" title="{% if s.last_reminded_at %}Last reminder {{ s.last_reminded_at|timesince }} ago{% endif %}">{% icon "bell-ring" size=16 %}Remind</button></form>{% endif %}
+      <a class="btn btn--sm btn--ghost btn--icon" href="{% url 'fees:schedule' s.pk %}?export=1" aria-label="Download {{ s.title }} as Excel">{% icon "file-spreadsheet" size=16 %}</a>
+    </div>
+  </article>
+  {% endwith %}{% empty %}
+  {% include "ui/components/empty.html" with icon="wallet" title="No fees this term" text="Add a fee for a programme or a batch. Every student in it gets a card with the amount, the date and a place to record the payment." tone="neem" %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<section class="mt-7">
+  <header class="split mb-4"><h2>Exam forms</h2><a class="btn btn--sm" href="{% url 'fees:exams' %}">Open the tracker</a></header>
+  <div class="grid-2">{% for x in sessions %}
+    <a class="card card--link" href="{% url 'fees:exams' %}?session={{ x.session.pk }}">
+      <div class="split"><h3>{{ x.session.label }}</h3>{% if x.session.form_due_on %}<span class="chip">Due {{ x.session.form_due_on|date:"j M" }}</span>{% endif %}</div>
+      <p class="small muted mt-3">Forms submitted: {{ x.forms }} of {{ x.total }}</p><div class="progress mt-2 tone-lilac"><span style="--value: {{ x.forms_pct }}%"></span></div>
+      <p class="small muted mt-3">Admit cards received: {{ x.cards }} of {{ x.total }}</p><div class="progress mt-2 tone-sky"><span style="--value: {{ x.cards_pct }}%"></span></div>
+    </a>{% empty %}<p class="muted">No exam sessions open.{% if can_write %} <a href="{% url 'fees:session_new' %}">Open one</a>.{% endif %}</p>{% endfor %}</div>
+</section>
+{% endblock %}

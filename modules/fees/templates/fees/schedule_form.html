@@ -1,0 +1,29 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{% if schedule %}Edit {{ schedule.title }}{% else %}New fee{% endif %}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% if schedule %}{% url 'fees:schedule' schedule.pk %}{% else %}{% url 'fees:office' %}{% endif %}">{% icon "chevron-left" size=16 %}{% if schedule %}{{ schedule.title }}{% else %}Fees{% endif %}</a>
+    <h1>{% if schedule %}Edit fee{% else %}New fee{% endif %}</h1>
+    <p class="lead">{% if schedule %}Changes show to students at once. Students who joined since it was published are added too.{% else %}Every student in the programme (or the batch you choose) gets it on their Fees page with a notification.{% endif %}</p></div>
+</header>
+<div class="grid-2" style="align-items:start">
+  <form method="post" class="card form form--wide" novalidate>{% csrf_token %}
+    {% include "ui/components/form_errors.html" %}
+    <div class="form-row">{% field form.fee_head %}{% field form.label hint="e.g. Semester III fee" %}</div>
+    <div class="form-row">{% field form.programme %}{% field form.batch %}</div>
+    <div class="form-row">{% field form.term %}{% field form.due_on %}</div>
+    <div class="form-row">{% field form.amount %}{% field form.payment_url %}</div>
+    {% field form.note %}
+    {% field form.is_demo %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "check" %}{% if schedule %}Save{% else %}Publish to students{% endif %}</button></div>
+  </form>
+  <div class="card card--wash">
+    <h2 class="card__title mb-3">How it works</h2>
+    <ol class="steps">
+      <li class="is-done"><span class="step__mark">{% icon "wallet" %}</span><div><div class="step__title">You publish the fee</div><div class="step__meta">Students see the amount, the date and the payment link.</div></div></li>
+      <li><span class="step__mark">{% icon "receipt" %}</span><div><div class="step__title">Students pay the University</div><div class="step__meta">Then add the reference and receipt in their portal.</div></div></li>
+      <li><span class="step__mark">{% icon "check-check" %}</span><div><div class="step__title">You confirm in one click</div><div class="step__meta">Proofs to check, or mark many at once. Reminders go only to those who have not paid.</div></div></li>
+    </ol>
+  </div>
+</div>
+{% endblock %}

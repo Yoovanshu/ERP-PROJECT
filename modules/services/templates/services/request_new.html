@@ -1,0 +1,56 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ stype.name }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% url 'services:desk' %}">{% icon "chevron-left" size=16 %}Documents</a>
+    <h1>{{ stype.name }}</h1>
+    <p class="lead">{{ stype.description }}</p>
+  </div>
+</header>
+
+<div class="grid-2" style="align-items:start">
+  <section class="card tone-{{ stype.tone }}">
+    {% if open_req %}
+      <div class="callout tone-sky">{% icon "hourglass" %}<div><strong>You already asked for this</strong><p>Request {{ open_req.ref_no }} is {{ open_req.get_status_display|lower }}. <a href="{% url 'services:request' open_req.pk %}">Follow it here</a>.</p></div></div>
+    {% elif missing %}
+      <div class="callout tone-marigold">{% icon "lock" %}<div><strong>Your profile needs to be verified first</strong>
+        <p>The letter uses these answers, and the office checks them once: {{ missing|join:", " }}.</p>
+        <a class="btn btn--primary btn--sm mt-3" href="{% url 'profiles:mine' %}">{% icon "id-card" size=16 %}Open my profile</a></div></div>
+    {% else %}
+      <form method="post" class="form" novalidate>{% csrf_token %}
+        {% include "ui/components/form_errors.html" %}
+        {% field form.purpose %}
+        {% for f in form.question_fields %}{% field f %}{% endfor %}
+        {% field form.note hint="Optional. For example, the name of the bank or embassy." %}
+        <div class="form-actions">
+          <button class="btn btn--primary btn--lg" type="submit">{% icon "send" %}Send request</button>
+          <span class="small muted">You can cancel it until the office starts on it.</span>
+        </div>
+      </form>
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="card card--wash">
+      <h2 class="card__title mb-4">What happens next</h2>
+      <ol class="steps">
+        <li class="is-done"><span class="step__mark">{% icon "send" %}</span><div><div class="step__title">You send the request</div><div class="step__meta">It gets a reference number at once.</div></div></li>
+        {% for s in steps %}<li><span class="step__mark">{% icon "user-check" %}</span><div><div class="step__title">{{ s.label }} checks it</div><div class="step__meta">You get a notification when they decide.</div></div></li>{% endfor %}
+        <li><span class="step__mark">{% if stype.template_id %}{% icon "file-down" %}{% else %}{% icon "badge-check" %}{% endif %}</span><div>
+          <div class="step__title">{% if stype.template_id and not stype.collect_in_person %}Download it here{% elif stype.collect_in_person %}Collect it from the office{% else %}The office gets it ready{% endif %}</div>
+          <div class="step__meta">{% if stype.template_id %}A PDF with a serial number and a QR code anyone can scan to check it.{% else %}The office tells you when it is ready.{% endif %}</div></div></li>
+      </ol>
+    </section>
+    <section class="card">
+      <dl class="kv">
+        <dt>Usually ready in</dt><dd>{{ stype.target_days }} working day{{ stype.target_days|pluralize }}</dd>
+        {% if stype.validity_days %}<dt>Valid for</dt><dd>{{ stype.validity_days }} days from issue</dd>{% endif %}
+        <dt>Your details</dt><dd>{{ student.full_name }}, {{ student.class_label }}</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+{% endblock %}

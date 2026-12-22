@@ -1,0 +1,18 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ person.display_name }}{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'people:faculty' as back %}{% include "ui/components/page_header.html" with title=person.display_name lead="Public directory details and account." back=back back_label="Faculty and staff" %}
+<form method="post" class="card form form--wide" novalidate>{% csrf_token %}
+  <div class="form-row">{% field form.title %}{% field form.full_name %}</div>
+  <div class="form-row">{% field form.designation %}{% field form.sort_order %}</div>
+  {% field form.role_note %}{% field form.areas_text %}
+  <div class="form-row">{% field form.email %}{% field form.orcid %}</div>
+  {% field form.on_leave_note %}{% field form.bio %}{% field form.is_public %}
+  {% if can_change %}<div class="form-actions"><button class="btn btn--primary" type="submit">Save</button></div>{% else %}<p class="small muted">You can read this record. The office changes it.</p>{% endif %}
+</form>
+<section class="card mt-5 split">
+  <div><h2 class="card__title">Portal account</h2><p class="small muted">{% if person.user %}Linked to {{ person.user.email }}.{% else %}No account yet. Creating one emails a sign-in link to {{ person.email|default:"the email above" }}.{% endif %}</p></div>
+  {% if not person.user and can_invite %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="invite"><button class="btn" type="submit" {% if not person.email %}disabled{% endif %}>{% icon "send" %}Create account and invite</button></form>{% endif %}
+</section>
+{% endblock %}

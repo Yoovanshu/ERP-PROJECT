@@ -1,0 +1,12 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Preview: {{ schema.name }}{% endblock %}
+{% block module_scripts %}<script src="{% static 'profiles/profiles.js' %}" defer></script>{% endblock %}
+{% block content %}
+{% url 'profiles:builder' schema.pk as back %}{% include "ui/components/page_header.html" with title="Preview as a student" lead="This is what students see. Answers typed here are not saved." back=back back_label=schema.name %}
+<div class="stack stack-lg" x-data="profileForm({})">
+  {% for s in sections %}
+  <section class="card pf-section"><h2 class="card__title">{{ s.section.title }}</h2><div class="pf-grid mt-4">{% for f in s.fields %}{% include "profiles/partials/field_input.html" with disabled=False preview=True %}{% endfor %}</div></section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% if page.object_list %}
+<div class="table-wrap"><table class="table queue-table">
+  <thead><tr><th>Student</th><th>Request</th><th>Due</th><th class="hide-sm">Status</th><th class="hide-sm">With</th></tr></thead>
+  <tbody>{% for r in page %}
+  <tr class="{% if r.is_open and r.due_on and r.due_on < today %}is-overdue{% elif r.is_open and r.due_on == today %}is-today{% endif %}">
+    <td><a class="who" href="{% url 'services:office_request' r.pk %}"><span class="avatar avatar--sm tone-{{ r.student.colour }}">{{ r.student.full_name|initials }}</span><span><span class="who__name">{{ r.student.full_name }}</span><span class="who__meta">{{ r.student.class_label }}</span></span></a></td>
+    <td><span class="cluster cluster-sm"><span class="dot tone-{{ r.service_type.tone }}"></span><a class="row-link strong" href="{% url 'services:office_request' r.pk %}">{{ r.service_type.name }}</a></span><div class="tiny faint"><span class="num">{{ r.ref_no }}</span>{% if r.purpose %} · {{ r.purpose }}{% endif %}</div></td>
+    <td class="nowrap">{% if r.is_open and r.due_on %}{% if r.due_on < today %}<span class="due due--late">{% icon "triangle-alert" size=14 %}{{ r.due_on|date:"D j M" }}</span>{% elif r.due_on == today %}<span class="due due--today">{% icon "clock" size=14 %}Today</span>{% else %}<span class="due">{{ r.due_on|date:"D j M" }}</span>{% endif %}{% else %}<span class="small muted">{{ r.updated_at|date:"j M" }}</span>{% endif %}</td>
+    <td class="hide-sm">{% if r.status == "in_review" and r.current_step > 1 %}{% chip "in_review" "With the Dean" %}{% else %}{% chip r.status r.get_status_display %}{% endif %}</td>
+    <td class="small hide-sm">{% if r.assigned_to %}{{ r.assigned_to.first_name }}{% else %}<span class="faint">No one yet</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}
+{% else %}
+{% include "ui/components/empty.html" with icon="inbox" title="Nothing here" text="No requests match. When students ask for documents, they appear here with the date they were promised." tone="neem" %}
+{% endif %}

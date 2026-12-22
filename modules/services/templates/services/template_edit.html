@@ -1,0 +1,39 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ template.name }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content_class %}content--wide{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'services:types' %}">{% icon "chevron-left" size=16 %}Documents and letters</a>
+    <h1>{{ template.name }}</h1><p class="lead">Version {{ template.version }}. Letters already issued keep the wording they were issued with.</p></div>
+</header>
+<div class="tpl-layout">
+  <div class="stack">
+    <form method="post" class="card form form--wide" id="tpl-form">{% csrf_token %}
+      {% include "ui/components/form_errors.html" %}
+      <div class="form-row">{% field form.name %}{% field form.page_size %}</div>
+      {% field form.html %}
+      <div class="form-row">{% field form.signatory_designation %}{% field form.signatory_name %}</div>
+      <details><summary class="link-btn small">Extra styling</summary><div class="mt-3">{% field form.css %}</div></details>
+      {% field form.is_active %}
+      <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "check" %}Save as version {{ template.version|add:1 }}</button>
+        <button class="btn" type="submit" formaction="?preview=1" name="preview" value="1" hx-post="?preview=1" hx-select="#tpl-preview" hx-target="#tpl-preview" hx-swap="outerHTML">{% icon "eye" size=16 %}Update the preview</button></div>
+    </form>
+    <section class="card" x-data="copier">
+      <h2 class="card__title mb-2">Words you can use</h2>
+      <p class="small muted mb-4">Select one to copy it, then paste it into the letter.</p>
+      <ul class="merge-list">
+        {% for name, meaning in merge_fields %}<li><button type="button" class="link-btn" style="padding:0" data-copy="{% templatetag openvariable %} {{ name }} {% templatetag closevariable %}" data-copy-key="{{ name }}" @click="copy($event)"><code>{% templatetag openvariable %} {{ name }} {% templatetag closevariable %}</code></button><span class="muted" x-text="copied === '{{ name }}' ? 'Copied' : '{{ meaning|escapejs }}'">{{ meaning }}</span></li>{% endfor %}
+        {% for q in questions %}<li><code>{% templatetag openvariable %} details.{{ q.key }} {% templatetag closevariable %}</code><span class="muted">{{ q.label }}</span></li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+  <div class="tpl-preview" id="tpl-preview">
+    <div class="tpl-preview__bar"><span>{% icon "eye" size=16 %} Preview with {{ sample.full_name|default:"a sample student" }}</span><span class="faint">Not saved until you press Save</span></div>
+    {% if error %}<div class="callout tone-alert" style="margin:16px">{% icon "circle-alert" %}<p>{{ error }}</p></div>{% endif %}
+    {% if preview %}<div class="tpl-preview__stage" x-data="letterFit" :style="'--s: ' + s">
+      <iframe title="Letter preview" sandbox referrerpolicy="no-referrer" srcdoc="{{ preview|force_escape }}" tabindex="-1"></iframe></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

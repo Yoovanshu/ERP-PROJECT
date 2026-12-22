@@ -1,0 +1,71 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}My research{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'phd/phd.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>My research</h1><p class="lead">Your PhD in one place: where you are, what is due, and your supervisor's sign-offs.</p></div>
+  {% if ethics_url %}<div class="page-head__actions"><a class="btn" href="{{ ethics_url }}">{% icon "microscope" %}Research ethics</a></div>{% endif %}
+</header>
+
+<section class="thesis mb-6">
+  <div>
+    <span class="thesis__label">{% if scholar.stage == "coursework" %}Coursework, {{ scholar.coursework_phase|default:"PhD in Commerce" }}{% else %}Tentative title{% endif %}</span>
+    <div class="thesis__title">{{ scholar.tentative_title|default:"Title to be settled with your supervisor" }}</div>
+    <div class="thesis__meta">
+      {% chip scholar.stage scholar.get_stage_display tone="lilac" %}
+      {% if scholar.research_area %}<span class="tag tone-sky"><span class="dot"></span>{{ scholar.research_area }}</span>{% endif %}
+      {% if scholar.fellowship != "none" %}<span class="tag tone-neem"><span class="dot"></span>{{ scholar.get_fellowship_display }}</span>{% endif %}
+      {% if years is not None %}<span class="tag tag--outline">{{ years }} year{{ years|pluralize }} since registration</span>{% endif %}
+    </div>
+  </div>
+  {% if upcoming %}
+  <div class="thesis__count">
+    {% if days is not None and days >= 0 %}{% include "ui/components/ring.html" with value=ring label=days tone="lilac" size=132 aria="Days to go" %}{% else %}{% include "ui/components/ring.html" with value=100 label="!" tone="alert" size=132 aria="Overdue" %}{% endif %}
+    <p>{% if days is not None and days >= 0 %}day{{ days|pluralize }} to {{ upcoming.label|lower }}{% else %}{{ upcoming.label }} is overdue{% endif %}</p>
+  </div>
+  {% endif %}
+</section>
+
+<div class="grid-main" style="--main: 1.25fr">
+  <div class="stack">
+    {% if reports %}
+    <section class="card">
+      <h2 class="card__title mb-4">Progress reports</h2>
+      {% for m in reports %}
+      <div class="report{% if m.is_overdue %} report--late{% endif %}">
+        <div class="report__head">
+          <div><div class="report__title">{{ m.label }}</div><div class="small muted">Due {{ m.due_on|fulldate }}</div></div>
+          {% if m.status == "submitted" %}{% chip "submitted" "Waiting for sign-off" %}{% elif m.is_overdue %}{% chip "overdue" "Overdue" %}{% else %}{% chip "upcoming" "To upload" %}{% endif %}
+        </div>
+        {% if m.notes %}<p class="small" style="white-space: pre-line">{{ m.notes }}</p>{% endif %}
+        {% if m.status == "submitted" %}
+          <p class="small muted">Sent {{ m.submitted_at|fulldate }}. Your supervisor has been asked to sign it off.{% if m.document_id and m.document|can_open:request.user %} <a href="{% url 'core:stored_file' m.document_id %}">Your file</a>{% endif %}</p>
+        {% else %}
+          <form method="post" enctype="multipart/form-data" class="form" novalidate>{% csrf_token %}<input type="hidden" name="milestone" value="{{ m.pk }}">
+            {% field form.report %}
+            {% field form.summary hint="Optional. What you did in these six months, in a line or two." %}
+            <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "upload" %}Submit the report</button></div>
+          </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h2 class="card__title mb-4">Done so far</h2>
+      <ul class="rows">
+        {% for m in history %}
+        <li><span class="ms-icon">{% icon m.icon size=18 %}</span><div class="row-main"><span class="row-title">{{ m.label }}</span><span class="row-meta">{% if m.status == "submitted" %}Submitted {{ m.submitted_at|shortdate }}{% else %}{{ m.get_status_display }}{% if m.signed_off_at %}, {{ m.signed_off_at|shortdate }}{% endif %}{% endif %}</span></div>
+          {% if m.document_id and m.document|can_open:request.user %}<a class="btn btn--sm btn--ghost" href="{% url 'core:stored_file' m.document_id %}">{% icon "file-down" size=16 %}PDF</a>{% endif %}</li>
+        {% empty %}<li class="small muted">Completed steps and signed-off reports appear here.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card card--wash"><h2 class="card__title mb-4">Your journey</h2>{% include "phd/partials/journey.html" %}</section>
+    <section class="card"><h2 class="card__title mb-3">Supervision</h2>{% include "phd/partials/supervisors.html" %}</section>
+  </div>
+</div>
+{% endblock %}

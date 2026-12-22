@@ -1,0 +1,2 @@
+{% load profile_tags %}<h2 class="card__title">Restricted answers</h2><p class="small mt-2" style="color:var(--lilac-ink)">{% icon "shield-check" size=14 %} This view was recorded in the audit log, with your reason.</p>
+<dl class="kv mt-4 pop-in">{% for f in fields %}<dt>{{ f.label }}</dt><dd>{% show_answer f answers %}</dd>{% empty %}<dt>None</dt><dd>This form has no restricted questions.</dd>{% endfor %}</dl>

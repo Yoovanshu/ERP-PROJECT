@@ -1,0 +1,35 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Guardian consent{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'privacy/privacy.css' %}">{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Guardian consent" lead=student.full_name back=student.get_office_url back_label="Student record" %}
+{% if not young %}
+<div class="callout tone-sky">{% icon "info" %}<div>This student is 18 or over{% if not student.date_of_birth %}, or has no date of birth on record{% endif %}. They give and withdraw consent themselves. Any guardian consent recorded earlier is shown below and can be withdrawn.</div></div>
+{% else %}
+<div class="callout tone-marigold">{% icon "info" %}<div>This student is under 18 and turns 18 on {{ turns|fulldate }}. A parent or guardian has to agree before an optional use of their data can start. Look at the guardian's documents and the signed form; do not copy them.</div></div>
+{% endif %}
+{% if not student.user %}<p class="mt-4 muted">This student has no account yet, so there is nothing to switch on.</p>
+{% else %}
+<div class="grid-2 mt-5" style="align-items:start">
+  <section class="card"><h2 class="card__title">In force</h2>
+    {% for row in rows %}{% if row.record %}
+    <div class="consent"><div class="consent__head"><span class="consent__title">{{ row.purpose.title }}</span>{% chip "active" "Given" %}</div>
+      <p class="small">{{ row.record.given_at|fulldate }}, {{ row.record.get_how_display|lower }}{% if row.record.guardian_name %}, {{ row.record.guardian_name }}{% endif %}</p>
+      {% if row.record.how == "guardian" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="withdraw"><input type="hidden" name="purpose" value="{{ row.purpose.key }}"><button class="btn btn--sm" type="submit">{% icon "x" size=16 %}Withdraw this consent</button></form>{% endif %}</div>
+    {% endif %}{% empty %}<p class="mt-2 muted">Nothing.</p>{% endfor %}
+  </section>
+  {% if young %}
+  <form method="post" class="card form">{% csrf_token %}<h2 class="card__title">Record a guardian's consent</h2>
+    {% include "ui/components/form_errors.html" %}
+    {% field form.guardian_name %}
+    <fieldset class="stack stack-sm"><legend class="field__label">What did they agree to?</legend>
+      {% for row in rows %}{% if not row.record %}<label class="check"><input type="checkbox" name="purpose" value="{{ row.purpose.key }}"><span><strong>{{ row.purpose.title }}.</strong> {{ row.purpose.text }}</span></label>{% endif %}{% endfor %}
+    </fieldset>
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "check" size=16 %}Record guardian consent</button></div>
+    <p class="small muted">The student is told, and can withdraw any of these in My data.</p>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

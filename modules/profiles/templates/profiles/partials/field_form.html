@@ -1,0 +1,21 @@
+<form method="post" hx-post="{% if field %}{% url 'profiles:field_edit' schema.pk field.pk %}{% else %}{% url 'profiles:field_new' schema.pk %}{% endif %}" hx-target="#q-dialog-body" class="stack">
+  {% csrf_token %}
+  <div class="dialog__head"><h3>{% if field %}Edit question{% else %}New question{% endif %}</h3><button class="btn btn--ghost btn--icon btn--sm" type="button" data-close-dialog aria-label="Close">{% icon "x" size=16 %}</button></div>
+  {% include "ui/components/form_errors.html" %}
+  {% field form.label %}
+  <div class="form-row">{% field form.field_type %}{% field form.section %}</div>
+  {% field form.key %}{% field form.help_text %}{% field form.placeholder %}
+  {% field form.options_text %}
+  <div class="form-row">{% field form.required %}{% field form.restricted %}{% field form.lock_after_verify %}</div>
+  {% field form.purpose hint="Required. Which process uses this answer, for the data protection notice." %}
+  {% field form.types %}
+  <details><summary class="small strong">Rules and conditions</summary>
+    <div class="stack mt-3">
+      <div class="form-row">{% field form.show_if_field %}{% field form.show_if_equals %}</div>
+      <div class="form-row">{% field form.min_length %}{% field form.max_length %}</div>
+      <div class="form-row">{% field form.min_value %}{% field form.max_value %}</div>
+      {% field form.pattern %}
+    </div>
+  </details>
+  <div class="dialog__actions"><button class="btn btn--primary" type="submit">Save question</button></div>
+</form>

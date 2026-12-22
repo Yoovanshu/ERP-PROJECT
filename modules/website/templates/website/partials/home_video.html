@@ -1,0 +1,12 @@
+{% comment %}
+  The "Home page video" slot (Settings, Brand and media, tab Video and gallery), between the figures and the portal section of home_page.html.
+  Visitors see the section only when a video can be shown; editors also see a placeholder when it is empty.
+{% endcomment %}
+{% if brand.home_video or brand.can_edit %}
+<section class="section media-section" aria-labelledby="video-title">
+  <div class="wrap wrap--narrow">
+    {% if brand.home_video %}<h2 id="video-title" class="media-section__title">{{ brand.row.home_video_heading|default:"The department on video" }}</h2>{% else %}<h2 id="video-title" class="sr-only">Video</h2>{% endif %}
+    {% include "website/partials/video_slot.html" with video=brand.home_video video_link=brand.edit_url|add:"#tab-video_and_gallery" video_link_label="Add it in Settings, Brand and media, tab Video and gallery" %}
+  </div>
+</section>
+{% endif %}

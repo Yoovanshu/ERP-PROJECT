@@ -1,0 +1,40 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ schedule.title }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'fees/fees.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% url 'fees:office' %}?term={{ schedule.term_id }}">{% icon "chevron-left" size=16 %}Fees</a>
+    <h1>{{ schedule.title }}</h1>
+    <p class="lead">{{ schedule.audience }}. {{ schedule.amount|rupees }}, due {{ schedule.due_on|fulldate }}.{% if schedule.note %} {{ schedule.note }}{% endif %}</p>
+  </div>
+  <div class="page-head__actions">
+    {% if can_write %}<a class="btn" href="{% url 'fees:schedule_edit' schedule.pk %}">{% icon "pencil" size=16 %}Edit</a>{% endif %}
+    <a class="btn" href="?export=1{% if status %}&status={{ status }}{% endif %}">{% icon "file-spreadsheet" size=16 %}Excel</a>
+  </div>
+</header>
+{% if schedule.is_demo %}<div class="callout tone-marigold mb-5">{% icon "info" %}<p>This amount is a placeholder. {% if can_write %}Choose Edit to enter the published amount.{% else %}Office staff enter the published amount.{% endif %}</p></div>{% endif %}
+
+<section class="card mb-5">
+  <div class="split"><span><span class="pct num">{{ summary.pct }}%</span> <span class="muted small">paid ({{ summary.paid }} of {{ summary.total }})</span></span>
+    <span class="small muted">Confirmed so far: <strong class="num">{{ summary.collected|rupees }}</strong></span></div>
+  <div class="stackbar stackbar--lg mt-3" role="img" aria-label="{{ summary.paid }} paid, {{ summary.submitted }} to check, {{ summary.pending }} not paid, {{ summary.overdue }} overdue">{% for key, w in summary.bars %}<span class="tone-{% if key == 'verified' %}neem{% elif key == 'submitted' %}sky{% elif key == 'pending' %}marigold{% else %}alert{% endif %}" style="--w: {{ w }}%"></span>{% endfor %}</div>
+  <div class="legend mt-3"><span><span class="dot tone-neem"></span>Paid {{ summary.paid }}</span><span><span class="dot tone-sky"></span>To check {{ summary.submitted }}</span><span><span class="dot tone-marigold"></span>Not paid {{ summary.pending }}</span><span><span class="dot tone-alert"></span>Overdue {{ summary.overdue }}</span></div>
+</section>
+
+<nav class="segmented mb-4" aria-label="Show">{% for key, label in filters %}<a href="{% qs status=key page=None %}"{% if status == key %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<form class="filters" method="get"><input type="hidden" name="status" value="{{ status }}">
+  <label class="search">{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name, roll number or reference" aria-label="Search"></label>
+</form>
+
+{% if page.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Student</th><th>Paid</th><th class="hide-sm">Date and reference</th><th class="hide-sm">Receipt</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>{% for r in page %}{% include "fees/partials/record_row.html" with mode="schedule" %}{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}
+{% else %}
+{% include "ui/components/empty.html" with icon="search" title="No one here" text="No student matches this filter." tone="sky" %}
+{% endif %}
+{% endblock %}

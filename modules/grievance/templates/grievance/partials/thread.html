@@ -1,0 +1,18 @@
+{# The conversation on a grievance. Needs: item, thread; optional: handler (shows real names and internal notes), viewer ("you" or "person"). #}
+<ul class="thread" role="list">
+  <li class="msg msg--person msg--first">
+    <div class="msg__meta"><strong>{% if handler %}{% if item.is_anonymous %}Anonymous{% else %}{{ item.name|default:"The person who raised it" }}{% endif %}{% else %}You{% endif %}</strong><span>{{ item.created_at|shortdate }}, {{ item.created_at|clock }}</span></div>
+    <div class="msg__body">{{ item.description }}</div>
+    {% if item.attachment_id and handler and item.attachment|can_open:request.user %}<a class="doc-chip mt-2" href="{% url 'core:stored_file' item.attachment_id %}">{% icon "file-down" size=16 %}{{ item.attachment.original_name|truncatechars:40 }}</a>{% elif item.attachment_id and handler %}<span class="tiny faint">File kept by the committee.</span>{% elif item.attachment_id %}<span class="tiny faint">You attached a file.</span>{% endif %}
+  </li>
+  {% for m in thread %}
+  <li class="msg {% if m.from_person %}msg--person{% else %}msg--committee{% endif %}{% if m.internal %} msg--internal{% endif %}" style="--i: {{ forloop.counter }}">
+    <div class="msg__meta">
+      {% if m.internal %}<span class="tag tone-marigold">Committee only</span>{% endif %}
+      <strong>{% if m.from_person %}{% if handler %}{% if item.is_anonymous %}Anonymous{% else %}{{ item.name|default:"The person who raised it" }}{% endif %}{% else %}You{% endif %}{% elif handler %}{{ m.author.full_name }}{% else %}Grievance committee{% endif %}</strong>
+      <span>{{ m.created_at|shortdate }}, {{ m.created_at|clock }}</span>
+    </div>
+    <div class="msg__body">{{ m.body }}</div>
+  </li>
+  {% endfor %}
+</ul>

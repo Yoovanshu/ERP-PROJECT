@@ -1,0 +1,28 @@
+{% extends "ui/base_public.html" %}
+{% load wagtailcore_tags %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead tone-{{ page.tone }}">
+  <a class="pagehead__back" href="{% pageurl page.get_parent %}">{% icon "chevron-left" size=16 %}Admissions and results</a>
+  <h1>{{ page.title }}</h1>
+  <p class="lead">{{ page.intro }}</p>
+  <div class="pagehead__meta">{% chip page.status page.get_status_display %}<span class="tag tone-{{ page.tone }}">{{ page.programmes_label }}</span></div>
+  {% if page.apply_url %}<p class="mt-5"><a class="btn btn--primary btn--lg btn--pill" href="{{ page.apply_url }}" rel="noopener">Go to the University portal</a></p>{% endif %}
+</section>
+<section class="wrap wrap--narrow">
+  {% with current=page.current_step %}
+  <ol class="adm-timeline tone-{{ page.tone }}">
+    {% for s in page.ordered_steps %}
+    <li class="{% if current and s.pk == current.pk %}is-current{% elif s.date and current and s.date <= current.date %}is-done{% endif %}{% if s.is_revision %} is-revision{% endif %}">
+      <span class="adm-timeline__mark"></span>
+      <div>
+        <div class="adm-timeline__title">{{ s.title }}</div>
+        <div class="adm-timeline__meta">{{ s.get_kind_display }}{% if s.date %}, {{ s.date|fulldate }}{% endif %}{% if s.note %}. {{ s.note }}{% endif %}</div>
+        {% if s.link_url or s.document %}<a class="small strong" href="{% if s.document %}{{ s.document.url }}{% else %}{{ s.link_url }}{% endif %}" rel="noopener">Open the document</a>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endwith %}
+</section>
+{% endblock %}

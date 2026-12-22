@@ -1,0 +1,43 @@
+{% extends "portals/base_portal.html" %}
+{% load profile_tags %}
+{% block title %}{{ response.student.full_name }}: profile{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'profiles:verification' %}">{% icon "chevron-left" size=16 %}Verification</a>
+    <h1>{{ response.student.full_name }}</h1><p class="lead">{{ response.student.programme.name }}, {{ response.student.batch.label }}. {{ response.schema.name }}, version {{ response.schema.version }}.</p></div>
+  <div class="page-head__actions">{% chip response.status response.get_status_display %}<a class="btn" href="{% url 'people:student_detail' response.student.pk %}">Student record</a></div>
+</header>
+<div class="grid-2" style="align-items:start">
+  <div class="stack">
+    {% for s in sections %}
+    <section class="card"><h2 class="card__title mb-3">{{ s.section.title }}</h2>
+      <dl class="kv">{% for f in s.fields %}{% if not f.restricted %}<dt>{{ f.label }}</dt><dd>{% show_answer f answers %}</dd>{% endif %}{% endfor %}</dl>
+    </section>
+    {% endfor %}
+  </div>
+  <div class="stack">
+    {% if can_write and response.status == "submitted" or can_write and response.status == "needs_correction" %}
+    <section class="card stack">
+      <h2 class="card__title">Decision</h2>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="verify"><button class="btn btn--good btn--block" type="submit">{% icon "badge-check" %}Verify profile</button></form>
+      <form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="return">
+        <div class="field"><label class="field__label" for="comment">Or send it back with a note</label><textarea class="textarea" id="comment" name="comment" required placeholder="For example: upload a clearer photo; the father's name does not match your marksheet."></textarea></div>
+        <button class="btn" type="submit">Send back</button>
+      </form>
+    </section>
+    {% endif %}
+    <section class="card" id="restricted">
+      <h2 class="card__title">Restricted answers</h2>
+      {% if can_write %}
+      <p class="small muted mt-2">Category, disability, Aadhaar and bank details are encrypted. Opening them needs a short reason, and both are recorded in the audit log with your name.</p>
+      <button class="btn mt-3" hx-get="{% url 'profiles:reveal' response.pk %}" hx-target="#restricted" hx-swap="innerHTML">{% icon "eye" %}Show restricted answers</button>
+      {% else %}
+      <p class="small muted mt-2">Category, disability, Aadhaar and bank details are encrypted. Only office staff can open them, with a reason that is recorded.</p>
+      {% endif %}
+    </section>
+    <section class="card"><h2 class="card__title mb-3">Changes after submission</h2>
+      <ul class="rows rows--tight">{% for r in revisions %}<li><div class="row-main"><span class="row-title small">{{ r.note|default:"Edited" }}</span><span class="row-meta">{{ r.changed_by.full_name|default:"Student" }}, {{ r.created_at|shortdate }}</span></div></li>{% empty %}<li class="muted small">None.</li>{% endfor %}</ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

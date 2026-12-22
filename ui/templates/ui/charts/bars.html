@@ -1,0 +1,9 @@
+<ul class="bars" role="list">
+  {% for row in rows %}
+  <li class="tone-{{ row.tone }}">
+    <span class="bars__label">{{ row.label }}</span>
+    <span class="bars__track"><span class="bars__fill" style="--w: {{ row.width }}%"></span></span>
+    <span class="bars__value num">{{ row.display }}</span>
+  </li>
+  {% endfor %}
+</ul>

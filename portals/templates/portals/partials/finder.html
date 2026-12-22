@@ -1,0 +1,13 @@
+<dialog class="finder" id="finder" x-data="finder" @open-finder.window="show()" @close="reset()" aria-label="Find anything">
+  <div class="finder__input">
+    {% icon "search" %}
+    <input type="search" name="q" role="combobox" aria-label="Search pages, people, courses, requests" aria-controls="finder-results" aria-expanded="false" aria-autocomplete="list"
+           placeholder="Search pages, people, courses, requests" autocomplete="off" x-ref="input"
+           hx-get="{% url 'portals:find' %}" hx-trigger="input changed delay:180ms, search" hx-target="#finder-results"
+           @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="go()" @keydown.escape.prevent="close()">
+    <span class="kbd" aria-hidden="true">esc</span>
+  </div>
+  <div class="finder__results" id="finder-results" aria-live="polite" @htmx:after-swap="sync()">
+    <p class="finder__empty">Type at least two letters.</p>
+  </div>
+</dialog>

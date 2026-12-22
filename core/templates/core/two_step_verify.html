@@ -1,0 +1,29 @@
+{% extends "ui/base_auth.html" %}
+{% load static %}
+{% block title %}Two-step sign-in{% endblock %}
+{% block scripts %}{% if has_passkeys %}<script src="{% static 'ui/js/passkeys.js' %}" defer></script>{% endif %}{% endblock %}
+{% block card %}
+<div>
+  <h1>Enter your code</h1>
+  <p class="lead mt-2">Open your authenticator app and type the six-digit code for FCB Digital Campus.</p>
+</div>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% field form.code %}
+  <button class="btn btn--primary btn--lg btn--block" type="submit">{% icon "shield-check" %}Verify</button>
+</form>
+{% if has_passkeys %}
+<div class="alt-signin" hidden data-passkey-root data-passkey-two-step data-csrf="{{ csrf_token }}" data-next="{{ next }}" data-instead="Type your six-digit code instead."
+     data-options-url="{% url 'core:passkey_two_step_options' %}" data-verify-url="{% url 'core:passkey_two_step_verify' %}">
+  <div class="divider-text">Or</div>
+  <button class="btn btn--block" type="button" data-passkey-button hidden>{% icon "key-round" %}Use a passkey instead</button>
+  <p class="auth__foot" role="status" data-passkey-status hidden></p>
+</div>
+{% endif %}
+<div class="stack stack-sm">
+  <p class="auth__foot"><a href="{% url 'core:recovery_sign_in' %}?next={{ next|urlencode }}">Use a recovery code instead</a></p>
+  <p class="auth__foot"><a href="{% url 'core:two_step_lost' %}">I have lost my phone and my recovery codes</a></p>
+</div>
+<form method="post" action="{% url 'core:logout' %}">{% csrf_token %}<button class="link-btn" type="submit">Use a different account</button></form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{# One fee for the student. Needs `r` (FeeRecord, with r.pay_form when open), `today`, `forloop`. #}
+{% with state=r.state %}
+<article class="fee-card tone-{% if state == 'verified' %}neem{% elif state == 'waived' or state == 'waiver_requested' %}lilac{% elif state == 'submitted' %}sky{% elif state == 'pending' %}marigold{% else %}alert{% endif %}"
+         id="fee-{{ r.pk }}" style="--i: {{ forloop.counter0 }}" x-data="{ open: {% if r.pay_form.errors %}true{% else %}false{% endif %} }">
+  <div class="fee-card__main">
+    <span class="fee-card__icon">{% if state == "verified" %}{% icon "badge-check" %}{% elif state == "submitted" %}{% icon "hourglass" %}{% elif state == "waived" or state == "waiver_requested" %}{% icon "sparkles" %}{% else %}{% icon "wallet" %}{% endif %}</span>
+    <div>
+      <h3>{{ r.schedule.title }}</h3>
+      <p class="small muted mt-2">
+        {% if r.is_open %}<span class="fee-card__when{% if state == 'overdue' %} fee-card__when--late{% endif %}">{% icon "calendar-clock" %}{% if state == "overdue" %}Was due {{ r.schedule.due_on|date:"j F" }}, {{ r.schedule.due_on|timesince }} ago{% else %}Due {{ r.schedule.due_on|fulldate }}{% if r.schedule.due_on > today %}, in {{ r.schedule.due_on|timeuntil }}{% endif %}{% endif %}</span>
+        {% else %}{{ r.schedule.term.label }}{% endif %}
+      </p>
+    </div>
+    <div class="fee-card__amount"><strong class="num">{{ r.schedule.amount|rupees }}</strong>{% if state == "overdue" %}{% chip "overdue" "Overdue" %}{% elif state == "pending" %}{% chip "due" "To pay" %}{% elif state == "waiver_requested" %}{% chip "waiver_requested" "Waiver requested" "lilac" %}{% else %}{% chip r.status r.get_status_display %}{% endif %}</div>
+  </div>
+
+  {% if r.status == "verified" %}<p class="fee-card__note">Paid {{ r.amount_paid|rupees }} on {{ r.paid_on|fulldate }}, reference {{ r.txn_ref }}. Checked by the office.</p>
+  {% elif r.status == "submitted" %}<p class="fee-card__note">You sent {{ r.amount_paid|rupees }} paid on {{ r.paid_on|fulldate }}, reference {{ r.txn_ref }}. The office will confirm it.</p>
+  {% elif r.status == "waived" %}<p class="fee-card__note">{{ r.office_note }}</p>
+  {% elif r.status == "waiver_requested" %}<p class="fee-card__note">The office asked the Dean to waive this fee. You will be told when it is decided.</p>
+  {% elif r.status == "rejected" %}<div class="callout tone-alert mt-4">{% icon "message-square" %}<div><strong>The office could not match your payment</strong><p>{{ r.office_note }}</p></div></div>{% endif %}
+
+  {% if r.is_open %}
+  <div class="fee-card__actions">
+    {% if r.schedule.payment_url %}<a class="btn btn--primary" href="{{ r.schedule.payment_url }}" target="_blank" rel="noopener">Pay on the University portal{% icon "external-link" size=16 %}</a>
+    {% else %}<span class="small muted grow">Pay on the University fee portal; the office will add the link here.</span>{% endif %}
+    <button class="btn" type="button" @click="open = !open" :aria-expanded="open">{% icon "receipt" size=16 %}<span x-text="open ? 'Close' : '{% if r.status == 'rejected' %}Send the details again{% else %}I have paid{% endif %}'">I have paid</span></button>
+  </div>
+  <form x-show="open" x-cloak x-transition.opacity method="post" enctype="multipart/form-data" action="{% url 'fees:pay' r.pk %}" class="form form--wide" novalidate>
+    {% csrf_token %}
+    {% with form=r.pay_form %}{% include "ui/components/form_errors.html" %}
+    <div class="form-row">{% field form.amount %}{% field form.paid_on %}</div>
+    {% field form.txn_ref %}{% field form.receipt %}{% endwith %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "send" size=16 %}Send to the office</button></div>
+  </form>
+  {% endif %}
+</article>
+{% endwith %}

@@ -1,0 +1,3 @@
+{% if error %}<span class="field__error">{% icon "circle-alert" size=14 %}{{ error }}</span>
+{% else %}<span class="pf-saved">{% icon "check" size=14 %}Saved</span>
+<div id="pf-progress" hx-swap-oob="true">{% include "profiles/partials/progress.html" %}</div>{% endif %}

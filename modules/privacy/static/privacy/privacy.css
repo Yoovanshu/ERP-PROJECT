@@ -1,0 +1,33 @@
+/* Privacy: the notice, My data and the data protection officer's pages. Tokens only (ui/css/base.css), light and dark. */
+
+/* The text of a notice: headings, paragraphs, lists and tables from modules/privacy/markup.py. */
+.notice-body { max-width: 74ch; line-height: 1.6; color: var(--ink-2); }
+.notice-body h2 { font-size: var(--step-2); margin-top: var(--s7); color: var(--ink); }
+.notice-body h3 { font-size: var(--step-1); margin-top: var(--s6); color: var(--ink); }
+.notice-body h4 { font-size: var(--step-0); margin-top: var(--s5); color: var(--ink); }
+.notice-body p, .notice-body ul, .notice-body ol, .notice-body .table-wrap { margin-top: var(--s3); }
+.notice-body ul, .notice-body ol { padding-left: 1.4em; }
+.notice-body li + li { margin-top: var(--s2); }
+.notice-body .table-wrap { max-width: 100%; }
+.notice-body td, .notice-body th { vertical-align: top; text-align: left; }
+.notice-card { padding: clamp(16px, 4vw, 32px); }
+.notice-scroll { max-height: 60vh; overflow: auto; }
+
+/* My data */
+.dp-stack { display: grid; gap: var(--s6); }
+.dp-contact { display: flex; gap: var(--s3); align-items: flex-start; }
+.dp-group + .dp-group { margin-top: var(--s5); }
+.dp-group h3 { font-size: var(--step-0); }
+.dp-item { padding-block: var(--s3); border-bottom: 1px solid var(--line); }
+.dp-item:last-child { border-bottom: 0; }
+.dp-item__title { font-weight: 650; }
+.dp-item__meta { color: var(--ink-soft); font-size: var(--step--1); }
+.consent { display: grid; gap: var(--s3); padding-block: var(--s4); border-bottom: 1px solid var(--line); }
+.consent:last-child { border-bottom: 0; }
+.consent__head { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; justify-content: space-between; }
+.consent__title { font-weight: 650; }
+.consent form { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+.ask-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--s4); }
+.ask-grid form { display: grid; gap: var(--s3); align-content: start; }
+.plan-table td, .plan-table th { vertical-align: top; text-align: left; }
+.plan-note { color: var(--ink-soft); font-size: var(--step--1); }

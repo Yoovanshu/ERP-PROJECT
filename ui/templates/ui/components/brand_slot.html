@@ -1,0 +1,7 @@
+{% comment %}One brand link and, for editors on a default logo, the note beside it. Needs: logo (a Logo or None). The note is a sibling of the link, never inside it.{% endcomment %}
+{% if note and not logo and brand.can_edit %}<span class="brand-slot">{% endif %}
+<a class="brand{% if compact %} brand--compact{% endif %}{% if note and not logo and brand.can_edit %} brand--default{% endif %}" href="{{ brand_href|default:'/' }}" aria-label="{% if compact %}FCB Digital Campus, University of Delhi{% else %}Faculty of Commerce and Business, Delhi School of Economics, University of Delhi{% endif %}, home">
+  {% include "ui/components/brand_logo.html" %}
+  <span class="brand__text">{% if compact %}<span class="brand__name">FCB Digital Campus</span> <span class="brand__sub">University of Delhi</span>{% else %}<span class="brand__name">Faculty of Commerce and Business</span> <span class="brand__sub">Delhi School of Economics, University of Delhi</span>{% endif %}</span>
+</a>
+{% if note and not logo and brand.can_edit %}<span class="brand-note" role="note"><a href="{{ brand.edit_url }}">Default logo<span class="brand-note__more">. Replace it in Brand and media</span></a></span></span>{% endif %}

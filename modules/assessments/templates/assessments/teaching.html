@@ -1,0 +1,15 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Marks{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Marks</h1>
+  <p class="lead">Set the components for each course, type or paste marks from Excel, and release them when ready. Students see only their own marks, never a list.</p></div></header>
+<div class="grid-2">{% for r in rows %}{% with o=r.offering %}
+  <a class="card card--link card--tone tone-{{ o.programme.colour|default:'lilac' }}" href="{% url 'assessments:offering' o.pk %}">
+    <div class="split"><span class="tag num">{{ o.course.code }}</span>{% if r.locked %}{% chip "done" "Locked" %}{% elif r.components %}{% chip "in_progress" "Entering" %}{% else %}{% chip "due" "Set components" %}{% endif %}</div>
+    <h2 class="card__title mt-3" style="font-size:1.1rem">{{ o.course.title }}</h2>
+    <p class="small muted mt-2">{{ r.components }} component{{ r.components|pluralize }} · weights {{ r.weights|floatformat:"-1" }}% · {{ r.released }} released</p>
+    <div class="progress mt-3"><span style="--value: {% widthratio r.entered r.expected|default:1 100 %}%"></span></div>
+    <p class="tiny faint mt-2">{{ r.entered }} of {{ r.expected }} marks entered</p>
+  </a>
+{% endwith %}{% empty %}<p class="muted">No courses this term.</p>{% endfor %}</div>
+{% endblock %}

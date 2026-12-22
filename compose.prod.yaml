@@ -1,0 +1,291 @@
+# Production on the college server or one AWS EC2 machine.
+#   cp .env.example .env    and fill in SECRET_KEY, FIELD_ENCRYPTION_KEY, SITE_DOMAIN, SITE_URL, ALLOWED_HOSTS,
+#                           CSRF_TRUSTED_ORIGINS, POSTGRES_PASSWORD, REDIS_PASSWORD and the email settings. DATABASE_URL and REDIS_URL are set below
+#                           for every service that needs them, and win over a value in .env.
+#   docker compose -f compose.prod.yaml up -d --build
+#   docker compose -f compose.prod.yaml exec web python manage.py seed_reference     (real department data, safe)
+#   docker compose -f compose.prod.yaml exec web python manage.py createsuperuser
+# More web servers: set WEB_REPLICAS=3 in .env, or run  docker compose -f compose.prod.yaml up -d --scale web=3  (see "web" below).
+# Never run seed_demo here: DEMO_MODE stays off in production.
+# Fixed on purpose: Docker names its data volumes after this. Without it the folder name is used, and renaming the
+# folder would start new, empty volumes (the old data would still exist, but unattached).
+name: fcb-digital-campus
+# Logs: every service writes to journald on the server, tagged with "fcb-" and the container name, for example
+# "fcb-fcb-digital-campus-jobs-1". The web containers share ONE tag, "fcb-web", whatever their number, so the fail2ban jail
+# (deploy/server/fail2ban/jail.d/fcb.local) reads the sign-in lines of all of them. journald keeps the logs for at least 180 days
+# (deploy/server/journald/fcb-retention.conf) and they survive a container being rebuilt. "docker compose logs" still works. To read one
+# service from the server:
+#   journalctl CONTAINER_NAME=fcb-digital-campus-jobs-1      or      journalctl SYSLOG_IDENTIFIER=fcb-web
+# Production keeps journald, which is the default here. On a machine with no journal (a laptop, Docker Desktop, a test sandbox) the
+# containers refuse to start with "journald is not enabled on this host": set LOG_DRIVER=json-file in .env there. Never on the server.
+x-logging: &default-logging
+  driver: ${LOG_DRIVER:-journald}
+  options:
+    tag: "fcb-{{.Name}}"
+
+# Two networks:
+#   edge     the only one with a way out to the internet and the only one Caddy is on. web (so Caddy can reach it, and for Google sign-in) and worker (for the
+#            mail relay) are on it as well. Caddy therefore reaches web and nothing else.
+#   backend  internal: true, which means no route to the internet at all. db, pgbouncer, redis, migrate and jobs live here only; web and worker are on it too.
+#            Nothing outside Docker and nothing on `edge` except web and worker can reach PostgreSQL or Redis.
+networks:
+  edge:
+  backend:
+    internal: true
+
+# What every application container shares (web, worker, jobs, migrate): one image, built once, with the settings from .env.
+# Hardening that costs nothing: no Linux capability at all (they run as the user fcb, not root), no
+# way to gain a privilege through a program, and a read-only root filesystem. What they may write: the volumes below (uploads, the erasure ledger),
+# /tmp (an upload that is being received, a PDF being made, the worker's heartbeat file, and the fonts library's cache: XDG_CACHE_HOME points there).
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: fcb-digital-campus:latest
+  restart: unless-stopped
+  logging: *default-logging
+  env_file: .env
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs:
+    - /tmp:size=512m
+
+x-app-environment: &app-environment
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  # The application talks to PostgreSQL through PgBouncer. Only `migrate` (and docker/restore.sh) go straight to the database.
+  # Two logins: the site logs in as DB_APP_USER, which may read and write rows and nothing else, and `migrate` as
+  # DB_OWNER_USER, which owns the tables. A new server sets fcb_app and fcb_owner in .env (see .env.example) and PostgreSQL makes them when it first starts.
+  # Left unset they are both the administrator login fcb with POSTGRES_PASSWORD, which is how every server ran before: an update changes nothing by itself.
+  DATABASE_URL: postgres://${DB_APP_USER:-fcb}:${DB_APP_PASSWORD:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}}@pgbouncer:6432/fcb
+  DIRECT_DATABASE_URL: postgres://${DB_OWNER_USER:-fcb}:${DB_OWNER_PASSWORD:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}}@db:5432/fcb
+  # Redis wants a password (REDIS_PASSWORD in .env: letters and digits only, it sits inside this address). The cache holds the sign-in limits and
+  # a copy of every session, and Django stores cache values as pickles, so whoever could write to Redis could make the web server run their code.
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env, letters and digits only, made with openssl rand -hex 24}@redis:6379/0
+  # The upload folders are the volumes mounted below. Set here, they win over MEDIA_ROOT=./media in a .env copied from .env.example, which
+  # would otherwise send every upload and every letter PDF to the container's own disk (lost when it is recreated, and not shared with the worker).
+  XDG_CACHE_HOME: /tmp/.cache  # the fonts library keeps its cache here: the root filesystem of the container is read-only
+  MEDIA_ROOT: /data/media
+  PRIVATE_MEDIA_ROOT: /data/private_media
+  RUN_MIGRATIONS: "0"  # only the one-shot `migrate` service applies migrations; several web containers must not race each other
+
+services:
+  db:
+    # Not published to the host: only the other containers reach it. The one place that talks to it directly is `migrate`, and `docker compose exec db`
+    # for the backup (docker/backup.sh).
+    image: postgres:16
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [backend]
+    # The image starts as root, changes the owner of the data folder and drops to the postgres user: those five capabilities are what that takes, and
+    # nothing else is kept. No program can gain a privilege.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: fcb
+      POSTGRES_USER: fcb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # Passwords for the two limited logins, read by docker/db-init/10-app-roles.sh the first time PostgreSQL starts (and when it is run by hand on a
+      # server that already holds data). Empty: no limited logins are made.
+      FCB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-}
+      FCB_APP_PASSWORD: ${DB_APP_PASSWORD:-}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fcb -d fcb"]
+      interval: 10s
+      retries: 30
+
+  pgbouncer:
+    # Connection pooler between the application and PostgreSQL. Many web threads (and the worker and the jobs loop) talk to PgBouncer,
+    # which lends a real PostgreSQL connection to one transaction at a time, so a few dozen database connections serve thousands of people
+    # and PostgreSQL's own limit (100) is never the thing that runs out first. Transaction pooling: nothing may keep state in a database
+    # session (see the DATABASES comment in config/settings/base.py). Not published to the host: only the other containers reach it.
+    # PGBOUNCER_MAX_CLIENT_CONN: how many application connections it accepts (web threads x web containers + worker + jobs fit easily).
+    # PGBOUNCER_DEFAULT_POOL_SIZE: real PostgreSQL connections it opens for the site. Keep it, plus the reserve of 5 and the connection
+    # `migrate` and `pg_dump` use, under PostgreSQL's max_connections (100 here). A higher number does not make a database faster.
+    image: edoburu/pgbouncer:v1.25.2-p0
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [backend]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DATABASE_URL: postgres://${DB_APP_USER:-fcb}:${DB_APP_PASSWORD:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}}@db:5432/fcb
+      LISTEN_PORT: "6432"
+      POOL_MODE: transaction
+      AUTH_TYPE: scram-sha-256
+      MAX_CLIENT_CONN: ${PGBOUNCER_MAX_CLIENT_CONN:-1000}
+      DEFAULT_POOL_SIZE: ${PGBOUNCER_DEFAULT_POOL_SIZE:-20}
+      RESERVE_POOL_SIZE: "5"
+      RESERVE_POOL_TIMEOUT: "3"
+      QUERY_WAIT_TIMEOUT: "30"
+      LOG_CONNECTIONS: "0"
+      LOG_DISCONNECTIONS: "0"
+      PGPASSWORD: ${DB_APP_PASSWORD:-${POSTGRES_PASSWORD}}  # only for the health check below
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # A real query through the pooler: it proves the login, the pool and PostgreSQL all work.
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -p 6432 -U ${DB_APP_USER:-fcb} -d fcb -tAc 'select 1' | grep -q 1"]
+      interval: 10s
+      retries: 30
+
+  redis:
+    # Shared memory for the sign-in limits and lockouts and the fast copy of the sessions (REDIS_URL). Nothing important lives only here: no
+    # saving to disk, and a restart only resets the counters (the sessions are also in the database). Not published to the host.
+    # REDIS_MAXMEMORY: when it is full, Redis drops the least recently used keys (allkeys-lru). A dropped rate-limit counter only starts
+    # that count again, which is the same as its window having ended; a dropped session is read back from the database.
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [backend]
+    # Runs as the redis user from the start (the image's own start-up script only drops from root when the command begins with redis-server, and this one
+    # begins with sh so that the password can come from the environment). No capability is needed then.
+    user: redis
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env, letters and digits only, made with openssl rand -hex 24}
+    # The password is read from the environment by the shell, so it is not in the container's command line (docker inspect, ps).
+    command: sh -c 'exec redis-server --save "" --appendonly no --maxmemory ${REDIS_MAXMEMORY:-512mb} --maxmemory-policy allkeys-lru --requirepass "$$REDIS_PASSWORD"'
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      retries: 30
+
+  migrate:
+    # Applies the database migrations, once, and stops. The web, worker and jobs containers wait for it to finish, so however many web
+    # containers start together, exactly one run of `migrate` changes the database. It goes straight to PostgreSQL, not through PgBouncer:
+    # a migration creates triggers and takes table locks, which want a plain session. Run it again by hand after an update:
+    #   docker compose -f compose.prod.yaml run --rm migrate
+    <<: *app
+    restart: "no"
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    networks: [backend]
+    environment:
+      <<: *app-environment
+      DATABASE_URL: postgres://${DB_OWNER_USER:-fcb}:${DB_OWNER_PASSWORD:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}}@db:5432/fcb
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    # Stateless: nothing is written to the container's own disk (the static files were collected when the image was built, the sessions are in the
+    # database and Redis, uploads go to the two volumes below). So any number of web containers can run side by side, and Caddy spreads the
+    # requests over them: no container_name and no published port, only the Docker network reaches port 8000.
+    # Shared storage: media and private_media are Docker volumes here. On one machine that is enough. For web containers on SEVERAL machines both
+    # must be storage every machine mounts (for example NFS from DUCC's storage): replace the two volumes with that mount. The files are never
+    # edited in place, only added, so no locking is needed.
+    # Gunicorn's workers and threads are set by WEB_CONCURRENCY, GUNICORN_THREADS and others in .env (docker/gunicorn.conf.py).
+    <<: *app
+    # Every web container logs under the same tag, so one fail2ban jail and one journalctl command read them all.
+    logging:
+      driver: ${LOG_DRIVER:-journald}
+      options:
+        tag: "fcb-web"
+    environment: *app-environment
+    command: ["gunicorn", "--config", "docker/gunicorn.conf.py", "config.wsgi:application"]
+    networks: [edge, backend]  # Caddy reaches it on edge, it reaches PostgreSQL and Redis on backend
+    stop_grace_period: 40s  # a worker may finish its requests (GUNICORN_GRACEFUL_TIMEOUT, 30) before it is stopped
+    deploy:
+      replicas: ${WEB_REPLICAS:-1}
+    volumes:
+      - media:/data/media
+      - private_media:/data/private_media
+      - ledger:/data/ledger  # the erasure ledger: apart from the database and the backups, so a restore cannot roll it back
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # /readyz: the database answers through PgBouncer, Redis answers, and no migration is waiting. (/healthz, which touches nothing else, is
+      # what Caddy asks.) The Host header is not checked for these two addresses.
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8000/readyz"]
+      interval: 15s
+      retries: 3
+      start_period: 40s
+
+  worker:
+    # Does the slow work a request only queues: sends the emails (core/outbox.py) and makes the letter and ID card PDFs (modules/services).
+    # Several may run (docker compose up -d --scale worker=2): each item is locked while it is handled, so none is done twice.
+    # It stops cleanly on `docker compose stop` (SIGTERM): it finishes the item it is on, then leaves.
+    <<: *app
+    command: ["python", "manage.py", "run_worker"]
+    networks: [edge, backend]  # edge only so that it can reach the mail relay
+    environment:
+      <<: *app-environment
+      FCB_WORKER_HEARTBEAT: /tmp/fcb-worker-heartbeat
+    stop_grace_period: 60s
+    volumes:
+      - media:/data/media
+      - private_media:/data/private_media
+    depends_on:
+      web:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # The worker touches a file on every pass (about every five seconds when idle). A file older than two minutes means it stopped looping.
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/fcb-worker-heartbeat') < 120 else 1)"]
+      interval: 30s
+      retries: 3
+      start_period: 60s
+
+  jobs:
+    # The scheduled jobs (reminders, hold expiry, overdue alerts, scheduled notices, sign-in links, the audit anchor) every JOBS_INTERVAL_SECONDS
+    # (300). Only one jobs loop runs a round at a time, even if several are started (core/leases.py: a lease in the database; a PostgreSQL
+    # session lock would not survive PgBouncer).
+    <<: *app
+    command: ["python", "manage.py", "run_jobs", "--every", "${JOBS_INTERVAL_SECONDS:-300}"]
+    networks: [backend]
+    environment: *app-environment
+    stop_grace_period: 60s
+    volumes:
+      - media:/data/media
+      - private_media:/data/private_media
+    depends_on:
+      web:
+        condition: service_healthy  # the migrations are done and the tables exist before the first round
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [edge]  # it reaches web and nothing else: not PostgreSQL, not Redis
+    # Runs as root inside the container, so it may bind ports 80 and 443; that one capability is all it keeps.
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env, e.g. portal.commerce.du.ac.in}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  media:
+  private_media:
+  ledger:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,45 @@
+{% comment %}The sign-in link status and the leaving record on a person's page in Settings. Needs: person, link, has_joined, leavings, scheduled, was_offboarded, can_manage, manage_reason, offboard_form, reactivate_form.{% endcomment %}
+<div class="grid-2 mt-5" style="align-items:start">
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Sign-in link</h2></div>
+    <p>{% chip link.code link.label link.tone %}</p>
+    {% if link.detail %}<p class="small muted mt-2">{{ link.detail }}</p>{% endif %}
+    <p class="small muted mt-2">Links are sent in the background after an import.{% if can_manage and not has_joined %} To send one to this person now, use the sign-in link button at the top of this page.{% endif %}</p>
+  </section>
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Leaving</h2></div>
+    {% if scheduled %}
+    <div class="callout tone-sky mb-4">{% icon "calendar-clock" %}<div><strong>Leaving on {{ scheduled.leaving_on|fulldate }}.</strong><p class="small">{{ scheduled.reason }}. The account is switched off on that day.</p>
+      {% if can_manage %}<form method="post" class="mt-2" data-confirm="Call off this leaving?" data-confirm-ok="Call off">{% csrf_token %}<input type="hidden" name="action" value="cancel_leaving"><input type="hidden" name="leaving" value="{{ scheduled.pk }}"><button class="btn btn--sm btn--ghost" type="submit">Call off the leaving</button></form>{% endif %}</div></div>
+    {% endif %}
+    {% if can_manage %}
+      {% if person.is_active and not scheduled %}
+      <details {% if offboard_form.errors %}open{% endif %}><summary class="btn btn--sm">{% icon "door-open" size=16 %}Offboard</summary>
+        <form method="post" class="form mt-4" novalidate data-confirm="Offboard {{ person.full_name|default:person.email }}? Every role ends and the account is switched off." data-confirm-ok="Offboard">
+          {% csrf_token %}<input type="hidden" name="action" value="offboard">
+          <p class="small muted">This switches the account off, ends every role and signs the person out on every device. Marks, attendance, letters and every other record stay. If the person teaches classes, give them to someone else on the Classes this term page.</p>
+          {% include "ui/components/form_errors.html" with form=offboard_form %}
+          {% field offboard_form.reason %}{% field offboard_form.leaving_on %}
+          <div class="form-actions"><button class="btn btn--danger" type="submit">Offboard this person</button></div>
+        </form>
+      </details>
+      {% elif was_offboarded %}
+      <details {% if reactivate_form.errors %}open{% endif %}><summary class="btn btn--sm btn--good">{% icon "rotate-ccw" size=16 %}Switch on again</summary>
+        <form method="post" class="form mt-4" novalidate>
+          {% csrf_token %}<input type="hidden" name="action" value="reactivate">
+          <p class="small muted">The account can sign in again. Old roles are not brought back: give the roles this person needs again, on purpose. They may need a new sign-in link.</p>
+          {% include "ui/components/form_errors.html" with form=reactivate_form %}
+          {% field reactivate_form.reason %}
+          <div class="form-actions"><button class="btn btn--primary" type="submit">Switch on again</button></div>
+        </form>
+      </details>
+      {% endif %}
+    {% else %}<p class="small muted">{{ manage_reason }}</p>{% endif %}
+    {% if leavings %}
+    <ul class="rows rows--tight mt-4">
+      {% for row in leavings %}<li><div class="row-main"><span class="row-title">{{ row.leaving_on|fulldate }}</span><span class="row-meta">{{ row.reason }}. {% if row.by %}By {{ row.by.full_name|default:row.by.email }}.{% else %}By the system.{% endif %}{% if row.note %} {{ row.note }}{% endif %}</span></div>
+        {% if row.cancelled_at %}{% chip "cancelled" "Called off" %}{% elif row.reactivated_at %}{% chip "reactivated" "Switched on again" "lilac" %}{% elif row.done_at %}{% chip "done" "Done" %}{% else %}{% chip "scheduled" "Scheduled" %}{% endif %}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>

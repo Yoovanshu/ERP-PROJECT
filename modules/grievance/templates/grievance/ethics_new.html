@@ -1,0 +1,40 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Apply for ethics clearance{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% url 'grievance:ethics' %}">{% icon "chevron-left" size=16 %}Research ethics</a>
+    <h1>Apply for clearance</h1>
+    <p class="lead">Tell the committee what you will study, who takes part and how you will look after their data.</p>
+  </div>
+</header>
+<div class="grid-main">
+  <section class="card">
+    <form method="post" enctype="multipart/form-data" class="form" novalidate x-data="formState({ human: '{{ form.human.value|default:'yes'|escapejs }}' })" @change="track($event)">
+      {% csrf_token %}
+      {% include "ui/components/form_errors.html" %}
+      {% field form.title %}
+      {% field form.summary hint="Aim, method and who takes part, in plain words. A few paragraphs is enough." %}
+      {% field form.human %}
+      {% field form.data_collection hint="Surveys, interviews or secondary data. Who can see it, where it is kept, and for how long." %}
+      {% field form.supervisor hint="PhD scholars: your supervisor sees the application and the decision." %}
+      <div x-show="human === 'yes'" x-transition.opacity>{% field form.consent_form %}</div>
+      {% field form.instrument hint="Optional, but it speeds up the review." %}
+      <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit">{% icon "send" %}Send to the committee</button></div>
+    </form>
+  </section>
+  <div class="stack">
+    <section class="card card--wash">
+      <h2 class="card__title mb-4">What the committee looks for</h2>
+      <ul class="rows rows--tight">
+        <li>{% icon "handshake" size=18 %}<div class="row-main"><span class="row-title">Real consent</span><span class="row-meta">People know what they agree to and can stop at any time.</span></div></li>
+        <li>{% icon "lock" size=18 %}<div class="row-main"><span class="row-title">Safe data</span><span class="row-meta">Names kept apart from answers, stored securely, deleted on time.</span></div></li>
+        <li>{% icon "shield" size=18 %}<div class="row-main"><span class="row-title">No harm</span><span class="row-meta">No pressure on students, employees or anyone vulnerable.</span></div></li>
+      </ul>
+    </section>
+    <section class="card"><p class="small">Students get a clearance letter with a serial number and a QR code in <strong>Documents</strong>, once the committee clears the study.</p></section>
+  </div>
+</div>
+{% endblock %}

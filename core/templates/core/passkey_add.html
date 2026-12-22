@@ -1,0 +1,22 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Add a passkey{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block module_scripts %}<script src="{% static 'ui/js/passkeys.js' %}" defer></script>{% endblock %}
+{% block content %}
+{% url 'core:account' as back %}{% include "ui/components/page_header.html" with title="Add a passkey" lead="Sign in with Face ID, Touch ID, Windows Hello, your screen lock, a phone or a security key. A passkey counts as both sign-in steps." back=back back_label="My account" %}
+<section class="card form form--wide" data-passkey-root data-passkey-register data-csrf="{{ csrf_token }}" data-origin="{{ origin }}"
+         data-instead="Your password and code still work."
+         data-options-url="{% url 'core:passkey_register_options' %}" data-verify-url="{% url 'core:passkey_register_verify' %}">
+  <p class="muted small" data-passkey-has-platform hidden>{% icon "check" size=16 %}This device can make a passkey. You can also choose your phone or a security key when asked.</p>
+  <p class="muted small" data-passkey-no-platform hidden>This device has no built-in passkey support. You can use your phone or a security key instead.</p>
+  <form method="post" class="form" data-passkey-form hidden novalidate>
+    {% field form.name hint="A name only you see, so you can tell your passkeys apart. For example: My iPhone." %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "key-round" %}Add this passkey</button></div>
+  </form>
+  <p class="field__error" role="status" data-passkey-status hidden></p>
+  <p class="muted small" data-passkey-unsupported hidden>This browser cannot use passkeys. You can keep signing in with your password and code.</p>
+  <noscript><p class="muted small">This browser cannot use passkeys. You can keep signing in with your password and code.</p></noscript>
+  <p class="small muted">You have {{ passkey_count }} of up to {{ max_passkeys }} passkeys. You can remove one any time from My account.</p>
+</section>
+{% endblock %}

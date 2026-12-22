@@ -1,0 +1,47 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ window.title }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'electives/electives.css' %}">{% endblock %}
+{% block module_scripts %}<script src="{% static 'electives/electives.js' %}" defer></script>{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'electives:mine' %}">{% icon "chevron-left" size=16 %}Electives</a>
+    <h1>{{ window.title }}</h1>
+    <p class="lead">{% if open %}Pick between {{ window.min_choices }} and {{ window.max_choices }} options, first choice first. You get {{ window.picks }}. Open until {{ window.closes_at|fulldate }}, {{ window.closes_at|clock }}.{% else %}This window is not open for preferences.{% endif %}</p></div>
+  {% if pref %}<div class="page-head__actions">{% chip "done" "Saved" %}</div>{% endif %}
+</header>
+{% if window.instructions %}<div class="callout tone-lilac mb-5">{% icon "info" %}<p>{{ window.instructions }}</p></div>{% endif %}
+{% if diploma %}<div class="callout tone-neem mb-5">{% icon "graduation-cap" %}<p><strong>PG Diploma exit:</strong> {% if diploma.qualifies %}you already have {{ diploma.needed }} or more credits in {{ diploma.qualifies }}.{% elif diploma.best %}you have {{ diploma.best.1|floatformat:0 }} credits in {{ diploma.best.0 }}. {{ diploma.needed }} in one specialisation after two semesters allows a PG Diploma exit, so an option marked {{ diploma.best.0 }} keeps that door open.{% else %}{{ diploma.needed }} credits in one specialisation after two semesters allow a PG Diploma exit.{% endif %}</p></div>{% endif %}
+
+{{ options_data|json_script:"elective-options" }}{{ chosen|json_script:"elective-chosen" }}
+<form method="post" class="rank-layout tone-{{ window.colour }}" x-data="ranker" data-min="{{ window.min_choices }}" data-max="{{ window.max_choices }}" data-open="{{ open|yesno:'true,false' }}">
+  {% csrf_token %}
+  <div class="opt-grid">
+    <template x-for="(o, i) in options" :key="o.id">
+      <button type="button" class="opt" :class="{ 'is-chosen': place(o.id) }" :style="'--i:' + i" @click="toggle(o.id)" :disabled="locked || (!place(o.id) && full)" :aria-pressed="place(o.id) ? 'true' : 'false'">
+        <span class="opt__badge" x-text="place(o.id) || '+'"></span>
+        <span class="opt__meta"><span class="num" x-text="o.code"></span><span x-show="o.spec" x-text="o.spec"></span></span>
+        <span class="opt__title" x-text="o.title"></span>
+        <span class="opt__meta"><span x-text="o.capacity + ' seats'"></span><span x-text="o.first + ' ranked it first'"></span></span>
+      </button>
+    </template>
+  </div>
+  <div class="card order">
+    <h2 class="card__title mb-4">Your order</h2>
+    <p class="empty-note" x-show="!chosen.length">Tap options on the left, your favourite first.</p>
+    <ol>
+      <template x-for="(id, i) in chosen" :key="id">
+        <li><b x-text="i + 1"></b><span x-text="byId(id).title"></span>
+          <span class="cluster cluster-sm" style="flex-wrap:nowrap">
+            <button class="btn btn--sm btn--ghost btn--icon" type="button" @click="move(i, -1)" :disabled="i === 0" aria-label="Move up">{% icon "chevron-up" size=16 %}</button>
+            <button class="btn btn--sm btn--ghost btn--icon" type="button" @click="move(i, 1)" :disabled="i === chosen.length - 1" aria-label="Move down">{% icon "chevron-down" size=16 %}</button>
+            <button class="btn btn--sm btn--ghost btn--icon" type="button" @click="toggle(id)" aria-label="Remove">{% icon "x" size=16 %}</button>
+          </span>
+          <input type="hidden" name="rank" :value="id"></li>
+      </template>
+    </ol>
+    <p class="small muted mt-4" x-text="chosen.length + ' of ' + max + ' chosen' + (chosen.length < min ? ', at least ' + min + ' needed' : '')"></p>
+    {% if open %}<button class="btn btn--primary btn--block mt-4" type="submit" :disabled="!ready">{% icon "check" %}Save my order</button>{% endif %}
+  </div>
+</form>
+{% endblock %}

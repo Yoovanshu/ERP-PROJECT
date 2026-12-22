@@ -1,0 +1,18 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{% if venue %}{{ venue.name }}{% else %}Add a hall{% endif %}{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'spaces:halls' as back %}{% if venue %}{% include "ui/components/page_header.html" with title=venue.name lead="Capacity, facilities and booking rules." back=back back_label="Halls" %}{% else %}{% include "ui/components/page_header.html" with title="Add a hall" lead="Capacity, facilities and booking rules." back=back back_label="Halls" %}{% endif %}
+<form method="post" class="card form form--wide" novalidate>
+  {% csrf_token %}
+  {% include "ui/components/form_errors.html" %}
+  <div class="form-row">{% field form.name %}{% field form.kind %}</div>
+  <div class="form-row">{% field form.capacity %}{% field form.building %}{% field form.floor %}</div>
+  {% field form.facilities %}
+  {% field form.bookable_by %}
+  <div class="form-row">{% field form.min_notice_hours %}{% field form.max_duration_hours %}{% field form.buffer_minutes %}</div>
+  {% field form.notes %}
+  <div class="form-row">{% field form.order %}{% field form.is_active %}</div>
+  <div class="form-actions"><button class="btn btn--primary" type="submit">Save hall</button><a class="btn btn--ghost" href="{{ back }}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Requests{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Requests</h1><p class="lead">Every certificate, letter and card request, the oldest due first. Letters with a template are written, numbered and signed by the system as soon as you approve.</p></div>
+  {% if request.user|has_role:"office_staff" %}<div class="page-head__actions"><a class="btn" href="{% url 'services:cards' %}">{% icon "id-card" %}ID and library cards</a></div>{% endif %}
+</header>
+
+<div class="kpis">
+  <a class="kpi tone-sky" style="--i:0" href="?status=open"><span class="kpi__value num">{{ stats.open }}</span><span class="kpi__label">Open</span><span class="kpi__hint">Waiting for someone</span></a>
+  <a class="kpi tone-marigold" style="--i:1" href="?status=open"><span class="kpi__value num">{{ stats.due_today }}</span><span class="kpi__label">Due today</span><span class="kpi__hint">Promised for {{ today|date:"l" }}</span></a>
+  <a class="kpi tone-{% if stats.overdue %}alert{% else %}neem{% endif %}" style="--i:2" href="?status=overdue"><span class="kpi__value num">{{ stats.overdue }}</span><span class="kpi__label">Overdue</span><span class="kpi__hint">Past the promised date</span></a>
+  <a class="kpi tone-lilac" style="--i:3" href="?status=ready_to_collect"><span class="kpi__value num">{{ stats.to_collect }}</span><span class="kpi__label">To hand over</span><span class="kpi__hint">Signed copies and cards</span></a>
+  <div class="kpi tone-neem" style="--i:4"><span class="kpi__value num">{{ stats.issued_week }}</span><span class="kpi__label">Issued this week</span><span class="kpi__hint">{% if stats.avg_days is not None %}{{ stats.avg_days }} days on average{% else %}No letters yet{% endif %}</span></div>
+</div>
+
+<nav class="segmented mb-4" aria-label="Status">{% for key, label in tabs %}<a href="{% qs status=key page=None %}"{% if status == key %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}{% if status == "overdue" %}<a class="is-active" aria-current="page" href="?status=overdue">Overdue</a>{% endif %}</nav>
+
+<form class="filters" method="get" hx-get="{% url 'services:queue' %}" hx-trigger="input changed delay:300ms from:input[name=q], change" hx-target="#queue-rows" hx-push-url="true" hx-vals='{"partial": "1"}'>
+  <input type="hidden" name="status" value="{{ status }}">
+  <label class="search">{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name or reference" aria-label="Search requests"></label>
+  <select class="select" name="type" aria-label="Kind of request"><option value="">Every kind</option>{% for t in types %}<option value="{{ t.key }}"{% if t.key == type %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+  <label class="check small"><input type="checkbox" name="mine" value="1"{% if mine %} checked{% endif %}><span>Assigned to me</span></label>
+</form>
+
+<div id="queue-rows">{% include "services/partials/queue_rows.html" %}</div>
+
+{% if by_type %}
+<section class="card mt-6"><h2 class="card__title mb-4">Open requests by kind</h2>{% bars by_type %}</section>
+{% endif %}
+{% endblock %}

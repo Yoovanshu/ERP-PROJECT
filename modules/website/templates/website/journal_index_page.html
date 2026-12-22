@@ -1,0 +1,23 @@
+{% extends "ui/base_public.html" %}
+{% load wagtailcore_tags %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content %}
+<section class="wrap pagehead tone-lilac">
+  <div class="pagehead__rule"></div>
+  <h1>{{ page.title }}</h1>
+  <p class="lead">{{ page.intro }}</p>
+  <div class="pagehead__meta"><a class="btn btn--pill" href="/research/phd/">{% icon "graduation-cap" size=16 %}Doctoral notices</a><a class="btn btn--pill" href="/programmes/phd/">{% icon "book-open" size=16 %}The PhD programme</a></div>
+</section>
+<section class="wrap two-col">
+  <div class="two-col__label"><h2>Journal of Commerce and Business Studies</h2></div>
+  <div>
+    {% for block in page.body %}{% if block.block_type == "text" %}<div class="prose block">{{ block.value|richtext }}</div>{% else %}{% include_block block %}{% endif %}{% endfor %}
+    {% if page.submission_email %}<p class="block">Submissions and questions: <a href="mailto:{{ page.submission_email }}">{{ page.submission_email }}</a></p>{% endif %}
+    <h3 class="mt-7 mb-4">Issues</h3>
+    <ul class="linklist" role="list">
+      {% for issue in issues %}<li><a href="{% if issue.document %}{{ issue.document.url }}{% else %}{{ issue.url }}{% endif %}" rel="noopener"><span>Volume {{ issue.volume }}, Issue {{ issue.issue }}{% if issue.is_latest %} <span class="chip chip--good">Latest</span>{% endif %}<small>{{ issue.period }}</small></span>{% icon "arrow-up-right" size=18 %}</a></li>
+      {% empty %}<li class="muted">Issues will be listed here.</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

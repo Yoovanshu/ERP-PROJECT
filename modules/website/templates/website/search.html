@@ -1,0 +1,24 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead">
+  <h1>Search</h1>
+  <form method="get" class="search-hero mt-6" role="search">
+    <label class="search"><span class="sr-only">Search the site</span>{% icon "search" size=20 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Programmes, faculty, courses, notices" autofocus></label>
+    <button class="btn btn--primary btn--lg" type="submit">Search</button>
+  </form>
+</section>
+<section class="wrap wrap--narrow">
+  {% if q and groups %}
+    <p class="muted mb-5">{{ total }} result{{ total|pluralize }} for “{{ q }}”</p>
+    {% for kind, hits in groups %}
+    <h2 class="mb-4 mt-6" style="font-size:1.3rem">{{ kind }}</h2>
+    <ul class="linklist" role="list">{% for h in hits %}<li><a href="{{ h.url }}"><span><span class="dot tone-{{ h.tone|default:'sky' }}" style="margin-right:8px"></span>{{ h.title }}{% if h.snippet %}<small>{{ h.snippet|truncatechars:140 }}</small>{% endif %}</span>{% icon "chevron-right" size=18 %}</a></li>{% endfor %}</ul>
+    {% endfor %}
+  {% elif q %}
+    {% include "ui/components/empty.html" with icon="search" title="Nothing found" text="Try a programme name, a course code such as MBABACC303, or a faculty member's surname." %}
+  {% else %}
+    <p class="muted">Try “finance”, “MBA (BA)”, “Goswami” or a course code.</p>
+  {% endif %}
+</section>
+{% endblock %}

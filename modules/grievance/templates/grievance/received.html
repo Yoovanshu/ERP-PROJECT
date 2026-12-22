@@ -1,0 +1,52 @@
+{% extends "ui/base_public.html" %}
+{% load static %}
+{% block title %}Grievance received{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead" style="text-align:center; display:grid; justify-items:center">
+  <h1>Received.</h1>
+  <p class="lead">Keep this ticket number and access code. Together they open your grievance from any phone or computer{% if item.submitted_by_id %}, and it is also in your portal{% endif %}.{% if code %} We show the code only once and keep only a scrambled copy of it, so write it down now.{% endif %}</p>
+</section>
+
+<section class="wrap wrap--narrow" style="display:grid; justify-items:center; gap: var(--s6); padding-bottom: var(--s9)">
+  <div class="stub tone-neem" x-data="copier">
+    <div class="stub__main">
+      <span class="stub__label">Ticket</span>
+      <span class="stub__number">{{ receipt.ticket }}</span>
+      {% if code %}
+      <span class="stub__label mt-2">Access code</span>
+      <span class="stub__code">{{ code }}</span>
+      <div class="cluster cluster-sm mt-2">
+        <button type="button" class="btn btn--sm" data-copy="Ticket {{ receipt.ticket }}, access code {{ code }}" @click="copy($event)">{% icon "copy" size=16 %}<span x-text="copied ? 'Copied' : 'Copy both'">Copy both</span></button>
+        <button type="button" class="btn btn--sm btn--ghost" data-print>{% icon "printer" size=16 %}Print</button>
+      </div>
+      {% else %}
+      <span class="stub__label mt-2">Access code</span>
+      <span class="small muted">Shown once, when you sent the grievance. If you did not keep it, raise a new grievance and refer to this ticket number.</span>
+      {% endif %}
+    </div>
+    <div class="stub__side">{% icon "check" %}</div>
+  </div>
+
+  <div class="card" style="width: min(100%, 560px)">
+    <dl class="kv">
+      <dt>About</dt><dd>{{ item.get_category_display }}</dd>
+      <dt>Received</dt><dd>{{ item.created_at|fulldate }}</dd>
+      <dt>Answer due by</dt><dd>{{ item.due_on|fulldate }}</dd>
+      <dt>Your name</dt><dd>{% if item.is_anonymous %}<span class="anon">{% icon "eye-off" size=16 %}Anonymous</span>{% else %}{{ item.name }}{% endif %}</dd>
+    </dl>
+    <p class="small muted mt-4">{% if item.contact_email %}We will email {{ item.contact_email }} when the committee replies.{% elif item.submitted_by_id %}You get a notification in your portal when the committee replies.{% else %}Replies appear only on the tracking page, so keep the code safe.{% endif %}</p>
+  </div>
+
+  {% if kept_here %}
+  <p class="small muted" style="width: min(100%, 560px)">This device keeps the ticket open for {{ idle_minutes }} minutes of no use, then forgets it. On a shared computer, press "Close this ticket on this device" on the tracking page when you finish. Next time, type the ticket number and access code.</p>
+  {% else %}
+  <p class="small muted" style="width: min(100%, 560px)">You are signed in, so nothing about this grievance is kept on this device or tied to your account. Write the code down before you leave this page: it cannot be shown again. Do not reload the page, or your browser may send the form a second time.</p>
+  {% endif %}
+
+  <div class="cluster">
+    <a class="btn btn--primary btn--lg" href="{% url 'grievance:track' %}{% if not kept_here %}?ticket={{ receipt.ticket }}{% endif %}">{% icon "ticket" %}{% if kept_here %}Follow it now{% else %}Follow it with the code{% endif %}</a>
+    {% if item.submitted_by_id %}<a class="btn btn--lg" href="{% url 'grievance:ticket' item.pk %}">{% icon "layout-dashboard" %}Open in my portal</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

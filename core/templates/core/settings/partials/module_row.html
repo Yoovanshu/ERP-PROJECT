@@ -1,0 +1,14 @@
+<tr id="module-{{ m.key }}">
+  <td><strong>{{ m.title }}</strong><div class="small muted">{{ m.description }}</div></td>
+  <td class="small muted">{{ m.depends_on|join:", "|default:"None" }}</td>
+  <td class="small muted">{% for e in m.events %}<code>{{ e }}</code>{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</td>
+  <td class="right">
+    {% if m.locked %}<span class="chip">Always on</span>
+    {% elif is_admin %}
+    <form hx-post="{% url 'core:settings_modules' %}" hx-target="#module-{{ m.key }}" hx-swap="outerHTML" hx-trigger="change">
+      {% csrf_token %}<input type="hidden" name="key" value="{{ m.key }}">
+      <label class="switch"><input type="checkbox" name="enabled" aria-label="Switch {{ m.title }}" {% if m.enabled %}checked{% endif %}><span></span></label>
+    </form>
+    {% else %}{% if m.enabled %}{% chip "active" "On" %}{% else %}{% chip "inactive" "Off" %}{% endif %}{% endif %}
+  </td>
+</tr>

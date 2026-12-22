@@ -1,0 +1,15 @@
+{% if brand.strip_run or brand.can_edit and brand.row.strip_enabled %}
+<section class="section strip-section" aria-label="Photos from the department">
+  {% if brand.strip_run %}
+  <div class="photo-strip" style="--n: {{ brand.strip|length }}">
+    <ul class="photo-strip__track" role="list">
+      {% for copy in "12" %}{% for photo in brand.strip_run %}
+      <li{% if copy == "2" or photo.hidden %} aria-hidden="true"{% endif %}><img src="{{ photo.src }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt }}" loading="lazy" decoding="async"></li>
+      {% endfor %}{% endfor %}
+    </ul>
+  </div>
+  {% else %}
+  <div class="wrap">{% include "website/partials/slot_placeholder.html" with title="Photo strip: a row of photos goes here" size="Add up to 12 photos, 3 to 2 landscape, at least 480 by 320 pixels, JPEG, PNG or WebP. Each photo needs alt text. You choose the order." %}</div>
+  {% endif %}
+</section>
+{% endif %}

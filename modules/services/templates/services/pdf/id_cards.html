@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-IN"><head><meta charset="utf-8"><title>ID cards</title>
+<style>
+@font-face { font-family: "Instrument Sans"; src: url("instrument-sans.woff2"); }
+@font-face { font-family: "Bricolage"; src: url("bricolage-grotesque.woff2"); }
+@page { size: A4; margin: 12mm; }
+body { font-family: "Instrument Sans", "DejaVu Sans", sans-serif; color: #1F1B2D; margin: 0; }
+.sheet { display: flex; flex-wrap: wrap; gap: 6mm; }
+.card { width: 85.6mm; height: 54mm; border-radius: 3.2mm; overflow: hidden; border: 0.3mm solid #D9DCE8; position: relative; page-break-inside: avoid; background: #fff; }
+.card .band { height: 11mm; background: #1F1B2D; color: #fff; display: flex; align-items: center; gap: 2.5mm; padding: 0 3.5mm; }
+.card .band svg { width: 7mm; height: 7mm; }
+.card .band b { font-family: "Bricolage", sans-serif; font-size: 8.5pt; letter-spacing: -0.01em; line-height: 1.05; }
+.card .band small { display: block; font-size: 5.6pt; opacity: 0.8; font-weight: 400; }
+.card .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 1.6mm; display: flex; }
+.card .strip span { flex: 1; }
+.front .inner { display: flex; gap: 3.5mm; padding: 3mm 3.5mm; }
+.photo { width: 22mm; height: 27mm; border-radius: 1.5mm; background: #E8EEFC; object-fit: cover; }
+.who { font-size: 6.6pt; line-height: 1.35; }
+.who .name { font-family: "Bricolage", sans-serif; font-size: 10.5pt; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; margin-bottom: 1.2mm; }
+.who dt { color: #5B5670; float: left; width: 15mm; clear: left; }
+.who dd { margin: 0 0 0 15mm; font-weight: 600; }
+.back .inner { display: flex; gap: 3mm; padding: 3mm 3.5mm; font-size: 6.2pt; line-height: 1.4; }
+.back img { width: 20mm; height: 20mm; }
+.break { page-break-before: always; }
+</style></head>
+<body>
+{% for page in "fb"|make_list %}
+<div class="sheet{% if page == 'b' %} break{% endif %}">
+  {% for c in cards %}
+  {% if page == "f" %}
+  <div class="card front">
+    <div class="band"><svg viewBox="0 0 40 40">{% for col in "#2E8BFF #D81B72 #FFA91F #1FA65A #7C5CFF"|split:" " %}<path d="M20 20 C 13.6 14.2, 13.8 5.2, 20 2 C 26.2 5.2, 26.4 14.2, 20 20 Z" fill="{{ col }}" transform="rotate({% widthratio forloop.counter0 1 72 %} 20 20)"/>{% endfor %}</svg><b>Faculty of Commerce and Business<small>Delhi School of Economics, University of Delhi</small></b></div>
+    <div class="inner">
+      {% if c.photo %}<img class="photo" src="{{ c.photo }}" alt="">{% else %}<div class="photo"></div>{% endif %}
+      <div class="who"><div class="name">{{ c.student.full_name }}</div>
+        <dl><dt>Programme</dt><dd>{{ c.student.programme.short_name }}</dd><dt>Batch</dt><dd>{{ c.student.batch.label }}{% if c.student.section.label %}, {{ c.student.section.label }}{% endif %}</dd><dt>Roll no.</dt><dd>{{ c.student.exam_roll_no }}</dd><dt>Blood group</dt><dd>{{ c.blood_group|default:"Not given" }}</dd><dt>Valid until</dt><dd>{{ c.valid_until }}</dd></dl></div>
+    </div>
+    <div class="strip"><span style="background:#2E8BFF"></span><span style="background:#D81B72"></span><span style="background:#FFA91F"></span><span style="background:#1FA65A"></span><span style="background:#7C5CFF"></span></div>
+  </div>
+  {% else %}
+  <div class="card back">
+    <div class="band"><b>Student identity card<small>No. {{ c.doc.serial_no }}</small></b></div>
+    <div class="inner">
+      <img src="{{ c.qr }}" alt="">
+      <div>{% if c.emergency %}<p><b>In an emergency call</b> {{ c.emergency }}</p>{% endif %}<p>If found, please return to the Department of Commerce, Delhi School of Economics, University of Delhi, Delhi 110007.</p><p>Scan the code to check this card is genuine.</p></div>
+    </div>
+  </div>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endfor %}
+</body></html>

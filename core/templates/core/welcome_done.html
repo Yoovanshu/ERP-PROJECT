@@ -1,0 +1,7 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Account already set up{% endblock %}
+{% block card %}
+<h1>This account is already set up</h1>
+<p class="lead">It already has a password, so this link has nothing left to do. Use Forgot your password if you cannot sign in.</p>
+<div class="cluster"><a class="btn btn--primary" href="{% url 'core:password_reset' %}">Forgot your password</a><a class="btn" href="{% url 'core:login' %}">Go to sign in</a></div>
+{% endblock %}

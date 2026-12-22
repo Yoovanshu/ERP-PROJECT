@@ -1,0 +1,14 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Make new recovery codes{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'core:account' as back %}{% include "ui/components/page_header.html" with title="Make new recovery codes" lead="Ten new single-use codes. The ones you have now stop working." back=back back_label="My account" %}
+<form method="post" class="form card" novalidate>
+  {% csrf_token %}
+  <p class="muted small">You have {{ left }} recovery code{{ left|pluralize }} left. To make new ones, prove it is you: type your password, or a current code from your authenticator app.</p>
+  {% include "ui/components/form_errors.html" %}
+  {% field form.password %}
+  {% field form.code hint="A code works once. If you just signed in with it, wait for the next one." %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "key-round" %}Make new recovery codes</button></div>
+</form>
+{% endblock %}

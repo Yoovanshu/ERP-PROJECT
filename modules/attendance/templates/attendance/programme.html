@@ -1,0 +1,27 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Attendance in my programmes{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'attendance/attendance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Attendance in my programmes</h1>
+  <p class="lead">{{ term }}. Every class of your programmes, with registers still missing from the last two weeks. Open a class to read its registers. After a teacher's edit window has passed, you can reopen one register for them, with a reason. You never mark a register yourself.</p></div></header>
+{% if rows %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Course</th><th class="hide-sm">Class</th><th class="hide-sm">Teacher</th><th>Registers missing</th><th><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>{% for r in rows %}{% with g=r.group %}<tr>
+    <td><span class="strong">{{ g.course.title }}</span><span class="tiny faint num" style="display:block">{{ g.course.code }}</span></td>
+    <td class="small hide-sm">{{ g.label }}</td>
+    <td class="small hide-sm">{{ g.faculty_names|default:"Not assigned" }}</td>
+    <td>{% if r.missing %}{% chip "due" r.missing %}{% else %}<span class="small muted">None</span>{% endif %}</td>
+    <td class="right"><a class="btn btn--sm" href="{% url 'attendance:group' g.pk %}">Open</a></td>
+  </tr>{% endwith %}{% endfor %}</tbody>
+</table></div>
+{% else %}
+{% include "ui/components/empty.html" with icon="clipboard-check" title="No classes this term" text="Classes of your programmes appear here once the office has created them." tone="sky" %}
+{% endif %}
+{% if reopened %}
+<section class="mt-7"><h2 class="card__title mb-3">Registers you reopened lately</h2>
+  <ul class="rows">{% for o in reopened %}<li><div class="row-main"><a class="row-title" href="{% url 'attendance:register' o.session.pk %}">{{ o.session.group.course.title }}, {{ o.session.starts_at|date:"D j M" }}</a><span class="row-meta">Open until {{ o.expires_at|date:"j M, H:i" }} · {{ o.reason }}</span></div></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

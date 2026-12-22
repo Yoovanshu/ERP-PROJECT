@@ -1,0 +1,27 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Invite someone{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'core:settings_people' as back %}{% include "ui/components/page_header.html" with title="Invite someone" lead="Creates the account and emails a link to choose a password." back=back back_label="People and roles" %}
+{% if link %}
+<div class="callout tone-neem mb-5">{% icon "circle-check" %}<div><strong>{{ invited.full_name }} can now sign in.</strong><p class="small mt-2">Demo mode shows the link here instead of only emailing it:<br><a href="{{ link }}" style="word-break:break-all">{{ link }}</a></p></div></div>
+{% endif %}
+<form method="post" class="card form form--wide" novalidate>
+  {% csrf_token %}
+  {% include "ui/components/form_errors.html" %}
+  <div class="form-row">{% field form.first_name %}{% field form.last_name %}</div>
+  {% field form.email %}
+  <div class="form-row">{% field form.role %}{% field form.scope_type %}</div>
+  <div class="field">
+    <label class="field__label" for="id_scope_id">Which one</label>
+    <select class="select" name="scope_id" id="id_scope_id">
+      <option value="">Not limited</option>
+      {% for group, options in scope_groups %}<optgroup label="{{ group }}">{% for value, text in options %}<option value="{{ value }}" {% if form.scope_id.value == value %}selected{% endif %}>{{ text }}</option>{% endfor %}</optgroup>{% endfor %}
+    </select>
+    <div class="field__hint">Only for roles tied to one programme, body or hall, such as a programme coordinator.</div>
+    {% for e in form.scope_id.errors %}<div class="field__error">{{ e }}</div>{% endfor %}
+  </div>
+  {% field form.send_email %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "send" %}Invite</button></div>
+</form>
+{% endblock %}

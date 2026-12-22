@@ -1,0 +1,9 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "graduation-cap" %}My research</h2><a class="widget__more" href="{% url 'phd:mine' %}">Open</a></div>
+<p class="small strong" style="line-height:1.35">{{ scholar.tentative_title|default:"Title to be settled"|truncatechars:90 }}</p>
+{% if upcoming %}
+<div class="cluster mt-4" style="align-items:center">
+  <span class="num" style="font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; letter-spacing: -0.04em; color: var(--{% if days < 0 %}alert{% else %}lilac{% endif %}-ink)">{{ days_abs }}</span>
+  <span class="small muted">{% if days < 0 %}days overdue:{% else %}day{{ days|pluralize }} to{% endif %} {{ upcoming.label|lower }}</span>
+</div>
+{% endif %}
+{% if waiting %}<p class="small mt-3 cluster cluster-sm" style="color: var(--sky-ink)">{% icon "hourglass" size=16 %}{{ waiting }} report{{ waiting|pluralize }} with your supervisor</p>{% endif %}

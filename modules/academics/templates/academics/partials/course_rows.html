@@ -1,0 +1,6 @@
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Code</th><th>Title</th><th>Type</th><th>Specialisation</th><th class="num">Credits</th></tr></thead>
+  <tbody>{% for c in page.object_list %}<tr><td class="num"><a class="row-link" href="{% url 'academics:course_edit' c.pk %}">{{ c.code }}</a></td><td>{{ c.title }}</td><td>{% chip c.course_type c.get_course_type_display "info" %}</td><td class="muted">{{ c.specialisation.name|default:"" }}</td><td class="num">{{ c.credits|floatformat:"0" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="center muted" style="padding:32px">No course matches.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}

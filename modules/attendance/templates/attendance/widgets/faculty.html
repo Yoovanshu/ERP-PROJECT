@@ -1,0 +1,6 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "clipboard-check" %}Registers</h2><a class="widget__more" href="{% url 'attendance:faculty' %}">All</a></div>
+{% if todays %}
+<ul class="rows rows--tight">{% for row in todays %}<li><div class="row-main"><span class="row-title">{{ row.session.group.course.title|truncatechars:38 }}</span><span class="row-meta">{{ row.session.starts_at|clock }} · {{ row.session.group.label }}</span></div>
+  {% if row.marked %}{% chip "done" "Marked" %}{% elif row.started %}<a class="btn btn--sm btn--primary" href="{% url 'attendance:register' row.session.pk %}">Mark</a>{% else %}<span class="small muted">Later</span>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="small muted">No classes today.</p>{% endif %}
+{% if late %}<p class="small mt-3 cluster cluster-sm" style="color: var(--marigold-ink)">{% icon "bell-ring" size=16 %}{{ late|length }} earlier class{{ late|length|pluralize:"es" }} still to mark</p>{% endif %}

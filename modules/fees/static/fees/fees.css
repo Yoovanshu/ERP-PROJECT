@@ -1,0 +1,60 @@
+/* =========================================================================
+   Fees and exam forms: the student's fee cards and exam checklist,
+   the office schedule list. Builds on ui/css tokens and components.
+   ========================================================================= */
+
+/* ---------- Student fee cards ---------- */
+.fee-list { display: grid; gap: var(--s3); }
+.fee-card {
+  position: relative;
+  padding: 18px 20px 18px 24px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  animation: fee-rise 520ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition: box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2);
+}
+.fee-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--tone); }
+.fee-card:hover { border-color: var(--line-2); box-shadow: var(--shadow-lift); }
+.fee-card__main { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.fee-card__icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--tone-50); color: var(--tone-ink); }
+.fee-card h3 { font-size: var(--step-1); }
+.fee-card__amount { text-align: right; }
+.fee-card__amount strong { display: block; font-family: var(--font-display); font-size: var(--step-3); font-weight: 650; letter-spacing: -0.03em; line-height: 1; }
+.fee-card__amount .chip { margin-top: 8px; }
+.fee-card__when { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.fee-card__when .icon { width: 15px; height: 15px; }
+.fee-card__when--late { color: var(--alert-ink); }
+.fee-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line-2); }
+.fee-card__note { margin-top: 12px; font-size: var(--step--1); color: var(--ink-soft); }
+.fee-card form { margin-top: 16px; padding: 18px; border-radius: 14px; background: var(--wash); }
+@keyframes fee-rise { from { opacity: 0; transform: translateY(14px); } }
+@media (max-width: 560px) {
+  .fee-card__main { grid-template-columns: 40px minmax(0, 1fr); }
+  .fee-card__amount { grid-column: 1 / -1; text-align: left; display: flex; align-items: center; justify-content: space-between; }
+  .fee-card__amount .chip { margin-top: 0; }
+}
+
+/* ---------- Exam form checklist ---------- */
+.exam-card { padding: 20px; border-radius: 18px; background: linear-gradient(135deg, var(--lilac-50), var(--sky-50)); }
+.exam-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.exam-card h3 { font-size: var(--step-2); }
+.checklist { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.checklist li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(var(--card-rgb), 0.8); }
+.checklist form { display: contents; }
+.checklist .grow { font-weight: 600; }
+.checklist .grow small { display: block; font-weight: 500; color: var(--ink-soft); font-size: var(--step--2); }
+
+/* ---------- Office schedule rows ---------- */
+.sched-list { display: grid; gap: var(--s3); }
+.sched { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) 210px; gap: var(--s5); align-items: center; padding: 18px 20px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.sched__title { font-weight: 650; color: var(--ink); text-decoration: none; }
+.sched__title:hover { text-decoration: underline; }
+.sched__meta { font-size: var(--step--1); color: var(--ink-soft); }
+.sched__counts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: var(--step--2); color: var(--ink-soft); font-weight: 600; }
+.sched__counts span { display: inline-flex; align-items: center; gap: 6px; }
+.sched__actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 900px) { .sched { grid-template-columns: 1fr; } .sched__actions { justify-content: flex-start; } }
+.pct { font-family: var(--font-display); font-weight: 650; font-size: var(--step-2); letter-spacing: -0.02em; }

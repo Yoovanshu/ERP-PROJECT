@@ -1,0 +1,4 @@
+<div id="change-{{ change.pk }}-values" class="pop-in">
+  <p class="small">From <span class="tag tag--outline">{{ old|default:"empty" }}</span> to <span class="tag tone-sky">{{ new|default:"empty" }}</span></p>
+  <p class="tiny mt-2" style="color:var(--lilac-ink)">{% icon "shield-check" size=14 %} Opening {{ label }} was recorded in the audit log, with your reason.</p>
+</div>

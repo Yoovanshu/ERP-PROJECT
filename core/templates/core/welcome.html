@@ -1,0 +1,16 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Welcome{% endblock %}
+{% block quote %}Welcome to the department.<span>Choose a password and you are in.</span>{% endblock %}
+{% block card %}
+<div>
+  <h1>Welcome, {{ person.get_short_name }}</h1>
+  <p class="lead mt-2">Choose a password for {{ person.email }}. Use at least ten characters.</p>
+</div>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% include "ui/components/form_errors.html" %}
+  {% field form.new_password1 label="New password" %}
+  {% field form.new_password2 label="Type it again" %}
+  <button class="btn btn--primary btn--lg btn--block" type="submit">Save password and sign in</button>
+</form>
+{% endblock %}

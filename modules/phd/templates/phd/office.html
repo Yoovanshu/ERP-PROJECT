@@ -1,0 +1,62 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Doctoral programme{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'phd/phd.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Doctoral programme</h1><p class="lead">Every scholar, what is due and who is waiting on whom. The PhD coordinator asks for progress reports from everyone at once and schedules seminars and vivas; office staff and the Dean read the status.</p></div>
+  <div class="page-head__actions"><a class="btn" href="{% qs export='xlsx' %}">{% icon "file-spreadsheet" %}Excel</a><a class="btn" href="{% url 'phd:public' %}" target="_blank" rel="noopener">{% icon "external-link" %}Public page</a></div>
+</header>
+
+<div class="kpis">
+  <div class="kpi tone-lilac" style="--i:0"><span class="kpi__value num">{{ stats.scholars }}</span><span class="kpi__label">Scholars</span><span class="kpi__hint">{{ stats.fellows }} with a fellowship</span></div>
+  <div class="kpi tone-sky" style="--i:1"><span class="kpi__value num">{{ stats.to_sign }}</span><span class="kpi__label">Reports to sign off</span><span class="kpi__hint">With supervisors</span></div>
+  <div class="kpi tone-{% if stats.overdue %}alert{% else %}neem{% endif %}" style="--i:2"><span class="kpi__value num">{{ stats.overdue }}</span><span class="kpi__label">Reports overdue</span><span class="kpi__hint">{{ stats.due_soon }} due in the next 30 days</span></div>
+  <div class="kpi tone-bougainvillea" style="--i:3"><span class="kpi__value num">{{ stats.public_upcoming }}</span><span class="kpi__label">Public events</span><span class="kpi__hint">Seminars and vivas ahead</span></div>
+</div>
+
+<div class="grid-main mb-6" style="--main: 1.4fr">
+  <section class="card">
+    <h2 class="card__title mb-3">Where scholars are</h2>
+    <div class="stackbar stackbar--lg" role="img" aria-label="{% for key, label, n, w in bars %}{{ n }} {{ label|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for key, label, n, w in bars %}<span class="tone-{% cycle 'lilac' 'sky' 'marigold' 'neem' %}" style="--w: {{ w }}%"></span>{% endfor %}</div>
+    <div class="cluster mt-3 small">{% for key, label, n, w in bars %}<a class="cluster cluster-sm" href="?stage={{ key }}"><span class="dot tone-{% cycle 'lilac' 'sky' 'marigold' 'neem' %}"></span>{{ label }} <strong class="num">{{ n }}</strong></a>{% endfor %}</div>
+    {% if load %}<h3 class="mt-6 mb-3">Scholars per supervisor</h3>{% bars load %}{% endif %}
+  </section>
+  <div class="stack">
+    {% if coordinator %}
+    <section class="card tone-lilac card--tone">
+      <h2 class="card__title mb-2">Ask for progress reports</h2>
+      <p class="small muted mb-4">Every scholar in the research stage gets a report to upload by this date, a notification now, and a reminder two weeks before.</p>
+      <form method="post" class="form" novalidate>{% csrf_token %}
+        {% include "ui/components/form_errors.html" with form=cycle %}
+        <div class="grid-2" style="--gap: 12px">{% field cycle.due_on hint="Suggested: "|add:suggested_label %}{% field cycle.title %}</div>
+        <button class="btn btn--primary" type="submit">{% icon "send" %}Ask everyone</button>
+      </form>
+    </section>
+    {% endif %}
+    <section class="card">
+      <h2 class="card__title mb-3">Coming up</h2>
+      <ul class="rows rows--tight">{% for m in events %}<li><span class="ms-icon">{% icon m.icon size=18 %}</span><div class="row-main"><a class="row-title" href="{% url 'phd:scholar' m.scholar_id %}">{{ m.get_kind_display }}: {{ m.scholar.student.full_name }}</a><span class="row-meta">{{ m.scheduled_at|shortdate }}, {{ m.scheduled_at|clock }}{% if m.venue_name %}, {{ m.venue_name }}{% endif %}</span></div>{% if m.is_public %}<span class="tag tone-bougainvillea">Public</span>{% endif %}</li>{% empty %}<li class="small muted">Nothing scheduled. Schedule from a scholar's page.</li>{% endfor %}</ul>
+    </section>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <label class="search">{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name, title or area" aria-label="Search scholars"></label>
+  <select class="select" name="stage" aria-label="Stage" data-autosubmit><option value="">Every stage</option>{% for key, label in stages %}<option value="{{ key }}"{% if key == stage %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+</form>
+{% if rows %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Scholar</th><th class="hide-sm">Supervision</th><th>Next</th><th class="hide-sm">Stage</th></tr></thead>
+  <tbody>{% for s in rows %}
+  <tr class="{% if s.late %}is-overdue{% endif %}">
+    <td><a class="who" href="{% url 'phd:scholar' s.pk %}"><span class="avatar avatar--sm tone-lilac">{{ s.student.full_name|initials }}</span><span><span class="who__name">{{ s.student.full_name }}</span><span class="who__meta">{{ s.research_area|default:s.student.batch.label }}</span></span></a></td>
+    <td class="small hide-sm">{% for v in s.supervisions.all %}{% if v.faculty %}{{ v.faculty.display_name }}{% else %}{{ v.external_name }}{% endif %}{% if not forloop.last %}; {% endif %}{% empty %}<span class="faint">None yet</span>{% endfor %}</td>
+    <td class="small">{% if s.next %}{{ s.next.label }}<div class="tiny faint">{{ s.next.when|date:"D j M Y" }}</div>{% else %}<span class="faint">–</span>{% endif %}{% if s.to_sign %}<div class="tiny" style="color: var(--sky-ink)">{{ s.to_sign }} to sign off</div>{% endif %}</td>
+    <td class="hide-sm">{% chip s.stage s.get_stage_display tone="lilac" %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+{% include "ui/components/empty.html" with icon="graduation-cap" title="No scholars match" text="Try another stage or clear the search." tone="lilac" %}
+{% endif %}
+{% endblock %}

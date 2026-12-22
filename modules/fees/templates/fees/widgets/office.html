@@ -1,0 +1,9 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "wallet" %}Fees</h2><a class="widget__more" href="{% url 'fees:office' %}">Open</a></div>
+<div class="kpis" style="--kpi-min: 100px; margin: 0">
+  <a class="kpi tone-sky" href="{% url 'fees:proofs' %}"><span class="kpi__value num">{{ overview.proofs }}</span><span class="kpi__label">To check</span></a>
+  <a class="kpi tone-{% if overview.overdue_students %}alert{% else %}neem{% endif %}" href="{% url 'fees:office' %}"><span class="kpi__value num">{{ overview.overdue_students }}</span><span class="kpi__label">Overdue</span></a>
+</div>
+<div class="split mt-4"><span class="small muted">Paid this term</span><span class="strong num">{{ overview.pct }}%</span></div>
+<div class="progress mt-2 tone-neem"><span style="--value: {{ overview.pct }}%"></span></div>
+{% for x in sessions %}<div class="split mt-4"><span class="small muted">Exam forms, {{ x.session.label }}</span><span class="strong num">{{ x.forms_pct }}%</span></div>
+<div class="progress mt-2 tone-lilac"><span style="--value: {{ x.forms_pct }}%"></span></div>{% endfor %}

@@ -1,0 +1,52 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Documents and letters{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Documents and letters</h1>
+    <p class="lead">The kinds of request students can make, who approves them and what the letter says. Office staff change everything about a kind of request except its approval chain and the "issue at once" switch, which only the Dean changes.</p></div>
+  <div class="page-head__actions">{% if not editing and can_add %}<a class="btn btn--primary" href="?new=1">{% icon "plus" %}Add a kind of request</a>{% endif %}</div>
+</header>
+
+{% if editing %}
+<section class="card mb-5 tone-{{ stype.tone|default:'sky' }} card--tone">
+  <div class="card__head"><h2 class="card__title">{% if stype %}Edit {{ stype.name }}{% else %}New kind of request{% endif %}</h2><a class="btn btn--sm btn--ghost" href="{% url 'services:types' %}">Close</a></div>
+  {% if can_edit_chain and not can_add %}<p class="small muted mb-3">You can change the approval chain and the "issue at once" switch. Office staff change the rest.</p>{% elif can_add and not can_edit_chain %}<p class="small muted mb-3">The approval chain and the "issue at once" switch are set by the Dean.</p>{% endif %}
+  <form method="post" class="form form--wide">{% csrf_token %}
+    {% include "ui/components/form_errors.html" %}
+    <div class="form-row">{% field form.name %}{% field form.key hint="Lower case with hyphens, e.g. transcript-letter. Used in links." %}</div>
+    {% field form.description %}
+    <div class="form-row">{% field form.template %}{% field form.approval_policy %}</div>
+    <div class="form-row">{% field form.purposes_text %}{% field form.questions_text %}</div>
+    {% field form.keys_text %}
+    {% field form.eligible_types %}
+    <div class="form-row">{% field form.target_days %}{% field form.validity_days %}{% field form.serial_prefix %}</div>
+    <div class="form-row">{% field form.icon hint="An icon name, e.g. file-badge, award, briefcase." %}{% field form.tone %}{% field form.order %}</div>
+    <div class="form-row">{% field form.collect_in_person %}{% field form.auto_issue %}{% field form.is_active %}</div>
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "check" %}Save</button><a class="btn btn--ghost" href="{% url 'services:types' %}">Cancel</a></div>
+  </form>
+</section>
+{% endif %}
+
+<div class="svc-tiles">
+  {% for t in rows %}
+  <a class="svc-tile tone-{{ t.tone }}" style="--i: {{ forloop.counter0 }}" href="{% url 'services:type_edit' t.pk %}">
+    <span class="svc-tile__icon">{% icon t.icon %}</span>
+    <span class="svc-tile__name">{{ t.name }}{% if not t.is_active %} <span class="chip">Hidden</span>{% endif %}</span>
+    <span class="svc-tile__text">{% if t.auto_issue %}Issued at once, with no approval step.{% else %}Approved by {% for s in t.approval_policy.steps.all %}{{ s.label }}{% if not forloop.last %}, then {% endif %}{% empty %}nobody yet: no approval chain is set, so students cannot ask for it{% endfor %}.{% endif %} {% if t.template %}The system writes the letter.{% else %}The office prepares it.{% endif %}</span>
+    <span class="svc-tile__meta"><span>{{ t.target_days }} working day{{ t.target_days|pluralize }}{% if t.eligible_types.all %} · {% for e in t.eligible_types.all %}{{ e.name }}{% if not forloop.last %}, {% endif %}{% endfor %} only{% endif %}</span><span class="svc-tile__go">{% icon "pencil" size=14 %}</span></span>
+  </a>
+  {% endfor %}
+</div>
+
+{% if can_edit_templates %}
+<section class="mt-7">
+  <header class="split mb-4"><h2>Letter templates</h2><span class="small muted">Edit the wording and see the letter change as you type.</span></header>
+  <div class="grid-3">{% for tpl in templates %}
+    <a class="card card--link" href="{% url 'services:template' tpl.pk %}"><span class="tag tag--outline">Version {{ tpl.version }}</span><h3 class="mt-3">{{ tpl.name }}</h3>
+      <p class="small muted mt-2">Signed as {{ tpl.signatory_designation|default:"the department office" }}{% if tpl.signatory_name %} ({{ tpl.signatory_name }}){% endif %}.</p></a>
+  {% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

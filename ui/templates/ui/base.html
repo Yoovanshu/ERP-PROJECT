@@ -1,0 +1,41 @@
+{% load static %}<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{% endblock %}{% block title_suffix %} | FCB, University of Delhi{% endblock %}</title>
+  <meta name="description" content="{% block description %}Faculty of Commerce and Business, Department of Commerce, Delhi School of Economics, University of Delhi. MBA, M.Com and doctoral programmes since 1967.{% endblock %}">
+  {% block social %}{% endblock %}
+  <meta name="theme-color" content="#FBFCFE">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false}'>{# htmx may not run text as code (the content security policy forbids it); its indicator styles are in components.css #}
+  <script nonce="{{ csp_nonce }}">{# Sets the theme before the page paints, so a dark page never flashes white. Same logic as ui/js/app.js. #}
+    (function () { try {
+      var c = localStorage.getItem("fcb-theme") || "light", r = document.documentElement;
+      r.setAttribute("data-theme", c === "dark" || (c === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
+      r.setAttribute("data-theme-choice", c);
+    } catch (e) {} })();
+  </script>
+  {% if brand.favicon_url %}<link rel="icon" href="{{ brand.favicon_url }}" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="{{ brand.apple_icon_url }}">{% else %}<link rel="icon" href="{% static 'ui/img/favicon.svg' %}" type="image/svg+xml">{% endif %}{# the browser icon is a slot in Settings, Brand and media; the shipped icon is the fallback #}
+  {% if not brand.has_custom_body_font %}<link rel="preload" href="{% static 'ui/fonts/instrument-sans.woff2' %}" as="font" type="font/woff2" crossorigin>{% endif %}
+  {% if not brand.has_custom_heading_font %}<link rel="preload" href="{% static 'ui/fonts/bricolage-grotesque.woff2' %}" as="font" type="font/woff2" crossorigin>{% endif %}
+  <link rel="stylesheet" href="{% static 'ui/css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'ui/css/components.css' %}">
+  {% block styles %}{% endblock %}
+  {% if brand.css %}<style nonce="{{ csp_nonce }}">{{ brand.css|safe }}</style>{# the colours and fonts the office chose: checked hex values and our own file addresses only, see modules/website/brand_services.py #}{% endif %}
+  <script src="{% static 'ui/vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'ui/js/app.js' %}" defer></script>
+  <script src="{% static 'ui/js/components.js' %}" defer></script>
+  {% if session_clock %}<script src="{% static 'ui/js/session-warning.js' %}" defer></script>{% endif %}{# the warning before a sign-out, only for a signed-in person #}
+  {% block scripts %}{% endblock %}
+  <script src="{% static 'ui/vendor/alpine-csp.min.js' %}" defer></script>{# the Alpine build that needs no unsafe-eval: expressions stay simple, anything bigger is a component in components.js #}
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% block body %}{% endblock %}
+  <div class="sr-only" id="fcb-live" role="status" aria-live="polite" aria-atomic="true"></div>{# says what a filter changed: ui/js/app.js fcbAnnounce #}
+  {% include "ui/components/toasts.html" %}
+  {% include "ui/components/confirm_dialog.html" %}
+  {% include "ui/components/session_warning.html" %}
+</body>
+</html>

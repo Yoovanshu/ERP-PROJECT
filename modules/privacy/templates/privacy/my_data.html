@@ -1,0 +1,113 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}My data{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'privacy/privacy.css' %}">{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="My data" lead="See what the department holds about you, download it, choose what is optional, and ask for a correction or erasure. You do not need a reason to look." %}
+
+<div class="dp-stack">
+  <section class="card card--wash dp-contact">{% icon "mail" %}<div><strong>Who to ask about your data</strong><p class="mt-2">{{ data_protection_contact|linebreaksbr }}</p></div>
+  </section>
+  {% if anonymised %}<div class="callout tone-marigold">{% icon "info" %}<div>Your personal data has been anonymised and this account is switched off.</div></div>{% endif %}
+  {% if young %}<div class="callout tone-sky">{% icon "info" %}<div>You are under 18. Your parent or guardian has to agree before an optional use of your data can start. The department office records that for you, and you can withdraw it here at any time.</div></div>{% endif %}
+
+  <section class="card" id="notice">
+    <h2 class="card__title">Privacy notice</h2>
+    {% if notice %}
+    <p class="mt-2">The current version is <strong>{{ notice.version }}</strong>, published {{ notice.published_on|fulldate }}.{% if notice.is_draft %} It is a draft the university has not approved yet.{% endif %}
+      {% if seen %}You said you had read it on {{ seen.given_at|fulldate }} (version {{ seen.notice_version }}).{% endif %}</p>
+    <div class="cluster mt-4"><a class="btn" href="{% url 'privacy:notice' %}">{% icon "file-text" %}Read the privacy notice</a></div>
+    {% else %}<p class="mt-2 muted">No privacy notice has been published yet.</p>{% endif %}
+  </section>
+
+  <section class="card" id="download">
+    <h2 class="card__title">Download my data</h2>
+    <p class="mt-2">One file with everything the system holds about you, including your restricted answers, which are yours to see. Files you uploaded are listed with a link; they are not inside it. We ask for your password first, and you can download it {{ downloads_left }} more time{{ downloads_left|pluralize }} in the next 24 hours.</p>
+    <form method="post" action="{% url 'privacy:download' %}" class="mt-4">{% csrf_token %}<button class="btn btn--primary" type="submit"{% if not downloads_left %} disabled{% endif %}>{% icon "download" %}Download my data</button></form>
+  </section>
+
+  <section class="card" id="held">
+    <h2 class="card__title">What we hold about you</h2>
+    {% for group in held %}
+    <div class="dp-group"><h3>{{ group.title }}</h3>
+      {% for item in group.items %}
+      <div class="dp-item">
+        <div class="dp-item__title">{{ item.table }} <span class="dp-item__meta">({{ item.module }}, {{ item.rows }} record{{ item.rows|pluralize }})</span></div>
+        <div class="dp-item__meta">What: {{ item.fields|join:", " }}</div>
+        <div class="dp-item__meta">Why: {{ item.why }}</div>
+        <div class="dp-item__meta">Who sees it: {{ item.who }}</div>
+        <div class="dp-item__meta">How long: {{ item.kept }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% empty %}<p class="mt-2 muted">The system holds nothing about you yet.</p>{% endfor %}
+  </section>
+
+  <section class="card" id="consents">
+    <h2 class="card__title">Consents</h2>
+    <p class="mt-2 muted">These are optional. Nothing is ticked for you. Saying no costs you nothing, and you can withdraw with one press.</p>
+    {% for row in consents %}
+    <div class="consent">
+      <div class="consent__head"><span class="consent__title">{{ row.purpose.title }}</span>
+        {% if row.record %}{% chip "active" "Given" %}{% else %}{% chip "inactive" "Not given" %}{% endif %}</div>
+      <p class="small muted">{{ row.purpose.text }}</p>
+      {% if row.record %}
+      <p class="small">Given on {{ row.record.given_at|fulldate }}, notice version {{ row.record.notice_version }}.{% if row.record.how == "guardian" %} Recorded by the office for your parent or guardian, {{ row.record.guardian_name }}.{% endif %}</p>
+      <form method="post" action="{% url 'privacy:consent' %}">{% csrf_token %}<input type="hidden" name="purpose" value="{{ row.purpose.key }}"><input type="hidden" name="action" value="withdraw">
+        <button class="btn btn--sm" type="submit">{% icon "x" size=16 %}Withdraw consent</button></form>
+      {% elif row.needs_guardian %}
+      <p class="small">You are under 18, so your parent or guardian has to agree first. Ask the department office.</p>
+      {% else %}
+      <form method="post" action="{% url 'privacy:consent' %}">{% csrf_token %}<input type="hidden" name="purpose" value="{{ row.purpose.key }}"><input type="hidden" name="action" value="give">
+        <label class="check"><input type="checkbox" name="agree"><span>I agree to this</span></label>
+        <button class="btn btn--sm btn--primary" type="submit">{% icon "check" size=16 %}Give consent</button></form>
+      {% endif %}
+    </div>
+    {% empty %}<p class="mt-3 muted">Nothing optional is asked of you.</p>{% endfor %}
+  </section>
+
+  <section id="ask">
+    <h2>Ask us</h2>
+    <p class="muted mt-2">We aim to answer within 30 days, and always within 90. You get a reference number and the date. Do not write passwords or other secrets in these boxes.</p>
+    <div class="ask-grid mt-4">
+      {% for kind, title, icon_name, text in ask %}
+      <form method="post" action="{% url 'privacy:ask' %}" class="card" id="ask-{{ kind }}">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+        <h3 class="cluster cluster-sm">{% icon icon_name %}{{ title }}</h3>
+        <p class="small muted">{{ text }}</p>
+        <div class="field"><label class="field__label" for="details-{{ kind }}">What do you want us to do?</label><textarea class="textarea" id="details-{{ kind }}" name="details" rows="4" maxlength="2000" required></textarea></div>
+        {% if kind == "erasure" %}<label class="check"><input type="checkbox" name="confirm"><span>I understand that my account will be switched off and my sign-in will stop working. My academic record stays without my personal details.</span></label>{% endif %}
+        <button class="btn btn--primary" type="submit">{% icon "send" size=16 %}Send request</button>
+      </form>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card" id="requests">
+    <h2 class="card__title">Your requests</h2>
+    {% if requests %}
+    <div class="table-wrap mt-3"><table class="table">
+      <thead><tr><th scope="col">Reference</th><th scope="col">About</th><th scope="col">Status</th><th scope="col">Answer by</th><th scope="col">Our reply</th></tr></thead>
+      <tbody>{% for r in requests %}
+        <tr><td class="num">{{ r.ref_no }}</td><td>{{ r.get_kind_display }}<div class="small muted">Received {{ r.received_at|fulldate }}</div></td>
+          <td>{% if r.status == "refused" %}{% chip r.status r.get_status_display "warn" %}{% else %}{% chip r.status r.get_status_display %}{% endif %}</td>
+          <td>{{ r.due_on|fulldate }}</td><td>{{ r.decision_note|default:"Not answered yet"|linebreaksbr }}{% if r.decided_at %}<div class="small muted">{{ r.decided_at|fulldate }}</div>{% endif %}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}<p class="mt-2 muted">You have not made a request.</p>{% endif %}
+  </section>
+
+  <section class="card" id="nominee">
+    <h2 class="card__title">Name a nominee</h2>
+    <p class="mt-2 muted">A nominee is a person who may use these rights for you if you die or cannot act for yourself. They do not get an account or see your data now. Give only the details of someone who knows.</p>
+    {% if nominee %}
+    <p class="mt-3">Your nominee is <strong>{{ nominee.name }}</strong> ({{ nominee.email }}), named on {{ nominee.named_at|fulldate }}.</p>
+    <form method="post" action="{% url 'privacy:nominee' %}" class="mt-3">{% csrf_token %}<input type="hidden" name="action" value="remove"><button class="btn btn--sm" type="submit">{% icon "user-x" size=16 %}Remove my nominee</button></form>
+    {% endif %}
+    <form method="post" action="{% url 'privacy:nominee' %}" class="form mt-4">{% csrf_token %}
+      <div class="form-row">{% field nominee_form.name %}{% field nominee_form.email %}</div>
+      <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "user-check" size=16 %}{% if nominee %}Change my nominee{% else %}Save my nominee{% endif %}</button></div>
+    </form>
+    {% if nominee_history %}<h3 class="mt-5">Earlier nominees</h3>
+    <ul class="rows rows--tight">{% for n in nominee_history %}<li><div class="row-main"><span class="row-title">{{ n.name }}</span><span class="row-meta">Named {{ n.named_at|fulldate }}, ended {{ n.ended_at|fulldate }}</span></div></li>{% endfor %}</ul>{% endif %}
+  </section>
+</div>
+{% endblock %}

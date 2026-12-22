@@ -1,0 +1,17 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{% if session %}Edit {{ session.label }}{% else %}New exam session{% endif %}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'fees:exams' %}">{% icon "chevron-left" size=16 %}Exam forms</a>
+    <h1>{% if session %}Edit {{ session.label }}{% else %}New exam session{% endif %}</h1>
+    <p class="lead">Open a session when the University announces examination forms. Every student in the chosen programmes gets a checklist and a notification.</p></div>
+</header>
+<form method="post" class="card form" novalidate>{% csrf_token %}
+  {% include "ui/components/form_errors.html" %}
+  <div class="form-row">{% field form.label hint="e.g. November-December 2026" %}{% field form.term %}</div>
+  <div class="form-row">{% field form.form_due_on %}{% field form.portal_url %}</div>
+  {% field form.programmes %}
+  {% field form.is_open %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "check" %}{% if session %}Save{% else %}Open the session{% endif %}</button></div>
+</form>
+{% endblock %}

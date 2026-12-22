@@ -1,0 +1,9 @@
+{# A yes or no tick in the office exam tracker. Needs r, flag, on, label, can_write. Only office staff change it; the Dean sees the state. #}
+{% if can_write %}
+<form method="post" action="{% url 'fees:exam_toggle' r.pk %}" hx-post="{% url 'fees:exam_toggle' r.pk %}" hx-target="#reg-{{ r.pk }}" hx-swap="outerHTML">
+  {% csrf_token %}<input type="hidden" name="flag" value="{{ flag }}"><input type="hidden" name="value" value="{% if on %}0{% else %}1{% endif %}">
+  <button class="tick{% if on %} is-on{% endif %}" type="submit" aria-pressed="{{ on|yesno:'true,false' }}" aria-label="{{ label }}: {{ r.student.full_name }}">{% icon "check" %}</button>
+</form>
+{% else %}
+<span class="tick{% if on %} is-on{% endif %}" role="img" aria-label="{{ label }}: {{ on|yesno:'yes,no' }}">{% icon "check" %}</span>
+{% endif %}

@@ -1,0 +1,13 @@
+{% comment %}
+  The banner of a public section (Settings, Brand and media, tab Section banners), above the page heading. Included by ui/base_public.html in the block "banner";
+  the home page and the error pages empty that block. brand.page_banner is None on the home page. A filled slot shows to everyone. An empty slot shows nothing to
+  visitors and a compact note to website editors. The picture is the first thing on the page, so it loads at once with high priority; its shape is fixed in media.css
+  so nothing jumps. No text sits on it, so it needs no scrim.
+{% endcomment %}
+{% with banner=brand.page_banner %}{% if banner %}
+{% if banner.image %}
+<div class="wrap section-banner-wrap"><figure class="section-banner"><img src="{{ banner.image.src }}" srcset="{{ banner.image.srcset }}" sizes="(min-width: 1280px) 1200px, 100vw" width="{{ banner.image.width }}" height="{{ banner.image.height }}" alt="{{ banner.image.alt }}" loading="eager" fetchpriority="high" decoding="async"></figure></div>
+{% elif brand.can_edit %}
+<div class="wrap section-banner-wrap">{% include "website/partials/slot_placeholder.html" with compact=True title=brand.banner_note.0 size=brand.banner_note.1 link=brand.edit_url|add:"#tab-section_banners" link_label="Add it in Settings, Brand and media, tab Section banners" %}</div>
+{% endif %}
+{% endif %}{% endwith %}

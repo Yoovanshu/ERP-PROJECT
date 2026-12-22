@@ -1,0 +1,7 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}No portal yet{% endblock %}
+{% block card %}
+<h1>Your account has no portal yet</h1>
+<p class="lead mt-3">You are signed in as {{ user.email }}, but no role has been given to this account. Ask the department office to add you as a student, faculty member or staff.</p>
+<form method="post" action="{% url 'core:logout' %}" class="mt-5">{% csrf_token %}<button class="btn" type="submit">{% icon "log-out" %}Sign out</button></form>
+{% endblock %}

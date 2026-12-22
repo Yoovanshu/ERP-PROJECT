@@ -1,0 +1,45 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Reporting a security problem{% endblock %}
+{% block description %}How to tell the Faculty of Commerce and Business about a security problem on this website or the student portal.{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead tone-sky">
+  <div class="pagehead__rule"></div>
+  <h1>Reporting a security problem</h1>
+  <p class="lead">If you found a way to see something you should not, or to break something, please tell us. We will thank you and fix it.</p>
+</section>
+<article class="wrap wrap--narrow prose-page">
+  <div class="prose">
+    <h2>How to report</h2>
+    <p>Write to <a href="{{ contact }}">{{ contact_label }}</a>. Plain email is fine. Please do not post the problem on social media or in a public chat before we have had time to fix it.</p>
+
+    <h2>What to include</h2>
+    <ul>
+      <li>The address of the page, or the name of the screen.</li>
+      <li>What you did, step by step, so we can repeat it.</li>
+      <li>What you expected to happen, and what happened instead.</li>
+      <li>Your browser and device, if the problem looks related.</li>
+      <li>Your name and a way to reach you, if you want a reply.</li>
+    </ul>
+
+    <h2>What the department promises</h2>
+    <ul>
+      <li>We will reply within 3 working days to say that we have your report.</li>
+      <li>We will tell you when the problem is fixed, if you give us a way to reach you.</li>
+      <li>We will not take action against anyone who reports in good faith and follows the rules below.</li>
+    </ul>
+
+    <h2>What not to do</h2>
+    <ul>
+      <li>Do not open, copy or keep other people's data. Stop as soon as you can show the problem is real.</li>
+      <li>Do not slow the site down or try to take it offline.</li>
+      <li>Do not trick staff, students or faculty into giving you access or information.</li>
+      <li>Do not change or delete anything that is not yours.</li>
+    </ul>
+
+    <h2>Who runs the site</h2>
+    <p>The department builds and looks after this site. The servers are run by the University of Delhi Computer Centre. If the problem is in the university's network or servers rather than in this site, we will pass your report to the Computer Centre.</p>
+
+    <p class="small muted">A machine-readable version of this page is at <a href="{% url 'core:security_txt' %}">/.well-known/security.txt</a>.</p>
+  </div>
+</article>
+{% endblock %}

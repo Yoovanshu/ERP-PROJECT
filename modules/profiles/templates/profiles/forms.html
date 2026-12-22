@@ -1,0 +1,21 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Profile forms{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Profile forms</h1><p class="lead">Design what each kind of student is asked. Add, remove or reorder questions any time; publishing makes a new version and old answers stay readable.</p></div>
+<div class="page-head__actions"><a class="btn" href="{% url 'profiles:export' %}">{% icon "file-spreadsheet" %}Export answers</a></div></header>
+<div class="grid-2" style="align-items:start">
+  <div class="stack">
+    {% for lineage, versions in lineages.items %}{% with latest=versions.0 %}
+    <article class="card">
+      <div class="split"><div><a class="row-title" href="{% url 'profiles:builder' latest.pk %}" style="font-size:1.1rem">{{ latest.name }}</a><p class="small muted">For {% for t in latest.audience_types.all %}{{ t.name }}{% if not forloop.last %}, {% endif %}{% empty %}nobody yet{% endfor %}</p></div>{% chip latest.status latest.get_status_display %}</div>
+      <ul class="rows rows--tight mt-3">{% for v in versions %}<li><div class="row-main"><a class="row-title" href="{% url 'profiles:builder' v.pk %}">Version {{ v.version }}</a><span class="row-meta">{% if v.published_at %}Published {{ v.published_at|shortdate }}{% else %}Not published{% endif %}{% with c=counts|get_item:v.pk %}{% if c %}. {{ c.verified|default:0 }} verified, {{ c.submitted|default:0 }} waiting, {{ c.draft|default:0 }} in progress{% endif %}{% endwith %}</span></div>{% chip v.status v.get_status_display %}</li>{% endfor %}</ul>
+    </article>
+    {% endwith %}{% empty %}{% include "ui/components/empty.html" with icon="form-input" title="No forms yet" text="Create the first form for a student type." %}{% endfor %}
+  </div>
+  <form method="post" class="card form">{% csrf_token %}
+    <h2 class="card__title">New form</h2>
+    {% field form.name %}{% field form.audience_types %}{% field form.description %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "plus" %}Create form</button></div>
+  </form>
+</div>
+{% endblock %}

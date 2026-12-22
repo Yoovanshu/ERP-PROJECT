@@ -1,0 +1,24 @@
+# Caddy with the Coraza web application firewall built in (option A in waf/README.md).
+#
+# Build and use (from the project folder; see waf/README.md for the whole routine):
+#   docker compose -f compose.prod.yaml -f deploy/server/waf/compose.waf.yaml build caddy
+#
+# NOT BUILT OR RUN when this file was written (no machine with network access to the Go module
+# proxy was available). Build it on a test machine first and read the first start-up log.
+#
+# The standard Caddy image has no firewall module. "xcaddy" builds a Caddy program that includes
+# one. The OWASP Core Rule Set (CRS) is compiled into the module, so no rule files are downloaded
+# or mounted. Rules are loaded with "load_owasp_crs" in the Caddyfile.
+#
+# Pin the versions before production, so that a rebuild next month gives the same program:
+#   CADDY_VERSION      the Caddy version you tested, for example the number shown on hub.docker.com/_/caddy
+#   CORAZA_CADDY_REF   the coraza-caddy release you tested (see github.com/corazawaf/coraza-caddy/releases)
+# Example:  docker compose ... build --build-arg CADDY_VERSION=<number> --build-arg CORAZA_CADDY_REF=<tag> caddy
+ARG CADDY_VERSION=2
+
+FROM caddy:${CADDY_VERSION}-builder AS builder
+ARG CORAZA_CADDY_REF=latest
+RUN xcaddy build --with github.com/corazawaf/coraza-caddy/v2@${CORAZA_CADDY_REF}
+
+FROM caddy:${CADDY_VERSION}
+COPY --from=builder /usr/bin/caddy /usr/bin/caddy

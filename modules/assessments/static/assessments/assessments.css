@@ -1,0 +1,17 @@
+/* Marks grid and the student's marks cards. */
+.marks-table input[data-mark] { width: 72px; min-height: 36px; padding: 6px 8px; text-align: center; font-variant-numeric: tabular-nums; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card); font: inherit; }
+.marks-table input[data-mark]:focus { outline: 2px solid var(--focus-line); outline-offset: 1px; border-color: var(--focus-line); box-shadow: var(--focus-ring); }
+.marks-table input[data-mark]:disabled { background: var(--wash); color: var(--ink-soft); }
+.marks-table th small { display: block; font-weight: 500; color: var(--ink-faint); }
+.marks-table td:first-child, .marks-table th:first-child { position: sticky; left: 0; background: var(--card); z-index: 1; }
+.marks-table thead th:first-child { background: var(--paper); z-index: 2; }
+.comp-list { display: grid; gap: 8px; }
+.comp { display: grid; grid-template-columns: minmax(0, 1.4fr) 90px 90px 210px; gap: 8px; align-items: center; }
+.comp .input { min-height: 38px; }
+@media (max-width: 640px) { .comp { grid-template-columns: 1fr 1fr; } }
+.mark-card { padding: 18px 20px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); animation: kpi-rise 480ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+.mark-card__total { font-family: var(--font-display); font-weight: 700; font-size: var(--step-4); letter-spacing: -0.03em; line-height: 1; color: var(--tone-ink); }
+.mark-rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.mark-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: var(--step--1); }
+.mark-rows .bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--wash-2); overflow: hidden; }
+.mark-rows .bar span { display: block; height: 100%; width: var(--w); background: var(--tone); border-radius: inherit; transform-origin: left; animation: grow-x 800ms var(--ease-out) backwards; }

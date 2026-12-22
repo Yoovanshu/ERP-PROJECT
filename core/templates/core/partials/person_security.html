@@ -1,0 +1,36 @@
+{# The Sign-in security card on a person's page in Settings. Made by the person_security tag in core/templatetags/account_tags.py. #}
+<section class="card">
+  <div class="card__head"><h2 class="card__title">Sign-in security</h2></div>
+  <ul class="rows rows--wrap">
+    <li>{% icon "shield-check" %}<div class="row-main"><span class="row-title">Two-step sign-in</span><span class="row-meta">{% if person.two_step_enabled %}On. {{ codes_left }} recovery code{{ codes_left|pluralize }} left.{% else %}Off.{% endif %}</span></div></li>
+    <li>{% icon "mail" %}<div class="row-main"><span class="row-title">Sign-in email</span><span class="row-meta">{{ person.email }}</span></div></li>
+  </ul>
+  {% if requests %}
+  <h3 class="card__title mt-4 mb-2">Requests in progress</h3>
+  {% include "core/partials/account_requests_list.html" with items=requests %}
+  {% endif %}
+  {% if can_ask %}
+  <p class="small muted mt-4">A Dean or the super admin must approve either request, and it cannot be you. Ask only after you have checked who this person is, in person or by a number the department already has.</p>
+  <details class="mt-3">
+    <summary class="btn btn--sm">{% icon "shield-check" size=16 %}Ask for a two-step reset</summary>
+    {% if person.two_step_enabled %}
+    <form method="post" action="{% url 'core:settings_ask_for_person' person.pk 'two-step' %}" class="form mt-4" novalidate>
+      {% csrf_token %}
+      <p class="small muted">Use this when the person has lost their phone and their recovery codes. Their password stays the same. They are signed out everywhere.</p>
+      {% field reset_form.reason %}
+      <div class="form-actions"><button class="btn btn--primary" type="submit">Ask for a two-step reset</button></div>
+    </form>
+    {% else %}<p class="small muted mt-3">Two-step sign-in is off for this account, so there is nothing to reset.</p>{% endif %}
+  </details>
+  <details class="mt-3">
+    <summary class="btn btn--sm">{% icon "mail" size=16 %}Ask to change the sign-in email</summary>
+    <form method="post" action="{% url 'core:settings_ask_for_person' person.pk 'email' %}" class="form mt-4" novalidate>
+      {% csrf_token %}
+      <p class="small muted">The email changes only after approval and after the new address confirms it. Both addresses are told.</p>
+      {% field email_form.new_email %}
+      {% field email_form.reason %}
+      <div class="form-actions"><button class="btn btn--primary" type="submit">Ask to change the email</button></div>
+    </form>
+  </details>
+  {% else %}<p class="small muted mt-4">{{ why_not }}</p>{% endif %}
+</section>

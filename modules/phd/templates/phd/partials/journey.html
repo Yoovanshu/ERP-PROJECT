@@ -1,0 +1,9 @@
+{# The PhD journey, top to bottom. Needs: journey (from services.journey). #}
+<ol class="journey">
+  {% for row in journey %}
+  <li class="is-{{ row.state }}">
+    <span class="journey__mark">{% if row.state == "done" %}{% icon "check" %}{% else %}{% icon row.icon %}{% endif %}</span>
+    <div><div class="journey__title">{{ row.label }}</div><div class="journey__meta">{% if row.state == "current" and not row.milestone %}Next step{% else %}{{ row.meta }}{% endif %}</div></div>
+  </li>
+  {% endfor %}
+</ol>

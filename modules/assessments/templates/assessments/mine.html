@@ -1,0 +1,25 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Marks{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'assessments/assessments.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Marks</h1>
+  <p class="lead">Your internal assessment, subject by subject. Only you can see these marks; they appear as your teachers release them, and the total once the coordinator locks the course.</p></div></header>
+<div class="grid-2">{% for card in cards %}{% with o=card.offering %}
+  <article class="mark-card tone-{{ o.programme.colour|default:'lilac' }}" style="--i: {{ forloop.counter0 }}">
+    <div class="split" style="align-items:flex-start">
+      <div><span class="tag num">{{ o.course.code }}</span><h2 class="card__title mt-3" style="font-size: 1.1rem">{{ o.course.title }}</h2></div>
+      {% if card.locked %}<div class="right"><div class="mark-card__total num">{{ card.total|default:"–" }}</div><div class="tiny faint">out of {{ internal_max }}</div></div>{% endif %}
+    </div>
+    {% if card.rows %}
+    <ul class="mark-rows">{% for c, m in card.rows %}
+      <li><span>{{ c.name }} <span class="faint">({{ c.weight|floatformat:"-1" }}%)</span></span><strong class="num">{% if m.absent %}Absent{% elif m and m.marks is not None %}{{ m.marks|floatformat:"-1" }} / {{ c.max_marks|floatformat:"-1" }}{% else %}–{% endif %}</strong>
+        <span class="bar"><span style="--w: {% if m and m.marks is not None %}{% widthratio m.marks c.max_marks 100 %}{% else %}0{% endif %}%"></span></span></li>
+    {% endfor %}</ul>
+    {% if card.pending and not card.locked %}<p class="tiny faint mt-3">{{ card.pending }} more component{{ card.pending|pluralize }} to come.</p>{% endif %}
+    {% else %}<p class="small muted mt-3">No marks released yet.</p>{% endif %}
+  </article>
+{% endwith %}{% empty %}
+{% include "ui/components/empty.html" with icon="notebook-pen" title="No subjects yet" text="Your subjects appear here once this term's classes are set up." tone="lilac" %}
+{% endfor %}</div>
+{% endblock %}

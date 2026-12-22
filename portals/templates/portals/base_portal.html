@@ -1,0 +1,75 @@
+{% extends "ui/base.html" %}
+{% load static %}
+{# Every portal page extends this. Blocks: title, content, content_class, module_styles, module_scripts. #}
+{% block styles %}<link rel="stylesheet" href="{% static 'ui/css/portal.css' %}">{% block module_styles %}{% endblock %}{% endblock %}
+{% block scripts %}{% block module_scripts %}{% endblock %}{% endblock %}
+{% block body_class %}portal portal--{{ current_portal }}{% endblock %}
+{% block body %}
+<div class="app" x-data="shell" :class="{ 'nav-open': navOpen }" @keydown.escape.window="closeNav">
+  <aside class="sidebar" id="sidebar" aria-label="Portal menu">
+    <div class="sidebar__brand">{% url 'portals:home' as portal_home %}{% include "ui/components/brand.html" with brand_href=portal_home compact=True %}</div>
+    {% if my_portals|length > 1 %}
+    <nav class="portal-switch" aria-label="Switch portal">
+      {% for p in my_portals %}<a href="{% url 'core:switch_portal' p.key %}" class="{% if p.key == current_portal %}is-active{% endif %}" {% if p.key == current_portal %}aria-current="true"{% endif %}>{{ p.label }}</a>{% endfor %}
+    </nav>
+    {% elif portal_label %}
+    <div class="portal-tag">{% icon "layout-dashboard" size=16 %}{{ portal_label }} portal</div>
+    {% endif %}
+    <nav class="nav" aria-label="Main">
+      {% for section in portal_nav %}
+      <div class="nav__section">
+        {% if section.title %}<div class="nav__title">{{ section.title }}</div>{% endif %}
+        {% for item in section.items %}
+        <a href="{{ item.url }}"{% if item.active %} class="is-active" aria-current="page"{% endif %}>{% icon item.icon %}<span>{{ item.label }}</span>{% if item.badge %}<span class="badge" aria-label="{{ item.badge }} waiting">{{ item.badge }}</span>{% endif %}</a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </nav>
+    <div class="sidebar__foot">
+      <a class="btn btn--ghost btn--sm" href="/" style="justify-content:flex-start">{% icon "globe" size=16 %}Public website</a>
+      <a class="btn btn--ghost btn--sm" href="/privacy/" style="justify-content:flex-start">{% icon "shield" size=16 %}Privacy notice</a>
+      {% if user|has_role:"website_editor,super_admin" %}<a class="btn btn--ghost btn--sm" href="/cms/" style="justify-content:flex-start">{% icon "square-pen" size=16 %}Edit the website</a>{% endif %}
+    </div>
+  </aside>
+  <div class="scrim" @click="closeNav" aria-hidden="true"></div>
+
+  <div class="main">
+    <header class="topbar" :class="{ 'is-scrolled': scrolled }">
+      <button class="btn btn--ghost btn--icon topbar__menu" type="button" x-ref="menuButton" @click="openNav" :aria-expanded="navOpen" aria-label="Open menu" aria-controls="sidebar">{% icon "menu" %}</button>
+      <button class="topbar__find" type="button" @click="$dispatch('open-finder')" aria-label="Find people, courses, requests ⌘K">
+        {% icon "search" size=18 %}<span>Find people, courses, requests</span><span class="kbd" aria-hidden="true">⌘K</span>
+      </button>
+      <div class="topbar__spacer"></div>
+      {% include "ui/components/theme_toggle.html" %}
+
+      <div class="menu" x-data="menu" @click.outside="close" @keydown.escape="escape">
+        <button class="btn btn--ghost btn--icon topbar__icon" type="button" x-ref="trigger" @click="toggle" :aria-expanded="open" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}"
+                hx-get="{% url 'core:notifications_menu' %}" hx-target="#notif-panel" hx-trigger="click once">
+          {% icon "bell" %}{% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}
+        </button>
+        <div class="menu__panel" x-show="open" x-cloak x-transition:enter="menu-enter" x-transition:enter-start="menu-enter-start" x-transition:enter-end="menu-enter-end" style="width:360px">
+          <div id="notif-panel"><div class="stack stack-sm" style="padding:10px"><div class="skeleton"></div><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:85%"></div></div></div>
+        </div>
+      </div>
+
+      <div class="menu" x-data="menu" @click.outside="close" @keydown.escape="escape">
+        <button class="btn btn--ghost btn--icon" type="button" x-ref="trigger" @click="toggle" :aria-expanded="open">
+          <span role="img" aria-label="Your account, {{ user.full_name|default:user.email }}" class="avatar avatar--sm tone-{% if current_portal == 'office' %}neem{% elif current_portal == 'faculty' %}sky{% elif current_portal == 'admin' %}lilac{% else %}bougainvillea{% endif %}">{{ user.full_name|initials }}</span>
+        </button>
+        <div class="menu__panel" x-show="open" x-cloak x-transition:enter="menu-enter" x-transition:enter-start="menu-enter-start" x-transition:enter-end="menu-enter-end">
+          <div class="menu__head"><strong>{{ user.full_name|default:user.email }}</strong><span class="small muted">{{ user.email }}</span></div>
+          <a href="{% url 'core:account' %}">{% icon "user-round" size=18 %}My account</a>
+          <a href="{% url 'core:notifications' %}">{% icon "bell" size=18 %}Notifications</a>
+          <a href="/">{% icon "globe" size=18 %}Public website</a>
+          <form method="post" action="{% url 'core:logout' %}">{% csrf_token %}<button type="submit">{% icon "log-out" size=18 %}Sign out</button></form>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="content {% block content_class %}{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% include "portals/partials/finder.html" %}
+{% endblock %}

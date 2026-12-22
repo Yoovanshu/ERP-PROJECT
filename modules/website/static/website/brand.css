@@ -1,0 +1,28 @@
+/* =========================================================================
+   Brand slots on the home page: the photo strip. (The placeholder an editor sees
+   in an empty slot is in media.css, because every public page shows it. The hero picture is the backdrop of the opening
+   scene, so its styles are in home.css next to the mosaic it replaces.) Tokens only (light and dark).
+   The strip moves only when motion is allowed: reduced motion, and the
+   html.no-motion class that base_public.html sets from it, show a plain row
+   the visitor can scroll with a finger, and hide the repeated copies.
+   ========================================================================= */
+
+/* ---------- Photo strip ---------- */
+.strip-section { padding-block: clamp(24px, 4vw, 48px); overflow-x: clip; }
+.photo-strip { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.photo-strip__track { display: flex; gap: 12px; width: max-content; margin: 0; padding: 0; list-style: none; animation: strip-run calc(var(--n, 6) * 9s) linear infinite; }
+.photo-strip:hover .photo-strip__track, .photo-strip:focus-within .photo-strip__track { animation-play-state: paused; }
+.photo-strip li { flex: none; }
+.photo-strip img { width: auto; height: clamp(150px, 22vw, 220px); aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-card); background: var(--wash); }
+@keyframes strip-run { to { transform: translate3d(-50%, 0, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-strip { -webkit-mask-image: none; mask-image: none; overflow-x: auto; scroll-snap-type: x proximity; }
+  .photo-strip__track { animation: none; padding-inline: clamp(16px, 4vw, 40px); }
+  .photo-strip li { scroll-snap-align: start; }
+  .photo-strip li[aria-hidden="true"] { display: none; }
+}
+.no-motion .photo-strip { -webkit-mask-image: none; mask-image: none; overflow-x: auto; scroll-snap-type: x proximity; }
+.no-motion .photo-strip__track { animation: none; padding-inline: clamp(16px, 4vw, 40px); }
+.no-motion .photo-strip li { scroll-snap-align: start; }
+.no-motion .photo-strip li[aria-hidden="true"] { display: none; }

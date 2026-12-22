@@ -1,0 +1,4 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "list-ordered" %}Electives open</h2><a class="widget__more" href="{% url 'electives:mine' %}">All</a></div>
+<p class="strong">{{ window.title }}</p>
+<p class="small muted mt-2">{% if pref %}Your order is saved. You can change it until {{ window.closes_at|date:"l, j F" }}.{% else %}Closes in {{ window.closes_at|timeuntil }}. Rank your choices so you get what you want.{% endif %}</p>
+<a class="btn btn--sm {% if not pref %}btn--primary{% endif %} mt-4" href="{% url 'electives:rank' window.pk %}">{% icon "list-ordered" size=16 %}{% if pref %}Change my order{% else %}Rank my choices{% endif %}</a>

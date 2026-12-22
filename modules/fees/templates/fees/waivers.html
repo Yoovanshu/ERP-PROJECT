@@ -1,0 +1,24 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Fee waivers{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'fees/fees.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'fees:office' %}">{% icon "chevron-left" size=16 %}Fees</a>
+    <h1>Fee waivers</h1>
+    <p class="lead">Office staff ask for a waiver and the Dean decides. The person who asked can never decide it. A fee shows "waiver requested" until then.</p></div>
+</header>
+{% if rows %}
+<div class="stack">{% for w in rows %}{% include "fees/partials/waiver_card.html" with can_decide=w.can_decide %}{% endfor %}</div>
+{% else %}
+{% include "ui/components/empty.html" with icon="check-check" title="No waivers waiting" text="Office staff ask from a fee record: Ask for a waiver, with the reason. It appears here for the Dean." tone="neem" %}
+{% endif %}
+{% if recent %}
+<section class="mt-7">
+  <h2 class="card__title mb-3">Decided recently</h2>
+  <ul class="rows">{% for w in recent %}<li><div class="row-main"><span class="row-title">{{ w.record.student.full_name }}, {{ w.record.schedule.title }}</span>
+    <span class="row-meta">Asked by {{ w.requested_by.full_name }}. {% if w.decided_by %}Decided by {{ w.decided_by.full_name }}, {{ w.decided_at|fulldate }}.{% endif %}{% if w.decision_note %} {{ w.decision_note }}{% endif %}</span></div>
+    {% chip w.status w.get_status_display %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

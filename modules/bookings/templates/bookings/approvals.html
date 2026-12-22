@@ -1,0 +1,10 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Hall approvals{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Hall approvals" lead="Requests waiting for your decision. The hall stays held for the requester until you decide." %}
+{% if waiting %}
+<div class="stack">{% for b in waiting %}{% include "bookings/partials/approval_row.html" %}{% endfor %}</div>
+{% else %}
+{% include "ui/components/empty.html" with icon="circle-check" title="Nothing waiting for you" text="New hall requests from your student bodies will appear here, and on your phone as notifications." tone="neem" %}
+{% endif %}
+{% endblock %}

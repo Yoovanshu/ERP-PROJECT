@@ -1,0 +1,17 @@
+{% comment %}
+  The "Home page gallery" slot (Settings, Brand and media, tab Video and gallery), between the faculty marquee and the journal in home_page.html.
+  Visitors see the section only when at least one photo can be shown; editors also see a placeholder when it is empty.
+{% endcomment %}
+{% if brand.home_gallery or brand.can_edit %}
+<section class="section media-section photo-gallery-section" aria-labelledby="gallery-photos-title">
+  <div class="wrap">
+    {% if brand.home_gallery %}
+    <h2 id="gallery-photos-title" class="media-section__title">{{ brand.row.home_gallery_heading|default:"The department in pictures" }}</h2>
+    {% include "website/partials/gallery.html" with gallery=brand.home_gallery hide_title=True %}
+    {% else %}
+    <h2 id="gallery-photos-title" class="sr-only">Photo gallery</h2>
+    {% include "website/partials/slot_placeholder.html" with title="Photo gallery: a set of photos goes here" size="Add up to 24 photos, JPEG, PNG or WebP, at least 1200 pixels wide. Each photo needs alt text; a caption is optional. You choose the order. Visitors can open a photo large, with the keyboard or a swipe." link=brand.edit_url|add:"#tab-video_and_gallery" link_label="Add them in Settings, Brand and media, tab Video and gallery" %}
+    {% endif %}
+  </div>
+</section>
+{% endif %}

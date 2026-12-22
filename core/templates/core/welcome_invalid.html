@@ -1,0 +1,7 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Link expired{% endblock %}
+{% block card %}
+<h1>This link does not work</h1>
+<p class="lead">A welcome link works once, for {{ days|default:7 }} days, and only the newest link you were sent works. Ask the department office to send a new one, or reset your password if you already have an account.</p>
+<div class="cluster"><a class="btn btn--primary" href="{% url 'core:password_reset' %}">Reset my password</a><a class="btn" href="{% url 'core:login' %}">Go to sign in</a></div>
+{% endblock %}

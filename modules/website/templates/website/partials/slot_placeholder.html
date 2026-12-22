@@ -1,0 +1,13 @@
+{% comment %}
+  What an editor sees in an empty slot. Visitors never see it: the section that includes this checks brand.can_edit first.
+  Needs: title (what belongs here), size (the recommended size and format). Optional: compact=True gives the smaller form used inside the home page opening and above a section banner
+  (it leaves out the sentence about who sees it); link and link_label change where the note points (default: Settings, Brand and media). Tokens only, so it works in light and dark.
+{% endcomment %}
+<div class="slot-placeholder{% if compact %} slot-placeholder--compact{% endif %}" role="note">
+  <span class="slot-placeholder__icon" aria-hidden="true">{% icon "image" size=22 %}</span>
+  <div>
+    <strong>{{ title }}</strong>
+    <p>{{ size }}</p>
+    <p class="small"><a href="{{ link|default:brand.edit_url }}">{{ link_label|default:"Add it in Settings, Brand and media" }}</a>.{% if not compact %} Only website editors and super admins see this note. Visitors see the page without it.{% endif %}</p>
+  </div>
+</div>

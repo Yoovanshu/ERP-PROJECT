@@ -1,0 +1,2 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "inbox" %}Hall requests waiting for you</h2><a class="widget__more" href="{% url 'bookings:approvals' %}">Open</a></div>
+<ul class="rows rows--tight">{% for b in rows %}<li><div class="row-main"><a class="row-title" href="{% url 'bookings:detail' b.pk %}">{{ b.title }}</a><span class="row-meta">{% if b.body %}{{ b.body.name }}, {% endif %}{{ b.venue.name }}, {{ b.starts_at|date:"D j M" }}</span></div><span class="chip chip--warn">Held</span></li>{% endfor %}</ul>

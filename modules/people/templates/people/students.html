@@ -1,0 +1,16 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Students</h1><p class="lead">The student master: one record per student, linked to every request, class and document.</p></div>
+  {% if can_change %}<div class="page-head__actions"><a class="btn" href="?{{ filters.urlencode }}&export=xlsx">{% icon "file-spreadsheet" %}Download Excel</a><a class="btn btn--primary" href="{% url 'people:import' %}">{% icon "upload" %}Import students</a></div>{% endif %}
+</header>
+<form class="filters" hx-get="{% url 'people:students' %}" hx-target="#student-rows" hx-trigger="input changed delay:250ms from:input, change from:select" hx-vals='{"partial": "1"}' hx-push-url="true">
+  <label class="search"><span class="sr-only">Search</span>{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="{% if contact %}Name, email, enrolment or roll number{% else %}Name, enrolment or roll number{% endif %}"></label>
+  <select class="select" name="programme" aria-label="Programme"><option value="">Every programme</option>{% for p in programmes %}<option value="{{ p.pk }}" {% if filters.programme == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.short_name }}</option>{% endfor %}</select>
+  <select class="select" name="batch" aria-label="Batch"><option value="">Every batch</option>{% for b in batches %}<option value="{{ b.pk }}" {% if filters.batch == b.pk|stringformat:"s" %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+  <select class="select" name="section" aria-label="Section"><option value="">Every section</option>{% for s in sections %}<option value="{{ s.pk }}" {% if filters.section == s.pk|stringformat:"s" %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select class="select" name="status" aria-label="Status"><option value="">Every status</option>{% for key, label in statuses %}<option value="{{ key }}" {% if filters.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+</form>
+<div id="student-rows">{% include "people/partials/student_rows.html" %}</div>
+{% endblock %}

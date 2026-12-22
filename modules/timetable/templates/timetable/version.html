@@ -1,0 +1,55 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ version.label }}{% endblock %}
+{% block content %}
+{% url 'timetable:versions' as back %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{{ back }}">{% icon "chevron-left" size=16 %}Timetable</a>
+    <h1>{{ version.label }}</h1>
+    <p class="lead">{{ entry_count }} weekly classes{% if version.programme %} for {{ version.programme.short_name }}{% endif %}. Starts {{ version.effective_from|fulldate }}.{% if version.programme and version.status == "draft" %} When the office publishes this draft, only {{ version.programme.short_name }} classes are replaced.{% endif %}</p>
+  </div>
+  <div class="page-head__actions">
+    {% chip version.status version.get_status_display %}
+    {% if can_publish %}
+    <form method="post" action="{% url 'timetable:version_fill' version.pk %}">{% csrf_token %}<button class="btn" type="submit">{% icon "wand-sparkles" %}Fill empty slots automatically</button></form>
+    <form method="post" action="{% url 'timetable:version_publish' version.pk %}" data-confirm="Publish this timetable? Every dated class for the term will be created and halls reserved. The current timetable will be replaced from its start date." data-confirm-ok="Publish timetable">{% csrf_token %}<button class="btn btn--primary" type="submit">{% icon "send" %}Publish timetable</button></form>
+    {% endif %}
+  </div>
+</header>
+<form class="filters" method="get">
+  <nav class="segmented" aria-label="View by">
+    <a href="?by=section" class="{% if mode == 'section' %}is-active{% endif %}">By class</a>
+    <a href="?by=faculty" class="{% if mode == 'faculty' %}is-active{% endif %}">By teacher</a>
+    <a href="?by=venue" class="{% if mode == 'venue' %}is-active{% endif %}">By hall</a>
+  </nav>
+  <input type="hidden" name="by" value="{{ mode }}">
+  <select class="select" name="id" data-autosubmit aria-label="Which one">
+    {% for o in options %}<option value="{{ o.pk }}" {% if o == chosen %}selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+</form>
+{% if problems %}<div class="callout tone-alert mb-4">{% icon "triangle-alert" %}<div><strong>{{ problems|length }} clash{{ problems|length|pluralize:"es" }} in this view.</strong> Clashing classes have a red outline; hover to read why.</div></div>{% endif %}
+<div class="weekgrid">
+  <table>
+    <thead><tr><th><span class="sr-only">Period</span></th>{% for num, name in matrix.days %}<th>{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in matrix.rows %}
+      <tr>
+        <td><div class="slot-time"><strong>{{ row.period.label }}</strong>{{ row.period.starts_at|time:"H:i" }}<br>{{ row.period.ends_at|time:"H:i" }}</div></td>
+        {% for cell in row.cells %}
+        <td>
+          {% for e in cell %}
+          <div class="lesson tone-{{ e.group|tone }}{% if e.id in problems %} is-clash{% endif %}" {% if e.id in problems %}title="{{ problems|get_item:e.id|join:' ' }}"{% endif %}>
+            <strong>{{ e.group.offering.course.code }}</strong><span>{{ e.group.label }}</span><span>{{ e.venue.name|default:"No hall" }}</span>
+            {% if can_edit %}<form method="post" action="{% url 'timetable:entry_remove' version.pk e.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="link-btn small" type="submit">Remove</button></form>{% endif %}
+          </div>
+          {% endfor %}
+          {% if can_edit %}<a class="cell-add" href="#" hx-get="{% url 'timetable:entry_new' version.pk %}?weekday={{ forloop.counter }}&period={{ row.period.pk }}" hx-target="#place-dialog-body" data-open-dialog="place-dialog" aria-label="Add a class here">{% icon "plus" size=18 %}</a>{% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<dialog class="dialog" id="place-dialog"><div id="place-dialog-body" class="dialog__body"></div></dialog>
+{% endblock %}

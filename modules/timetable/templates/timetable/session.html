@@ -1,0 +1,46 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ session.group.offering.course.code }}{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'timetable:mine' as back %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{{ back }}">{% icon "chevron-left" size=16 %}My timetable</a>
+    <h1>{{ session.group.offering.course.title }}</h1>
+    <p class="lead">{{ session.group.offering.course.code }}, {{ session.group.label }}. {{ session.starts_at|fulldate }}, {{ session.starts_at|clock }} to {{ session.ends_at|clock }}{% if session.venue %}, {{ session.venue.name }}{% endif %}.</p>
+  </div>
+  <div class="page-head__actions">{% chip session.status session.get_status_display %}</div>
+</header>
+{% if session.note %}<div class="callout tone-marigold mb-5">{% icon "info" %}<p>{{ session.note }}</p></div>{% endif %}
+{% if can_change %}
+<section class="card">
+  <div class="card__head"><h2 class="card__title">Move this class</h2><span class="small muted">Times when the class, you and a big enough hall are all free</span></div>
+  {% if slots %}
+  <ul class="rows">
+    {% for slot in slots %}
+    <li>
+      {% icon "calendar-clock" %}
+      <div class="row-main"><span class="row-title">{{ slot.starts_at|date:"l j F" }}, {{ slot.starts_at|clock }} to {{ slot.ends_at|clock }}</span><span class="row-meta">{{ slot.period.label }}</span></div>
+      <div class="cluster cluster-sm">
+        {% for venue in slot.venues %}
+        <form method="post" data-confirm="Move the class to {{ slot.starts_at|date:'D j M' }} at {{ slot.starts_at|clock }} in {{ venue.name }}? Students will be told." data-confirm-ok="Move class">{% csrf_token %}
+          <input type="hidden" name="action" value="move"><input type="hidden" name="starts_at" value="{{ slot.starts_at|date:'c' }}"><input type="hidden" name="ends_at" value="{{ slot.ends_at|date:'c' }}"><input type="hidden" name="venue" value="{{ venue.pk }}">
+          <button class="btn btn--sm btn--tone tone-sky" type="submit">{{ venue.name }}</button>
+        </form>
+        {% endfor %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No free slots in the next ten days. Ask the office for help.</p>{% endif %}
+</section>
+<form method="post" class="card form form--wide mt-5" data-confirm="Cancel this class? Students will be told straight away." data-confirm-ok="Cancel class">
+  {% csrf_token %}<input type="hidden" name="action" value="cancel">
+  <h2 class="card__title">Cancel this class</h2>
+  <div class="field"><label class="field__label" for="note">Reason for students</label><input class="input" id="note" name="note" maxlength="160" placeholder="For example: I am on duty at the admissions committee"></div>
+  <div class="form-actions"><button class="btn btn--danger" type="submit">Cancel class</button></div>
+</form>
+{% else %}
+{% include "ui/components/empty.html" with icon="calendar-check" title="This class can no longer be changed" text="It has already happened, or it was moved or cancelled." tone="sky" %}
+{% endif %}
+{% endblock %}

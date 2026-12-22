@@ -1,0 +1,18 @@
+{# The two-step resets and email changes still going on. Needs: items (a list of requests) and viewer (who is looking, for the Cancel button). #}
+<ul class="rows rows--wrap">
+  {% for r in items %}
+  <li>
+    {% if r.kind == "two-step" %}{% icon "shield-check" %}{% else %}{% icon "mail" %}{% endif %}
+    <div class="row-main">
+      <span class="row-title">{% if r.kind == "two-step" %}Reset of two-step sign-in{% else %}Change of sign-in email to {{ r.new_email }}{% endif %}</span>
+      <span class="row-meta">
+        {% if r.status == "approved" %}Approved. Waiting for the new address to confirm, until {{ r.link_expires_at|fulldate }}.
+        {% else %}Asked {% if r.requested_by_id == r.user_id %}by the person{% else %}by {{ r.requested_by }}{% endif %} on {{ r.created_at|fulldate }}. Waiting for a Dean or the super admin, until {{ r.expires_at|fulldate }}.{% endif %}
+      </span>
+    </div>
+    {% if r.requested_by_id == viewer.pk or r.user_id == viewer.pk %}
+    <form method="post" action="{% url 'core:account_request_cancel' r.kind r.pk %}" data-confirm="Cancel this request? Nothing will be changed." data-confirm-ok="Cancel request">{% csrf_token %}<button class="btn btn--sm btn--ghost" type="submit">Cancel request</button></form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>

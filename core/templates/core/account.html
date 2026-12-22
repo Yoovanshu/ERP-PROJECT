@@ -1,0 +1,105 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}My account{% endblock %}
+{% load account_tags %}
+{% block module_scripts %}<script src="{% static 'ui/js/passkeys.js' %}" defer></script>{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="My account" lead="Your name, sign-in and roles." %}
+<div class="stack stack-lg">
+  <form method="post" class="card form form--wide" novalidate>
+    {% csrf_token %}
+    <div class="card__head"><h2 class="card__title">Your details</h2></div>
+    <div class="form-row">{% field form.first_name %}{% field form.last_name %}</div>
+    {% field form.phone hint="Used only for urgent messages from the department." %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">Save details</button></div>
+  </form>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Sign-in security</h2></div>
+    {% recovery_codes_left user as codes_left %}
+    {% open_requests user user as requests %}
+    <ul class="rows rows--wrap">
+      <li>{% icon "mail" %}<div class="row-main"><span class="row-title">{{ user.email }}</span><span class="row-meta">Your sign-in email. A change needs a Dean or the super admin to approve it.</span></div><a class="btn btn--sm" href="{% url 'core:email_change' %}">Change my sign-in email</a></li>
+      <li>{% icon "key-round" %}<div class="row-main"><span class="row-title">Password</span><span class="row-meta">Last signed in {{ user.last_login|shortdate|default:"never" }}</span></div><a class="btn btn--sm" href="{% url 'core:password_change' %}">Change</a></li>
+      <li>{% icon "shield-check" %}<div class="row-main"><span class="row-title">Two-step sign-in</span><span class="row-meta">{% if user.two_step_enabled %}On. You enter a code from your phone after your password.{% else %}Off. Adds a code from your phone after your password.{% endif %}</span></div>
+        {% if user.two_step_enabled %}
+          <form method="post" action="{% url 'core:two_step_disable' %}" data-confirm="Turn off two-step sign-in? Your account will only need a password." data-confirm-ok="Turn off">{% csrf_token %}<button class="btn btn--sm btn--danger" type="submit">Turn off</button></form>
+        {% else %}
+          <a class="btn btn--sm btn--primary" href="{% url 'core:two_step_setup' %}">Turn on</a>
+        {% endif %}
+      </li>
+      {% if user.two_step_enabled %}
+      <li>{% icon "key-round" %}<div class="row-main"><span class="row-title">Recovery codes</span><span class="row-meta">{% if codes_left %}{{ codes_left }} left. Each one works once if you lose your phone.{% else %}None left. Make new ones now, or you could be locked out if you lose your phone.{% endif %}</span></div><a class="btn btn--sm{% if codes_left <= 2 %} btn--primary{% endif %}" href="{% url 'core:recovery_codes_new' %}">Make new recovery codes</a></li>
+      {% endif %}
+    </ul>
+    {% if codes_left <= 2 and user.two_step_enabled and codes_left %}
+    <div class="callout tone-marigold mt-3">{% icon "triangle-alert" %}<div><strong>Only {{ codes_left }} recovery code{{ codes_left|pluralize }} left.</strong> Make new ones before you run out.</div></div>
+    {% endif %}
+    {% if requests %}
+    <h3 class="card__title mt-4 mb-2">Requests in progress</h3>
+    {% include "core/partials/account_requests_list.html" with items=requests viewer=user %}
+    {% endif %}
+    <div class="card__foot">
+      <p class="muted small mb-3">Signed in somewhere you no longer use, or on a shared computer? This signs you out in every other browser, phone or computer. You stay signed in here.</p>
+      <form method="post" action="{% url 'core:end_other_sessions' %}" data-confirm="Sign out on all other devices? You stay signed in here." data-confirm-ok="Sign out others">{% csrf_token %}<button class="btn btn--sm" type="submit">{% icon "log-out" size=16 %}Sign out on all other devices</button></form>
+    </div>
+  </section>
+
+  <section class="card" id="passkeys">
+    <div class="card__head"><h2 class="card__title">Passkeys</h2><span class="small muted">Optional</span></div>
+    <p class="muted small mb-3">A passkey lets you sign in with Face ID, Touch ID, Windows Hello, your screen lock, a phone or a security key instead of typing a password. It counts as both sign-in steps. You never need one: your password and your code always work.</p>
+    {% if passkeys %}
+    <ul class="rows">
+      {% for key in passkeys %}
+      <li>{% icon "key-round" %}<div class="row-main"><span class="row-title">{{ key.name }}</span><span class="row-meta">Added {{ key.created_at|fulldate }}. {% if key.last_used_at %}Last used {{ key.last_used_at|fulldate }}.{% else %}Not used yet.{% endif %}</span></div>
+        <form method="post" action="{% url 'core:passkey_remove' key.pk %}" data-confirm="Remove the passkey {{ key.name }}? You can still sign in with your password." data-confirm-ok="Remove">{% csrf_token %}<button class="btn btn--sm btn--danger" type="submit">Remove</button></form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <div class="card__foot">
+      <a class="btn btn--sm btn--primary" href="{% url 'core:passkey_add' %}" data-passkey-add hidden>{% icon "plus" size=16 %}Add a passkey</a>
+      <p class="muted small" data-passkey-unsupported hidden>This browser cannot use passkeys. You can keep signing in with your password and code.</p>
+      <noscript><p class="muted small">This browser cannot use passkeys. You can keep signing in with your password and code.</p></noscript>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Recent sign-ins</h2><span class="small muted">Your last {{ sign_ins.rows|length }}</span></div>
+    {% if sign_ins.failed %}
+    <div class="callout tone-marigold mb-3">{% icon "triangle-alert" %}<div><strong>{{ sign_ins.failed }} failed sign-in attempt{{ sign_ins.failed|pluralize }}</strong> on your account since your previous sign-in. If that was not you, change your password.</div></div>
+    {% else %}
+    <p class="muted small mb-3">No failed attempts on your account since your previous sign-in.</p>
+    {% endif %}
+    {% if sign_ins.rows %}
+    <ul class="rows">
+      {% for row in sign_ins.rows %}
+      <li>{% icon "monitor" %}<div class="row-main"><span class="row-title">{{ row.at|fulldate }} at {{ row.at|clock }}</span><span class="row-meta">{{ row.browser }}{% if row.ip %} from {{ row.ip }}{% endif %}</span></div></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No sign-ins recorded yet.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Appearance</h2><span class="small muted">Saved in this browser only</span></div>
+    <p class="muted small mb-3">Light is the default. Dark is easier on the eyes at night. Match my device follows your phone or Mac setting.</p>
+    <div class="segmented" role="group" aria-label="Appearance">
+      <button type="button" data-theme-set="light" aria-pressed="true">{% icon "sun" size=16 %}Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">{% icon "moon" size=16 %}Dark</button>
+      <button type="button" data-theme-set="system" aria-pressed="false">{% icon "monitor" size=16 %}Match my device</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Your roles</h2><span class="small muted">Given by the department office</span></div>
+    {% if roles %}
+    <ul class="rows">
+      {% for r in roles %}
+      <li>{% icon "badge-check" %}<div class="row-main"><span class="row-title">{{ r.assignment.role.name }}</span>{% if r.scope %}<span class="row-meta">For {{ r.scope }}</span>{% endif %}</div>{% if r.assignment.valid_until %}<span class="small muted">Until {{ r.assignment.valid_until|shortdate }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No roles yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

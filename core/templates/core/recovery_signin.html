@@ -1,0 +1,17 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Use a recovery code{% endblock %}
+{% block card %}
+<div>
+  <h1>Use a recovery code</h1>
+  <p class="lead mt-2">Type one of the recovery codes you saved when you turned on two-step sign-in. Each code works once.</p>
+</div>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "ui/components/form_errors.html" %}
+  {% field form.code %}
+  <button class="btn btn--primary btn--lg btn--block" type="submit">{% icon "key-round" %}Sign in with this code</button>
+</form>
+<p class="auth__foot"><a href="{% url 'core:two_step_verify' %}?next={{ next|urlencode }}">Use my authenticator app instead</a></p>
+<p class="auth__foot"><a href="{% url 'core:two_step_lost' %}">I have lost my phone and my recovery codes</a></p>
+{% endblock %}

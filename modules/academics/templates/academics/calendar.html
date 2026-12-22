@@ -1,0 +1,21 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Academic calendar{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Academic calendar" lead="Holidays stop classes being generated on those days. Exam windows, orientation and deadlines show in every portal." %}
+<div class="grid-2" style="align-items:start">
+  <div class="stack">
+    {% for month, rows in months.items %}
+    <section class="card"><h2 class="card__title mb-3">{{ month }}</h2>
+      <ul class="rows">{% for e in rows %}<li><span class="avatar tone-{% if e.kind == 'holiday' or e.kind == 'break' %}neem{% elif e.kind == 'exam_window' %}bougainvillea{% elif e.kind == 'deadline' %}marigold{% else %}sky{% endif %}">{{ e.starts_on.day }}</span><div class="row-main">{% if can_edit %}<a class="row-title" href="{% url 'academics:calendar_edit' e.pk %}">{{ e.title }}</a>{% else %}<span class="row-title">{{ e.title }}</span>{% endif %}<span class="row-meta">{{ e.get_kind_display }}, {{ e.starts_on|shortdate }}{% if e.ends_on != e.starts_on %} to {{ e.ends_on|shortdate }}{% endif %}</span></div></li>{% endfor %}</ul>
+    </section>
+    {% empty %}{% include "ui/components/empty.html" with icon="calendar-days" title="Nothing on the calendar" text="Add holidays, exam windows and deadlines." %}{% endfor %}
+  </div>
+  {% if can_edit %}<form method="post" class="card form" novalidate>{% csrf_token %}
+    <h2 class="card__title">{% if event %}Edit {{ event.title }}{% else %}Add a date{% endif %}</h2>
+    {% field form.title %}{% field form.kind %}
+    <div class="form-row">{% field form.starts_on %}{% field form.ends_on %}</div>
+    {% field form.programmes %}{% field form.is_public %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">Save</button>{% if event %}<a class="btn btn--ghost" href="{% url 'academics:calendar' %}">Add a new one instead</a>{% endif %}</div>
+  </form>{% endif %}
+</div>
+{% endblock %}

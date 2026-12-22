@@ -1,0 +1,15 @@
+{% extends "ui/base_auth.html" %}
+{% load static %}
+{% block title %}Privacy notice{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'ui/css/auth.css' %}"><link rel="stylesheet" href="{% static 'privacy/privacy.css' %}">{% endblock %}
+{% block card %}
+<h1>Our privacy notice</h1>
+<p class="lead mt-3">Version {{ notice.version }}, published {{ notice.published_on|fulldate }}. Please read it. You will see this once for each new version.</p>
+{% if notice.is_draft %}<div class="callout tone-marigold mt-4">{% icon "triangle-alert" %}<div>This is a draft. The University of Delhi has not approved it yet.</div></div>{% endif %}
+<div class="notice-body notice-scroll mt-4" tabindex="0" aria-label="The privacy notice">{{ html }}</div>
+<p class="small muted mt-4">Who to ask: {{ data_protection_contact }}</p>
+<form method="post" class="mt-5">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn--primary btn--lg btn--block" type="submit">{% icon "check" %}I have read this</button>
+  <p class="small muted mt-3">This shows that you saw the notice. It is not a consent: you choose each optional use of your data separately in My data.</p>
+</form>
+{% endblock %}

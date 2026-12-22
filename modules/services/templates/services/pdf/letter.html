@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-IN"><head><meta charset="utf-8"><title>{{ template.name }} {{ serial_no }}</title>
+{% if for_screen %}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:">{% endif %}
+<style>
+@font-face { font-family: "Instrument Sans"; src: url("{{ fonts.sans }}"); }
+@font-face { font-family: "Bricolage"; src: url("{{ fonts.display }}"); }
+@page { size: A4; margin: 18mm 20mm 22mm; @bottom-center { content: "Verify this document at {{ verify_url }}"; font: 8pt "Instrument Sans", sans-serif; color: #85819A; } }
+body { font-family: "Instrument Sans", "DejaVu Sans", sans-serif; color: #1F1B2D; font-size: 11.5pt; line-height: 1.6; }
+.head { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 2.5pt solid #1F1B2D; }
+.head svg { width: 46px; height: 46px; }
+.head img.logo { width: auto; max-width: 70mm; height: 46px; }
+.head .dept { font-family: "Bricolage", sans-serif; font-size: 17pt; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.head .fac { font-size: 10.5pt; font-weight: 600; }
+.head .uni { font-size: 9pt; color: #5B5670; }
+.band { height: 5px; display: flex; margin-top: 3px; }
+.band span { flex: 1; }
+.meta { display: flex; justify-content: space-between; margin: 18px 0 26px; font-size: 10pt; color: #3A3550; }
+h1.title { font-family: "Bricolage", sans-serif; text-align: center; font-size: 19pt; letter-spacing: 0.02em; margin: 6px 0 24px; }
+.body p { margin: 0 0 12px; text-align: justify; }
+.foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 56px; }
+.sign { text-align: left; }
+.sign .line { width: 60mm; border-top: 1pt solid #1F1B2D; margin-bottom: 6px; }
+.sign strong { display: block; }
+.qr { text-align: center; font-size: 8pt; color: #5B5670; }
+.qr img { width: 30mm; height: 30mm; display: block; margin: 0 auto 4px; }
+@media screen {
+  html { background: #EEF1F8; }
+  body { width: 210mm; min-height: 297mm; margin: 24px auto; padding: 18mm 20mm 22mm; background: #fff; box-sizing: border-box; box-shadow: 0 20px 60px -30px rgba(31,27,45,.35); }
+}
+{{ css|safe }}{# the extra styling is checked by letters.css_problems before it gets here #}
+</style></head>
+<body>
+  <div class="head">
+    {% if logo %}<img class="logo" src="{{ logo }}" alt="">{% else %}<svg viewBox="0 0 40 40"><g>{% for c in "#2E8BFF #D81B72 #FFA91F #1FA65A #7C5CFF"|split:" " %}<path d="M20 20 C 13.6 14.2, 13.8 5.2, 20 2 C 26.2 5.2, 26.4 14.2, 20 20 Z" fill="{{ c }}" fill-opacity="0.9" transform="rotate({% widthratio forloop.counter0 1 72 %} 20 20)"/>{% endfor %}<circle cx="20" cy="20" r="3" fill="#fff"/></g></svg>{% endif %}{# the letterhead logo is a slot in Settings, Brand and media: a data address, the only kind of picture a PDF may load besides our own files #}
+    <div><div class="dept">Department of Commerce</div><div class="fac">Faculty of Commerce and Business</div><div class="uni">Delhi School of Economics, University of Delhi, Delhi 110007</div></div>
+  </div>
+  <div class="band"><span style="background:#2E8BFF"></span><span style="background:#D81B72"></span><span style="background:#FFA91F"></span><span style="background:#1FA65A"></span><span style="background:#7C5CFF"></span></div>
+  <div class="meta"><span>No. {{ serial_no }}</span><span>Date: {{ today }}</span></div>
+  <div class="body">{{ body|safe }}</div>
+  <div class="foot">
+    <div class="sign"><div class="line"></div><strong>{{ template.signatory_designation|default:"Department office" }}</strong>{% if template.signatory_name %}{{ template.signatory_name }}<br>{% endif %}Department of Commerce, University of Delhi</div>
+    {% if qr %}<div class="qr"><img src="{{ qr }}" alt="">Scan to verify</div>{% endif %}
+  </div>
+</body></html>

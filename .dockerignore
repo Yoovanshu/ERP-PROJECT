@@ -1,0 +1,28 @@
+# What the image build never receives: data, secrets, history, caches and the server files. The image holds the application only.
+# Data and uploads (they live in volumes, never in the image)
+db.sqlite3*
+*.sqlite3
+media
+private_media
+backups
+preview
+preview-old-*
+staticfiles
+scripts/dev/shots
+dist
+*.zip
+*.tar.gz
+# Secrets
+.env
+.env.*
+# History, environments and caches
+.git
+.venv*
+.run
+.pytest_cache
+__pycache__
+**/__pycache__
+*.pyc
+**/*.pyc
+# Server configuration (firewall, SSH, fail2ban, journald): applied to the host, not needed inside the app image
+deploy/

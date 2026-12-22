@@ -1,0 +1,13 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ course.code }}{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'academics:courses' as back %}{% include "ui/components/page_header.html" with title=course.code lead=course.title back=back back_label="Course catalogue" %}
+<form method="post" class="card form form--wide" novalidate>{% csrf_token %}
+  <div class="form-row">{% field form.code %}{% field form.credits %}</div>
+  {% field form.title %}
+  <div class="form-row">{% field form.course_type %}{% field form.specialisation %}</div>
+  {% field form.syllabus_url %}
+  {% if can_edit %}<div class="form-actions"><button class="btn btn--primary" type="submit">Save course</button></div>{% else %}<p class="small muted">You can read the course catalogue. The office changes it.</p>{% endif %}
+</form>
+{% endblock %}

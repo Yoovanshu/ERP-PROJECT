@@ -1,0 +1,23 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Publish a new notice{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'privacy/privacy.css' %}">{% endblock %}
+{% block content %}
+{% url 'privacy:queue' as back %}{% include "ui/components/page_header.html" with title="Publish a new notice" lead="A published notice is never edited. A change is a new version with a new name. Everyone sees the new version once, the next time they use the portal." back=back back_label="Requests about data" %}
+<div class="grid-main">
+  <form method="post" class="form card" data-confirm="Publish this version? It replaces the current one for everybody." data-confirm-ok="Publish">{% csrf_token %}
+    {% include "ui/components/form_errors.html" %}
+    <div class="form-row">{% field form.version %}{% field form.title %}</div>
+    {% field form.body %}
+    {% field form.status %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "file-text" size=16 %}Publish this version</button></div>
+  </form>
+  <div class="stack">
+    <section class="card"><h2 class="card__title">In force now</h2>
+      {% if current %}<p class="mt-2">Version <strong>{{ current.version }}</strong>, published {{ current.published_on|fulldate }}.{% if current.is_draft %} Marked as a draft.{% endif %}</p>{% else %}<p class="mt-2 muted">None yet.</p>{% endif %}</section>
+    <section class="card"><h2 class="card__title">Earlier versions</h2>
+      <ul class="rows rows--tight mt-2">{% for v in versions %}<li><div class="row-main"><span class="row-title">{{ v.version }}</span><span class="row-meta">{{ v.published_on|fulldate }}{% if v.is_current %}, in force{% endif %}{% if v.is_draft %}, draft{% endif %}</span></div></li>{% endfor %}</ul></section>
+  </div>
+</div>
+{% if preview %}<section class="card mt-6"><h2 class="card__title">How your text will look</h2><div class="notice-body mt-3">{{ preview }}</div></section>{% endif %}
+{% endblock %}

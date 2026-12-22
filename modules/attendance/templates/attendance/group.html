@@ -1,0 +1,31 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Attendance: {{ group.course.title }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'attendance/attendance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% if request.portal == 'office' %}{% url 'attendance:office' %}{% elif teaches %}{% url 'attendance:faculty' %}{% else %}{% url 'attendance:programme' %}{% endif %}">{% icon "chevron-left" size=16 %}Attendance</a>
+    <h1>{{ group.course.title }}</h1><p class="lead"><span class="num">{{ group.course.code }}</span> · {{ group.label }} · {{ report|length }} students · minimum {{ minimum }}%</p></div>
+  {% if can_export %}<div class="page-head__actions"><a class="btn" href="?export=1">{% icon "file-spreadsheet" size=16 %}Excel for exam eligibility</a></div>{% endif %}
+</header>
+<div class="kpis">
+  <div class="kpi tone-{% if short %}alert{% else %}neem{% endif %}"><span class="kpi__value num">{{ short }}</span><span class="kpi__label">Below {{ minimum }}%</span><span class="kpi__hint">Listed first below</span></div>
+  <div class="kpi tone-sky"><span class="kpi__value num">{{ sessions|length }}</span><span class="kpi__label">Recent classes</span><span class="kpi__hint">Latest twelve shown on the right</span></div>
+</div>
+<div class="att-layout">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Student</th><th class="hide-sm">Roll number</th><th class="num">Attended</th><th style="width:34%">Standing</th></tr></thead>
+    <tbody>{% for r in report %}<tr{% if r.state == "short" %} class="is-flagged"{% endif %}>
+      <td><span class="strong">{{ r.student.full_name }}</span><span class="tiny faint" style="display:block">{{ r.student.class_label }}</span></td>
+      <td class="num small hide-sm">{{ r.student.exam_roll_no }}</td>
+      <td class="num">{{ r.present }} / {{ r.held }}</td>
+      <td>{% if r.pct is None %}<span class="faint small">No classes yet</span>{% else %}<div class="split small"><strong class="num">{{ r.pct }}%</strong><span class="muted">{% if r.state == "short" %}needs {{ r.need }}{% else %}can miss {{ r.can_miss }}{% endif %}</span></div>
+        <div class="meter tone-{{ r.tone }}" style="--value: {{ r.pct }}%; --min: {{ minimum }}%"><span></span><i></i></div>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <section class="card">
+    <h2 class="card__title mb-3">Recent classes</h2>
+    <ul class="rows rows--tight">{% for row in sessions %}{% with s=row.session %}<li><div class="row-main">{% if can_open %}<a class="row-title" href="{% url 'attendance:register' s.pk %}">{{ s.starts_at|date:"D j M" }}, {{ s.starts_at|clock }}</a>{% else %}<span class="row-title">{{ s.starts_at|date:"D j M" }}, {{ s.starts_at|clock }}</span>{% endif %}<span class="row-meta">{% if row.marked %}{{ s.topic|default:"No topic noted" }}{% else %}Not marked{% endif %}</span></div></li>{% endwith %}{% empty %}<li class="muted small">No classes held yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

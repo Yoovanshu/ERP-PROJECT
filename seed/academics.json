@@ -1,0 +1,3145 @@
+{
+ "programmes": [
+  {
+   "code": "mba-ba",
+   "short_name": "MBA (BA)",
+   "name": "MBA (Business Analytics)",
+   "student_type": "MBA",
+   "colour": "marigold",
+   "level": "pg",
+   "duration_terms": 4,
+   "started_year": null,
+   "order": 1,
+   "summary": "A two-year MBA that pairs core management with analytics: statistics, R and Python, machine learning, and analytics for finance, marketing, HR and supply chains.",
+   "highlights": [
+    "2 years, full time",
+    "4 semesters",
+    "14 programme electives"
+   ],
+   "admission_route": "Registration on the DU MBA admission portal, then group discussion and interview.",
+   "admission_url": "https://mbaadmission.uod.ac.in/index.php/site/login",
+   "syllabus_url": "https://drive.google.com/file/d/1gSYiOtLIoEXLGAHxS38J3HQDQqH7St3L/view",
+   "contact_email": "crt@mbadu.org"
+  },
+  {
+   "code": "mba-ib",
+   "short_name": "MBA (IB)",
+   "name": "MBA (International Business)",
+   "student_type": "MBA",
+   "colour": "sky",
+   "level": "pg",
+   "duration_terms": 4,
+   "started_year": 1985,
+   "order": 2,
+   "summary": "The international business MBA, grown from the PG Diploma in International Marketing first offered in 1985-86. Trade policy, international finance, global marketing and a foreign language for business.",
+   "highlights": [
+    "2 years, full time",
+    "Roots in 1985-86",
+    "Foreign language for business"
+   ],
+   "admission_route": "Registration on the DU MBA admission portal, then group discussion and interview.",
+   "admission_url": "https://mbaadmission.uod.ac.in/index.php/site/login",
+   "syllabus_url": "https://drive.google.com/file/d/1Zpq9RsdnqS9Gg-otm3fbsg8oGz0cogFP/view",
+   "contact_email": "placements@mibdu.org"
+  },
+  {
+   "code": "mba-hrd",
+   "short_name": "MBA (HRD)",
+   "name": "MBA (Human Resource Development)",
+   "student_type": "MBA",
+   "colour": "bougainvillea",
+   "level": "pg",
+   "duration_terms": 4,
+   "started_year": 1995,
+   "order": 3,
+   "summary": "Started in 1995 as MHROD. People management in depth: organisational change, learning and development, labour law, compensation and HR analytics.",
+   "highlights": [
+    "2 years, full time",
+    "Since 1995",
+    "HR analytics and labour law"
+   ],
+   "admission_route": "Registration on the DU MBA admission portal, then group discussion and interview.",
+   "admission_url": "https://mbaadmission.uod.ac.in/index.php/site/login",
+   "syllabus_url": "https://drive.google.com/open?id=1Uj0lX0ubOxs_359pOOlQZgcleGKF3_fe",
+   "contact_email": "corporate.relations@commerce.example"
+  },
+  {
+   "code": "mcom",
+   "short_name": "M.Com",
+   "name": "Master of Commerce",
+   "student_type": "MCOM",
+   "colour": "neem",
+   "level": "pg",
+   "duration_terms": 4,
+   "started_year": 1967,
+   "order": 4,
+   "summary": "The department's founding programme, taught since 1967. Two years (or one year after a four-year degree) under PGCF, with specialisations in Accounting, Finance, Human Resource, International Business and Marketing.",
+   "highlights": [
+    "88 credits over 2 years",
+    "5 specialisations",
+    "Since 1967"
+   ],
+   "admission_route": "CUET (PG) and DU CSAS (PG).",
+   "admission_url": "",
+   "syllabus_url": "https://drive.google.com/file/d/18yntJUdiJAUQscdf_3koOMXbH61hMdLR/view",
+   "contact_email": "placements@commerce.example"
+  },
+  {
+   "code": "phd",
+   "short_name": "PhD",
+   "name": "PhD in Commerce",
+   "student_type": "PHD",
+   "colour": "lilac",
+   "level": "doctoral",
+   "duration_terms": 6,
+   "started_year": null,
+   "order": 5,
+   "summary": "Doctoral research in accounting, finance, international business, marketing, and organisational behaviour and development, under DU Ordinance VI (2023) and UGC regulations.",
+   "highlights": [
+    "Coursework, then research",
+    "Six-monthly progress reviews",
+    "Admission on the DU portal"
+   ],
+   "admission_route": "DU PhD admission portal. Eligibility: 55% in M.Com, M.Phil, MBA, MIB, MHROD or MFC (5% relaxation for reserved categories and PwD).",
+   "admission_url": "https://admission.uod.ac.in/?Ph.D.-Admissions",
+   "syllabus_url": "",
+   "contact_email": "phd@commerce.example"
+  }
+ ],
+ "specialisations": [
+  {
+   "code": "G",
+   "name": "General"
+  },
+  {
+   "code": "H",
+   "name": "Human Resource"
+  },
+  {
+   "code": "A",
+   "name": "Accounting"
+  },
+  {
+   "code": "F",
+   "name": "Finance"
+  },
+  {
+   "code": "I",
+   "name": "International Business"
+  },
+  {
+   "code": "M",
+   "name": "Marketing"
+  }
+ ],
+ "courses": [
+  {
+   "code": "MBABACC101",
+   "title": "Management and Organisational Behaviour",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC102",
+   "title": "Marketing Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC103",
+   "title": "Accounting for Managers",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC104",
+   "title": "Economics for Managers",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC105",
+   "title": "Business Statistics and Research Methods",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC106",
+   "title": "Introduction to Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC107",
+   "title": "Data Visualisation",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC108",
+   "title": "Indian Knowledge System",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC201",
+   "title": "Corporate Finance",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC202",
+   "title": "Human Resource Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC203",
+   "title": "Big Data and Cloud Computing",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC204",
+   "title": "Using R for Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC205",
+   "title": "Operations Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC206",
+   "title": "Management Science",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC207",
+   "title": "Data Warehousing and Data Mining",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC208",
+   "title": "Life Skills and Communication",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC301",
+   "title": "Corporate Governance, Ethics and Sustainability",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC302",
+   "title": "Using Python for Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC303",
+   "title": "Artificial Intelligence and Machine Learning",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC304",
+   "title": "HR Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC305",
+   "title": "Marketing Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC306",
+   "title": "Financial Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC307",
+   "title": "Summer Internship Project Report",
+   "course_type": "project",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC401",
+   "title": "Entrepreneurship and New Venture Planning",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC402",
+   "title": "Strategic Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC403",
+   "title": "Supply Chain Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC404",
+   "title": "Healthcare Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC405",
+   "title": "Social Media Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC406",
+   "title": "Cyber Threats and Security",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABACC407",
+   "title": "Indian Ethos and Leadership",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC01",
+   "title": "Project Management Professional-2",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC02",
+   "title": "Startup-2",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC03",
+   "title": "Internet of Things",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC04",
+   "title": "Compensation Management",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC05",
+   "title": "Learning and Development",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC06",
+   "title": "Digital Marketing Analytics",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC07",
+   "title": "Financial Modeling using Excel",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC08",
+   "title": "Knowledge Management",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC09",
+   "title": "Human Resource Information System",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC10",
+   "title": "Advanced Machine Learning",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC11",
+   "title": "Time Series Analytics",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC12",
+   "title": "Predictive Analytics",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC13",
+   "title": "Enterprise Performance Management",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBABAEC14",
+   "title": "Robotic Process Automation in Business",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE01",
+   "title": "Entrepreneurship and New Venture Planning",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE03",
+   "title": "Skills and Techniques of Accounting",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE04",
+   "title": "Business Analysis using Financial Statements",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE05",
+   "title": "Life Skills and Communication",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE06",
+   "title": "Indian Ethos and Leadership",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE07",
+   "title": "Financial Modeling using Excel",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE08",
+   "title": "Financial Markets and Institutions",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE09",
+   "title": "Planning for Personal Finance",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE10",
+   "title": "Investment Management",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE11",
+   "title": "Project Management Professional-1",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE12",
+   "title": "International Financial Management",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE13",
+   "title": "Startup-1",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE14",
+   "title": "Enterprise Risk Management",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMOE15",
+   "title": "World Law Prospects",
+   "course_type": "open_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC101",
+   "title": "Management and Organizational Behaviour",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC102",
+   "title": "Marketing Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC103",
+   "title": "Accounting for Managers",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC104",
+   "title": "Economics for Managers",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC105",
+   "title": "International Business Environment",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC106",
+   "title": "International Trade, Investment and Policy Framework",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC107",
+   "title": "Business Statistics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC201",
+   "title": "Legal Aspects of Business",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC202",
+   "title": "International Trade Practices, Procedures and Documentation",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC203",
+   "title": "International Marketing Research",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC204",
+   "title": "International Marketing",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC205",
+   "title": "Corporate Finance",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC206",
+   "title": "International Financial System",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC207",
+   "title": "Management Science",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC301",
+   "title": "Ethics, Corporate Governance and Sustainability",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC302",
+   "title": "E-Business and Digital Marketing",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC303",
+   "title": "Service Marketing and Customer Relationship Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC304",
+   "title": "International Financial Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC305",
+   "title": "International Supply Chain Management and Logistics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC306",
+   "title": "Foreign Language for Business-I",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC401",
+   "title": "Investment Analysis and Portfolio Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC402",
+   "title": "Global Strategic Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC403",
+   "title": "Cross-Cultural Consumer Behaviour and Industrial Buying Behaviour",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC404",
+   "title": "International Advertising and Brand Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC405",
+   "title": "International Human Resource Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBCC406",
+   "title": "India's Foreign Trade and Investment",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBEC01",
+   "title": "Project Report",
+   "course_type": "project",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBEC02",
+   "title": "Cyber Laws and Business Decisions",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBEC03",
+   "title": "IFRS and International Taxation",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBEC04",
+   "title": "Business Analytics",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBEC05",
+   "title": "Foreign Language for Business-II",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBIBEC06",
+   "title": "Legal Dimensions of International Business",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC101",
+   "title": "Management Principles and Practices",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC102",
+   "title": "Accounting for Managers",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC103",
+   "title": "Economics for Managers",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC104",
+   "title": "Business Statistics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC105",
+   "title": "Legal Framework for Business",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC106",
+   "title": "Human Resource Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC107",
+   "title": "Marketing Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC201",
+   "title": "Human Resource Development",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC202",
+   "title": "Organizational Behaviour",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC203",
+   "title": "Human Resource Information System",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC204",
+   "title": "Performance Management and Talent Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC205",
+   "title": "Finance for Managers",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC206",
+   "title": "Labour and Social Security Laws",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC207",
+   "title": "Management of Human Capital",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC301",
+   "title": "Organizational Change and Development",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC302",
+   "title": "Learning and Development",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC303",
+   "title": "Management of Industrial Relations",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC304",
+   "title": "Compensation Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC305",
+   "title": "Negotiations and Union Management Relations",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC306",
+   "title": "Social Research Methods",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC401",
+   "title": "International Human Resource Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC402",
+   "title": "Ethics, Corporate Governance and Sustainability",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC403",
+   "title": "Strategic Human Resource Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC404",
+   "title": "E-Business and Cyber Laws",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC405",
+   "title": "HR Analytics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHRCC406",
+   "title": "Managing Innovation and Transformation",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHREC01",
+   "title": "Dissertation Project",
+   "course_type": "project",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHREC02",
+   "title": "Knowledge Management",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHREC03",
+   "title": "E-Business and Digital Marketing",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "MBHREC04",
+   "title": "Financial Planning",
+   "course_type": "programme_elective",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC001",
+   "title": "Advanced Cost and Performance Analysis",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC002",
+   "title": "Managerial Economics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC003",
+   "title": "Business Research Methods",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC004",
+   "title": "Organizational Behavior and Leadership",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC005",
+   "title": "Corporate Governance and Business Ethics",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC006",
+   "title": "Strategic Financial Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC007",
+   "title": "Business Analytics and Decision Science",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC008",
+   "title": "Strategic Marketing Management",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC009",
+   "title": "Global Trade and Investment Policy",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMC010",
+   "title": "International Taxation and Regulatory Strategy",
+   "course_type": "core",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMCR01",
+   "title": "Conceptual Foundations of Commerce Research",
+   "course_type": "research",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "DSEG01",
+   "title": "Business, Society and Commerce",
+   "course_type": "dse",
+   "specialisation": "General",
+   "credits": 4
+  },
+  {
+   "code": "DSEH01",
+   "title": "Digital Transformation in Human Resource Systems",
+   "course_type": "dse",
+   "specialisation": "Human Resource",
+   "credits": 4
+  },
+  {
+   "code": "DSEA01",
+   "title": "Digital Accounting",
+   "course_type": "dse",
+   "specialisation": "Accounting",
+   "credits": 4
+  },
+  {
+   "code": "DSEF01",
+   "title": "Wealth Management",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEI01",
+   "title": "International Trade Logistics",
+   "course_type": "dse",
+   "specialisation": "International Business",
+   "credits": 4
+  },
+  {
+   "code": "DSEM01",
+   "title": "Digital Marketing",
+   "course_type": "dse",
+   "specialisation": "Marketing",
+   "credits": 4
+  },
+  {
+   "code": "DSEG02",
+   "title": "Corporate Laws, Cases and Application",
+   "course_type": "dse",
+   "specialisation": "General",
+   "credits": 4
+  },
+  {
+   "code": "DSEH02",
+   "title": "Organizational Development and Change Management",
+   "course_type": "dse",
+   "specialisation": "Human Resource",
+   "credits": 4
+  },
+  {
+   "code": "DSEA02",
+   "title": "Advanced Management Accounting",
+   "course_type": "dse",
+   "specialisation": "Accounting",
+   "credits": 4
+  },
+  {
+   "code": "DSEF02",
+   "title": "Security Analysis and Portfolio Management",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEI02",
+   "title": "India and the Global Economy",
+   "course_type": "dse",
+   "specialisation": "International Business",
+   "credits": 4
+  },
+  {
+   "code": "DSEM02",
+   "title": "Consumer Behavior",
+   "course_type": "dse",
+   "specialisation": "Marketing",
+   "credits": 4
+  },
+  {
+   "code": "DSEG03",
+   "title": "Board Dynamics and Governance",
+   "course_type": "dse",
+   "specialisation": "General",
+   "credits": 4
+  },
+  {
+   "code": "DSEH03",
+   "title": "Strategic Human Resource Management",
+   "course_type": "dse",
+   "specialisation": "Human Resource",
+   "credits": 4
+  },
+  {
+   "code": "DSEH04",
+   "title": "Performance Management and Employee Engagement",
+   "course_type": "dse",
+   "specialisation": "Human Resource",
+   "credits": 4
+  },
+  {
+   "code": "DSEH05",
+   "title": "Compensation and Negotiation Strategy",
+   "course_type": "dse",
+   "specialisation": "Human Resource",
+   "credits": 4
+  },
+  {
+   "code": "DSEA03",
+   "title": "Accounting Information System",
+   "course_type": "dse",
+   "specialisation": "Accounting",
+   "credits": 4
+  },
+  {
+   "code": "DSEA04",
+   "title": "Accounting for Corporate Restructuring",
+   "course_type": "dse",
+   "specialisation": "Accounting",
+   "credits": 4
+  },
+  {
+   "code": "DSEA05",
+   "title": "Sustainability and Responsibility Reporting",
+   "course_type": "dse",
+   "specialisation": "Accounting",
+   "credits": 4
+  },
+  {
+   "code": "DSEF03",
+   "title": "Behavioral Finance",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEF04",
+   "title": "Financial Analytics",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEF05",
+   "title": "Banking, Financial Institutions and Markets",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEI03",
+   "title": "International Trade Procedures and Documentation",
+   "course_type": "dse",
+   "specialisation": "International Business",
+   "credits": 4
+  },
+  {
+   "code": "DSEI04",
+   "title": "Multinational Enterprises and Sustainable Development",
+   "course_type": "dse",
+   "specialisation": "International Business",
+   "credits": 4
+  },
+  {
+   "code": "DSEI05",
+   "title": "International Business Strategy",
+   "course_type": "dse",
+   "specialisation": "International Business",
+   "credits": 4
+  },
+  {
+   "code": "DSEM03",
+   "title": "Brand Management",
+   "course_type": "dse",
+   "specialisation": "Marketing",
+   "credits": 4
+  },
+  {
+   "code": "DSEM04",
+   "title": "Marketing Analytics",
+   "course_type": "dse",
+   "specialisation": "Marketing",
+   "credits": 4
+  },
+  {
+   "code": "DSEM05",
+   "title": "Service Marketing",
+   "course_type": "dse",
+   "specialisation": "Marketing",
+   "credits": 4
+  },
+  {
+   "code": "DSEH06",
+   "title": "Leadership Development and Succession Planning",
+   "course_type": "dse",
+   "specialisation": "Human Resource",
+   "credits": 4
+  },
+  {
+   "code": "DSEH07",
+   "title": "Employee Wellbeing and Organizational Outcomes",
+   "course_type": "dse",
+   "specialisation": "Human Resource",
+   "credits": 4
+  },
+  {
+   "code": "DSEH08",
+   "title": "Industrial Laws and Relations",
+   "course_type": "dse",
+   "specialisation": "Human Resource",
+   "credits": 4
+  },
+  {
+   "code": "DSEA06",
+   "title": "Global Financial Reporting Standards",
+   "course_type": "dse",
+   "specialisation": "Accounting",
+   "credits": 4
+  },
+  {
+   "code": "DSEA07",
+   "title": "Accounting Analytics",
+   "course_type": "dse",
+   "specialisation": "Accounting",
+   "credits": 4
+  },
+  {
+   "code": "DSEA08",
+   "title": "Forensic Accounting and Fraud Examination",
+   "course_type": "dse",
+   "specialisation": "Accounting",
+   "credits": 4
+  },
+  {
+   "code": "DSEF06",
+   "title": "International Financial Management",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEF07",
+   "title": "Financial Econometrics",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEF08",
+   "title": "Derivatives and Risk Management",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEF09",
+   "title": "Sustainable Finance",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEF10",
+   "title": "International Financial System",
+   "course_type": "dse",
+   "specialisation": "Finance",
+   "credits": 4
+  },
+  {
+   "code": "DSEI06",
+   "title": "Global Value Chain and Multinational Enterprise",
+   "course_type": "dse",
+   "specialisation": "International Business",
+   "credits": 4
+  },
+  {
+   "code": "DSEI07",
+   "title": "Emerging Markets and Multinational Enterprises",
+   "course_type": "dse",
+   "specialisation": "International Business",
+   "credits": 4
+  },
+  {
+   "code": "DSEM06",
+   "title": "Strategic Advertising Management",
+   "course_type": "dse",
+   "specialisation": "Marketing",
+   "credits": 4
+  },
+  {
+   "code": "DSEM07",
+   "title": "Supply Chain Management and Logistics",
+   "course_type": "dse",
+   "specialisation": "Marketing",
+   "credits": 4
+  },
+  {
+   "code": "DSEM08",
+   "title": "Sales and Distribution Management",
+   "course_type": "dse",
+   "specialisation": "Marketing",
+   "credits": 4
+  },
+  {
+   "code": "COMRM01",
+   "title": "Advanced Research Methodology",
+   "course_type": "research",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMRM02",
+   "title": "Tools for Research",
+   "course_type": "research",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMRM03",
+   "title": "Techniques for Research Writing",
+   "course_type": "research",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMSBC01",
+   "title": "Financial Planning",
+   "course_type": "sbc",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMSBC02",
+   "title": "Modelling for Financial Decisions",
+   "course_type": "sbc",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMSBC03",
+   "title": "Econometrics",
+   "course_type": "sbc",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMSBC04",
+   "title": "Trade Analytics",
+   "course_type": "sbc",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMSBC05",
+   "title": "Retail Formats",
+   "course_type": "sbc",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMSBC06",
+   "title": "Decoding Union Budgets",
+   "course_type": "sbc",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE01",
+   "title": "Management and Organizational Behaviour",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE02",
+   "title": "Basics of Accounting",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE03",
+   "title": "Indian Ethos and Leadership",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE04",
+   "title": "Personal Finance",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE05",
+   "title": "Entrepreneurship",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE06",
+   "title": "Customer Relationship Management",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE07",
+   "title": "Entrepreneurial Finance",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE08",
+   "title": "ESG and Business Sustainability",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE09",
+   "title": "Financial Modelling Using Excel",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  },
+  {
+   "code": "COMGE10",
+   "title": "Marketing for Start Ups",
+   "course_type": "ge",
+   "specialisation": null,
+   "credits": 4
+  }
+ ],
+ "structure": [
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC101",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC102",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC103",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC104",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC105",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC106",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC107",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 7
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC108",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 8
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC201",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC202",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC203",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC204",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC205",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC206",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC207",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 7
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC208",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 8
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC301",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC302",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC303",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC304",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC305",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC306",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC307",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 7
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC401",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC402",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC403",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC404",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC405",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC406",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABACC407",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 7
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC01",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 101
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC02",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 102
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC03",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 103
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC04",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 104
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC05",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 105
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC06",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 106
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC07",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 107
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC08",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 108
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC09",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 109
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC10",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 110
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC11",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 111
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC12",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 112
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC13",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 113
+  },
+  {
+   "programme": "mba-ba",
+   "course": "MBABAEC14",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 114
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE03",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 203
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE04",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 204
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE08",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 208
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE09",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 209
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE10",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 210
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE11",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 211
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE12",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 212
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE13",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 213
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE14",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 214
+  },
+  {
+   "programme": "mba-ba",
+   "course": "COMOE15",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 215
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC101",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC102",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC103",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC104",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC105",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC106",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC107",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 7
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC201",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC202",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC203",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC204",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC205",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC206",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC207",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 7
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC301",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC302",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC303",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC304",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC305",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC306",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC401",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC402",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC403",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC404",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC405",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBCC406",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBEC01",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 101
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBEC02",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 102
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBEC03",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 103
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBEC04",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 104
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBEC05",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 105
+  },
+  {
+   "programme": "mba-ib",
+   "course": "MBIBEC06",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 106
+  },
+  {
+   "programme": "mba-ib",
+   "course": "COMOE01",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 201
+  },
+  {
+   "programme": "mba-ib",
+   "course": "COMOE03",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 203
+  },
+  {
+   "programme": "mba-ib",
+   "course": "COMOE04",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 204
+  },
+  {
+   "programme": "mba-ib",
+   "course": "COMOE05",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 205
+  },
+  {
+   "programme": "mba-ib",
+   "course": "COMOE06",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 206
+  },
+  {
+   "programme": "mba-ib",
+   "course": "COMOE07",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 207
+  },
+  {
+   "programme": "mba-ib",
+   "course": "COMOE08",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 208
+  },
+  {
+   "programme": "mba-ib",
+   "course": "COMOE09",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 209
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC101",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC102",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC103",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC104",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC105",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC106",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC107",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 7
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC201",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC202",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC203",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC204",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC205",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC206",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC207",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 7
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC301",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC302",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC303",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC304",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC305",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC306",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC401",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC402",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC403",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC404",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 4
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC405",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 5
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHRCC406",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 6
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHREC01",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 101
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHREC02",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 102
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHREC03",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 103
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "MBHREC04",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Programme elective",
+   "order": 104
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "COMOE01",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 201
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "COMOE03",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 203
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "COMOE04",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 204
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "COMOE05",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 205
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "COMOE06",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 206
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "COMOE07",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 207
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "COMOE08",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 208
+  },
+  {
+   "programme": "mba-hrd",
+   "course": "COMOE10",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Open elective",
+   "order": 210
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC001",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC002",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC003",
+   "term_number": 1,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC004",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC005",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC006",
+   "term_number": 2,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 3
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC007",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC008",
+   "term_number": 3,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC009",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 1
+  },
+  {
+   "programme": "mcom",
+   "course": "COMC010",
+   "term_number": 4,
+   "is_mandatory": true,
+   "basket": "",
+   "order": 2
+  },
+  {
+   "programme": "mcom",
+   "course": "COMCR01",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Research track",
+   "order": 50
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEG01",
+   "term_number": 1,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 101
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEH01",
+   "term_number": 1,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 102
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEA01",
+   "term_number": 1,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 103
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF01",
+   "term_number": 1,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 104
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEI01",
+   "term_number": 1,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 105
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEM01",
+   "term_number": 1,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 106
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEG02",
+   "term_number": 2,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 101
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEH02",
+   "term_number": 2,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 102
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEA02",
+   "term_number": 2,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 103
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF02",
+   "term_number": 2,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 104
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEI02",
+   "term_number": 2,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 105
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEM02",
+   "term_number": 2,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 106
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEG03",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 101
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEH03",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 102
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEH04",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 103
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEH05",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 104
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEA03",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 105
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEA04",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 106
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEA05",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 107
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF03",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 108
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF04",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 109
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF05",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 110
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEI03",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 111
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEI04",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 112
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEI05",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 113
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEM03",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 114
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEM04",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 115
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEM05",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 116
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEH06",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 101
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEH07",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 102
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEH08",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 103
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEA06",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 104
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEA07",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 105
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEA08",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 106
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF06",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 107
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF07",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 108
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF08",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 109
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF09",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 110
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEF10",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 111
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEI06",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 112
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEI07",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 113
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEM06",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 114
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEM07",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 115
+  },
+  {
+   "programme": "mcom",
+   "course": "DSEM08",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Discipline specific elective",
+   "order": 116
+  },
+  {
+   "programme": "mcom",
+   "course": "COMRM01",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Research track",
+   "order": 61
+  },
+  {
+   "programme": "mcom",
+   "course": "COMRM02",
+   "term_number": 3,
+   "is_mandatory": false,
+   "basket": "Research track",
+   "order": 62
+  },
+  {
+   "programme": "mcom",
+   "course": "COMRM03",
+   "term_number": 4,
+   "is_mandatory": false,
+   "basket": "Research track",
+   "order": 61
+  },
+  {
+   "programme": "mcom",
+   "course": "COMSBC01",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Skill based course",
+   "order": 301
+  },
+  {
+   "programme": "mcom",
+   "course": "COMSBC02",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Skill based course",
+   "order": 302
+  },
+  {
+   "programme": "mcom",
+   "course": "COMSBC03",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Skill based course",
+   "order": 303
+  },
+  {
+   "programme": "mcom",
+   "course": "COMSBC04",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Skill based course",
+   "order": 304
+  },
+  {
+   "programme": "mcom",
+   "course": "COMSBC05",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Skill based course",
+   "order": 305
+  },
+  {
+   "programme": "mcom",
+   "course": "COMSBC06",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Skill based course",
+   "order": 306
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE01",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 401
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE02",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 402
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE03",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 403
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE04",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 404
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE05",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 405
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE06",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 406
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE07",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 407
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE08",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 408
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE09",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 409
+  },
+  {
+   "programme": "mcom",
+   "course": "COMGE10",
+   "term_number": null,
+   "is_mandatory": false,
+   "basket": "Generic elective",
+   "order": 410
+  }
+ ]
+}

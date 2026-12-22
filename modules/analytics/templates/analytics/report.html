@@ -1,0 +1,28 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'analytics/analytics.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% url 'analytics:dashboard' %}">{% icon "chevron-left" size=16 %}Reports</a>
+    <h1>{{ report.title }}</h1>
+    <p class="lead">{{ report.description }} {{ total }} row{{ total|pluralize }}{% if q %}, {{ matched }} match “{{ q }}”{% endif %}.</p>
+  </div>
+  {% if can_download %}<div class="page-head__actions"><a class="btn btn--primary" href="?format=xlsx">{% icon "file-spreadsheet" %}Download Excel</a></div>{% endif %}
+</header>
+<form class="filters" method="get">
+  <label class="search">{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Filter rows" aria-label="Filter rows"></label>
+  <button class="btn" type="submit">Filter</button>{% if q %}<a class="small" href="?">Clear</a>{% endif %}
+</form>
+{% if cells %}
+<div class="table-wrap"><table class="table report-table">
+  <thead><tr>{% for h in report.header %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in cells %}<tr>{% for c in row %}<td{% if forloop.first %} class="strong"{% endif %} title="{{ c }}">{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}
+<p class="tiny faint mt-3">The Excel file has every row{% if q %}, not only the filtered ones{% endif %}, with dates and numbers you can sort.</p>
+{% else %}
+{% include "ui/components/empty.html" with icon="table" title="No rows" text="Nothing to show yet, or nothing matches the filter." tone="sky" %}
+{% endif %}
+{% endblock %}

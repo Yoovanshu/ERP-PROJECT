@@ -1,0 +1,9 @@
+<div class="columns" style="--h: {{ height }}px" role="list">
+  {% for row in rows %}
+  <div class="columns__col tone-{{ row.tone }}" role="listitem">
+    <span class="columns__value num">{{ row.display }}</span>
+    <span class="columns__bar" style="--v: {{ row.height }}%"></span>
+    <span class="columns__label">{{ row.label }}</span>
+  </div>
+  {% endfor %}
+</div>

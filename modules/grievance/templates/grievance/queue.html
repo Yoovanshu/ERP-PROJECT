@@ -1,0 +1,31 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Grievances{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Grievances</h1>
+    <p class="lead">Every grievance you handle, the oldest due first. Replies reach the person at once{% if sees_conduct %}. Conduct complaints are visible only to the committee and the Dean{% else %}. Conduct complaints go only to the committee and the Dean, so they are not listed here{% endif %}.</p></div>
+  <div class="page-head__actions"><a class="btn" href="{% url 'grievance:public' %}" target="_blank" rel="noopener">{% icon "external-link" %}Public form</a></div>
+</header>
+
+<div class="kpis">
+  <a class="kpi tone-sky" style="--i:0" href="?status=open"><span class="kpi__value num">{{ stats.open }}</span><span class="kpi__label">Open</span><span class="kpi__hint">{{ stats.new }} not taken up yet</span></a>
+  <a class="kpi tone-{% if stats.overdue %}alert{% else %}neem{% endif %}" style="--i:1" href="?status=overdue"><span class="kpi__value num">{{ stats.overdue }}</span><span class="kpi__label">Overdue</span><span class="kpi__hint">Past the {{ days }} working days</span></a>
+  <div class="kpi tone-marigold" style="--i:2"><span class="kpi__value num">{{ stats.week }}</span><span class="kpi__label">New this week</span><span class="kpi__hint">Last seven days</span></div>
+  <a class="kpi tone-neem" style="--i:3" href="?status=resolved"><span class="kpi__value num">{{ stats.resolved_90 }}</span><span class="kpi__label">Resolved</span><span class="kpi__hint">{% if stats.avg_days is not None %}{{ stats.avg_days }} days on average{% else %}In the last 90 days{% endif %}</span></a>
+</div>
+
+<nav class="segmented mb-4" aria-label="Status">{% for key, label in tabs %}<a href="{% qs status=key page=None %}"{% if status == key %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}{% if status == "overdue" %}<a class="is-active" aria-current="page" href="?status=overdue">Overdue</a>{% endif %}</nav>
+
+<form class="filters" method="get" hx-get="{% url 'grievance:queue' %}" hx-trigger="input changed delay:300ms from:input[name=q], change" hx-target="#queue-rows" hx-push-url="true" hx-vals='{"partial": "1"}'>
+  <input type="hidden" name="status" value="{{ status }}">
+  <label class="search">{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Ticket or subject" aria-label="Search grievances"></label>
+  <select class="select" name="category" aria-label="Category"><option value="">Every kind</option>{% for key, label in categories %}<option value="{{ key }}"{% if key == category %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label class="check small"><input type="checkbox" name="mine" value="1"{% if mine %} checked{% endif %}><span>With me</span></label>
+</form>
+
+<div id="queue-rows">{% include "grievance/partials/queue_rows.html" %}</div>
+
+{% if by_category %}<section class="card mt-6"><h2 class="card__title mb-4">Open grievances by kind</h2>{% bars by_category %}</section>{% endif %}
+{% endblock %}

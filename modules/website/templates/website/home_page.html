@@ -1,0 +1,261 @@
+{% extends "ui/base_public.html" %}
+{% load static wagtailcore_tags %}
+{% block title %}Faculty of Commerce and Business{% endblock %}
+{% block title_suffix %}, University of Delhi{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'website/home.css' %}"><link rel="stylesheet" href="{% static 'website/brand.css' %}">{% endblock %}
+{% block page_class %}home{% endblock %}
+{% block content %}
+
+{# 1. Hero: headline, the week's timetable as a mosaic (or the hero picture from Brand and media), and the live board rising into place #}
+<section class="hero" data-scene aria-label="Introduction">
+  <div class="hero__stage">
+    {% if brand.hero %}{% include "website/partials/brand_hero.html" %}{# the hero picture takes the mosaic's place #}
+    {% elif mosaic %}
+    <div class="hero__mosaic" data-range="0 0.7" aria-hidden="true">
+      {% for column in mosaic %}<div class="hero__col">{% for tone in column %}<span class="tile{% if tone %} tone-{{ tone }}{% endif %}" style="--d: {{ forloop.parentloop.counter0|add:forloop.counter0 }}"></span>{% endfor %}</div>{% endfor %}
+    </div>
+    {% else %}
+    <div class="hero__mosaic hero__mosaic--demo" data-range="0 0.7" aria-hidden="true">{% mosaic 6 16 %}</div>
+    {% endif %}
+
+    <div class="hero__copy wrap" data-range="0 0.5">
+      <h1 class="hero__title">{% for line in page.hero_lines %}<span class="line" style="--i: {{ forloop.counter0 }}">{{ line }}</span>{% endfor %}</h1>
+      <p class="hero__lead">{{ page.hero_lead }}</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg btn--pill" href="/programmes/">Explore programmes</a>
+        <a class="btn btn--lg btn--pill" href="/portal/">{% icon "log-in" %}Sign in to the portal</a>
+      </div>
+      {% if not brand.hero and brand.can_edit %}<div class="hero__note">{% include "website/partials/slot_placeholder.html" with compact=True title="Hero picture: a wide picture goes here" size="It fills this background. 1600 by 700 pixels. Alt text is required." %}</div>{% endif %}
+    </div>
+
+    <div class="hero__board" data-range="0.12 0.72">
+      <div class="board-card">
+        <div class="board-card__head">
+          <div><strong>Now on campus</strong><span class="muted small">{{ now|fulldate }}</span></div>
+          <a class="chip chip--warn chip--live" href="/campus/">Live</a>
+        </div>
+        <div class="board-scroll" role="region" aria-label="Halls now and next" tabindex="0" hx-get="/campus/board/" hx-trigger="every 60s" hx-swap="innerHTML">{% include "spaces/partials/board.html" %}</div>
+      </div>
+    </div>
+    <p class="hero__hint" aria-hidden="true">{% icon "chevron-down" size=18 %}</p>
+  </div>
+</section>
+
+{# 2. Statement: words light up as you scroll #}
+<section class="statement" data-scene aria-label="About the department">
+  <div class="statement__stage wrap">
+    <p class="statement__text" data-words data-from="0.08" data-to="0.82">{{ page.statement }}</p>
+  </div>
+</section>
+
+{# 3. Programmes: a pinned horizontal gallery, one colour per programme #}
+{% if programmes %}
+<section class="gallery" data-scene aria-labelledby="gallery-title" style="--count: {{ programmes|length }}">
+  <div class="gallery__stage">
+    <div class="wrap gallery__head">
+      <h2 id="gallery-title">Five ways to study commerce here.</h2>
+      <div class="gallery__bar" aria-hidden="true"><span></span></div>
+    </div>
+    <div class="gallery__viewport">
+      <div class="gallery__track" data-hscroll>
+        {% for row in programmes %}{% with p=row.obj %}
+        <article class="panel-prog tone-{{ p.colour }} text-{{ row.text }}">
+          <svg class="panel-prog__petal" viewBox="0 0 40 40" aria-hidden="true">{% for n in "01234"|make_list %}<path{% if forloop.counter == forloop.parentloop.counter %} class="is-mine"{% endif %} d="M20 20 C 13.6 14.2, 13.8 5.2, 20 2 C 26.2 5.2, 26.4 14.2, 20 20 Z" transform="rotate({% widthratio forloop.counter0 1 72 %} 20 20)"/>{% endfor %}</svg>
+          <div class="panel-prog__top">
+            <p class="panel-prog__short">{{ p.short_name }}</p>
+            <h3 class="panel-prog__name">{{ p.name }}</h3>
+            <p class="panel-prog__summary">{{ p.summary }}</p>
+          </div>
+          <div class="panel-prog__foot">
+            <ul class="panel-prog__facts" role="list">{% for h in p.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
+            <a class="btn btn--lg btn--pill panel-prog__cta" href="{{ p.get_absolute_url }}">See the programme</a>
+          </div>
+        </article>
+        {% endwith %}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 4. The ledger: the department in figures #}
+{% with lines=page.ledger_lines %}{% if lines %}
+<section class="section ledger-section" aria-labelledby="ledger-title">
+  <div class="wrap ledger-wrap">
+    <div class="ledger-intro reveal">
+      <h2 id="ledger-title">The department, in figures.</h2>
+      <p class="lead mt-4">Kept the way commerce keeps its books: line by line, with a total at the foot.</p>
+    </div>
+    <table class="ledger reveal">
+      <caption class="sr-only">The department in figures</caption>
+      <thead><tr><th scope="col">Particulars</th><th scope="col" class="num">Figure</th></tr></thead>
+      <tbody>
+        {% for line in lines %}
+        <tr><th scope="row">{{ line.label }}</th><td class="num"><span data-count="{{ line.value }}" data-suffix="{{ line.suffix }}">{{ line.value|indian }}{{ line.suffix }}</span></td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><th scope="row">Total</th><td class="num">{{ page.ledger_total }}</td></tr></tfoot>
+    </table>
+  </div>
+</section>
+{% endif %}{% endwith %}
+
+{# 4b. Video: the office's video, if any (Settings, Brand and media, tab Video and gallery) #}
+{% include "website/partials/home_video.html" %}
+
+{# 5. The portal: six small, live-looking pieces of the product #}
+<section class="section portal-section" aria-labelledby="portal-title">
+  <div class="wrap">
+    <div class="portal-head reveal">
+      <h2 id="portal-title">{{ page.portal_title }}</h2>
+      <p class="lead mt-4">{{ page.portal_lead }}</p>
+    </div>
+    <div class="bento">
+      <article class="tile-card reveal tone-bougainvillea" style="--d: 0ms">
+        <h3>Book a hall in two taps</h3>
+        <p>Free halls that fit, a hold while your advisor decides, confirmation on your phone.</p>
+        <div class="mini mini-booking">
+          <div class="split"><strong>Seminar Room</strong><span class="chip chip--warn">Held for 48 hours</span></div>
+          <span class="small muted">Saturday, 13:00 to 16:00, 40 seats</span>
+          <ol class="mini-steps"><li class="is-done">Faculty advisor</li><li class="is-current">Department office</li></ol>
+        </div>
+      </article>
+      <article class="tile-card reveal tone-neem" style="--d: 80ms">
+        <h3>Certificates that prove themselves</h3>
+        <p>Bonafide letters with a serial number and a QR code anyone can check.</p>
+        <div class="mini mini-cert">
+          <div><strong>Bonafide certificate</strong><span class="small muted num">FCB/BON/2026-27/0142</span><span class="chip chip--good mt-2">Genuine</span></div>
+          <svg class="mini-qr" viewBox="0 0 21 21" aria-hidden="true"><path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z" fill="currentColor"/><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z" fill="#fff"/><path d="M9 1h2v2H9zm0 4h2v2H9zm2 4h2v2h-2zM8 9h2v2H8zm6 3h2v2h-2zm-5 3h2v2H9zm4 0h2v2h-2zm4 1h2v2h-2zm-4 3h2v2h-2zm4 0h2v2h-2zM9 12h2v2H9zm7-3h2v2h-2z" fill="currentColor"/></svg>
+        </div>
+      </article>
+      <article class="tile-card reveal tone-marigold" style="--d: 160ms">
+        <h3>Attendance you can plan around</h3>
+        <p>Every subject, every class, and how many you can still miss.</p>
+        <div class="mini mini-ring">{% include "ui/components/ring.html" with value=84 label="84%" tone="neem" size=84 %}<span><strong>Financial Analytics</strong><span class="small muted">You can miss 3 more classes and stay above 75%.</span></span></div>
+      </article>
+      <article class="tile-card reveal tone-sky" style="--d: 0ms">
+        <h3>A timetable that keeps up</h3>
+        <p>When a class moves, every student's week moves with it.</p>
+        <div class="mini mini-week" aria-hidden="true">
+          {% for tone in "sky marigold neem bougainvillea lilac sky neem marigold bougainvillea sky lilac neem marigold sky bougainvillea"|split:" " %}<span class="tone-{{ tone }}"></span>{% endfor %}
+        </div>
+        <span class="chip chip--warn mt-3">Moved to Hall 4</span>
+      </article>
+      <article class="tile-card reveal tone-lilac" style="--d: 80ms">
+        <h3>One profile, filled once</h3>
+        <p>The office designs the form. Students fill it once. Certificates read from it.</p>
+        <div class="mini mini-form">
+          <div class="progress tone-lilac"><span style="--value: 80%"></span></div>
+          <ul role="list"><li>{% icon "check" size=14 %}Blood group</li><li>{% icon "check" size=14 %}Emergency contact</li><li>{% icon "lock" size=14 %}Bank details, restricted</li></ul>
+        </div>
+      </article>
+      <article class="tile-card reveal tone-bougainvillea" style="--d: 160ms">
+        <h3>Notices that find the right people</h3>
+        <p>A batch, a section, an elective group or a committee. Read receipts included.</p>
+        <div class="mini mini-notes">
+          <span>M.Com 2026-28: submit your DSE preferences</span>
+          <span>Analytics Committee: meeting on Friday</span>
+          <span>MBA (BA) seniors: revised timetable</span>
+        </div>
+      </article>
+    </div>
+    <div class="center mt-7 reveal"><a class="btn btn--ink btn--lg btn--pill" href="/portal/">{% icon "log-in" %}Sign in to the portal</a></div>
+  </div>
+</section>
+
+{# 6. Notices and events #}
+<section class="section section--wash news-section" aria-label="Notices and events">
+  <div class="wrap news">
+    <div class="news__notices reveal">
+      <div class="split mb-5"><h2>Notices</h2><a class="btn btn--sm btn--pill" href="/notices/">All notices</a></div>
+      {% if latest_notices %}
+      <ul class="notice-list" role="list">
+        {% for n in latest_notices %}
+        <li><a href="{{ n.get_absolute_url }}"><span class="tag tone-{{ n.tone }}">{{ n.get_category_display }}</span><strong>{{ n.title }}</strong><span class="small muted">{{ n.publish_at|shortdate }}</span></a></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">New notices appear here as soon as the office publishes them.</p>{% endif %}
+    </div>
+    <div class="news__events reveal">
+      <div class="split mb-5"><h2>Events</h2><a class="btn btn--sm btn--pill" href="/events/">All events</a></div>
+      {% for e in events %}
+        {% if forloop.first %}
+        <a class="event-feature tone-{{ e.tone }}" href="{% pageurl e %}">
+          <span class="event-feature__kind">{{ e.get_kind_display }}</span>
+          <strong class="event-feature__title">{{ e.title }}</strong>
+          {% if e.theme %}<span class="event-feature__theme">{{ e.theme }}</span>{% endif %}
+          <span class="event-feature__meta">{{ e.starts_on|date:"j F" }}{% if e.ends_on != e.starts_on %} to {{ e.ends_on|date:"j F Y" }}{% else %} {{ e.starts_on|date:"Y" }}{% endif %}{% if e.venue %}, {{ e.venue }}{% endif %}</span>
+          {% if e.days_to_go is not None %}<span class="event-feature__count"><strong class="num" data-count="{{ e.days_to_go }}" data-grouping="none">{{ e.days_to_go }}</strong> days to go</span>{% endif %}
+        </a>
+        {% else %}
+        <a class="event-row" href="{% pageurl e %}"><span class="event-row__date"><strong>{{ e.starts_on|date:"j" }}</strong>{{ e.starts_on|date:"M" }}</span><span><strong>{{ e.title }}</strong><span class="small muted">{{ e.get_kind_display }}{% if e.venue %}, {{ e.venue }}{% endif %}</span></span></a>
+        {% endif %}
+      {% empty %}<p class="muted">Upcoming seminars, workshops and conferences will be listed here.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+{# 7. Admissions #}
+{% if cycles %}
+<section class="section admissions-section" aria-labelledby="adm-title">
+  <div class="wrap">
+    <div class="split mb-6 reveal"><h2 id="adm-title">Admissions, step by step.</h2><a class="btn btn--pill" href="/admissions/">Admissions and results</a></div>
+    <div class="grid-3">
+      {% for c in cycles %}
+      <a class="card card--link cycle-card reveal tone-{{ c.tone }}" href="{% pageurl c %}" style="--d: {{ forloop.counter0 }}00ms">
+        <div class="split"><span class="tag">{{ c.programmes_label }}</span>{% chip c.status c.get_status_display %}</div>
+        <h3 class="mt-4">{{ c.title }}</h3>
+        <ol class="mini-timeline" role="list">
+          {% for s in c.ordered_steps|slice:":4" %}<li>{{ s.title }}</li>{% endfor %}
+        </ol>
+        <span class="small strong" style="color: var(--tone-ink)">See every step</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 7b. Photo strip: the office's photos, in its order (Settings, Brand and media) #}
+{% include "website/partials/brand_strip.html" %}
+
+{# 8. Faculty marquee #}
+{% if faculty %}
+<section class="section faculty-section" aria-labelledby="fac-title">
+  <div class="wrap split mb-6 reveal"><h2 id="fac-title">Taught by {{ faculty|length }} faculty.</h2><a class="btn btn--pill" href="/people/">Meet all {{ faculty|length }} faculty</a></div>
+  <div class="marquee" aria-label="Faculty members">
+    {% for row in faculty_rows %}
+    <div class="marquee__row{% if forloop.counter == 2 %} marquee__row--reverse{% endif %}">
+      <div class="marquee__track">
+        {% for copy in "12" %}{% for f in row %}
+        <a class="face tone-{{ f.colour }}" href="{{ f.get_absolute_url }}"{% if copy == "2" %} aria-hidden="true" tabindex="-1"{% endif %}><span class="avatar">{{ f.full_name|initials }}</span><span><strong>{{ f.display_name }}</strong><span>{{ f.areas.0|default:f.get_designation_display }}</span></span></a>
+        {% endfor %}{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# 8b. Photo gallery: the office's photos with a viewer (Settings, Brand and media, tab Video and gallery) #}
+{% include "website/partials/home_gallery.html" %}
+
+{# 9. Journal #}
+{% if journal.issue or journal.page %}
+<section class="section jcbs-section" aria-labelledby="jcbs-title">
+  <div class="wrap jcbs reveal">
+    <div class="jcbs__cover" aria-hidden="true"><span>JCBS</span><strong>{% if journal.issue %}Vol. {{ journal.issue.volume }}<br>Issue {{ journal.issue.issue }}{% endif %}</strong><em>Journal of Commerce and Business Studies</em></div>
+    <div class="jcbs__text">
+      <h2 id="jcbs-title">Journal of Commerce and Business Studies</h2>
+      <p class="lead mt-4">A peer-reviewed journal published by the department since 2013. Double-blind review, twice a year, no publication fee.</p>
+      <p class="small muted mt-3">ISSN 2322-0767{% if journal.issue %}. Latest: Volume {{ journal.issue.volume }}, Issue {{ journal.issue.issue }}, {{ journal.issue.period }}.{% endif %}</p>
+      <div class="cluster mt-5">
+        {% if journal.issue.url %}<a class="btn btn--primary btn--pill" href="{{ journal.issue.url }}" rel="noopener">Read the latest issue</a>{% endif %}
+        {% if journal.page %}<a class="btn btn--pill" href="{% pageurl journal.page %}">About the journal</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block banner %}{# the home page opens with its own hero, so it has no section banner #}{% endblock %}

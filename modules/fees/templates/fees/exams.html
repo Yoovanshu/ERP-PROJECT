@@ -1,0 +1,36 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Exam forms{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'fees/fees.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Exam forms</h1>
+    <p class="lead">Who has filled the University examination form and who has an admit card. Students tick these off themselves; office staff can correct any row.</p></div>
+  {% if can_write %}<div class="page-head__actions">{% if session %}<a class="btn" href="{% url 'fees:session_edit' session.pk %}">{% icon "pencil" size=16 %}Edit</a>{% endif %}<a class="btn btn--primary" href="{% url 'fees:session_new' %}">{% icon "plus" %}New exam session</a></div>{% endif %}
+</header>
+{% if session %}
+{% if sessions|length > 1 %}<nav class="segmented mb-5" aria-label="Exam session">{% for x in sessions %}<a href="?session={{ x.pk }}"{% if x.pk == session.pk %} class="is-active" aria-current="page"{% endif %}>{{ x.label }}</a>{% endfor %}</nav>{% endif %}
+<div class="kpis">
+  <div class="kpi tone-sky"><span class="kpi__value num">{{ summary.total }}</span><span class="kpi__label">Students</span><span class="kpi__hint">{% if session.form_due_on %}Forms due {{ session.form_due_on|date:"j F" }}{% else %}{{ session.term }}{% endif %}</span></div>
+  <a class="kpi tone-lilac" href="?session={{ session.pk }}&show=no_form"><span class="kpi__value num">{{ summary.forms_pct }}%</span><span class="kpi__label">Forms submitted</span><span class="kpi__hint">{{ summary.forms }} of {{ summary.total }}</span></a>
+  <a class="kpi tone-neem" href="?session={{ session.pk }}&show=no_card"><span class="kpi__value num">{{ summary.cards_pct }}%</span><span class="kpi__label">Admit cards</span><span class="kpi__hint">{{ summary.cards }} of {{ summary.total }}</span></a>
+</div>
+<form class="filters" method="get">
+  <input type="hidden" name="session" value="{{ session.pk }}">
+  <label class="search">{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name or roll number" aria-label="Search"></label>
+  <select class="select" name="batch" data-autosubmit aria-label="Batch"><option value="">Every batch</option>{% for b in batches %}<option value="{{ b.pk }}"{% if b.pk|stringformat:"s" == batch %} selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+  <select class="select" name="show" data-autosubmit aria-label="Show"><option value="">Everyone</option><option value="no_form"{% if show == "no_form" %} selected{% endif %}>Form not submitted</option><option value="no_card"{% if show == "no_card" %} selected{% endif %}>No admit card</option></select>
+  <span class="grow"></span>
+  <a class="btn btn--sm" href="?session={{ session.pk }}&batch={{ batch }}&show={{ show }}&export=1">{% icon "file-spreadsheet" size=16 %}Excel</a>
+</form>
+{% if can_write %}<form method="post" class="mb-4">{% csrf_token %}<input type="hidden" name="action" value="remind"><button class="btn btn--sm btn--ghost" type="submit">{% icon "bell-ring" size=16 %}Remind everyone who has not submitted</button></form>{% endif %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Student</th><th class="hide-sm">Roll number</th><th class="center">Form submitted</th><th class="center">Admit card</th></tr></thead>
+  <tbody>{% for r in page %}{% include "fees/partials/exam_row.html" %}{% empty %}<tr><td colspan="4" class="muted">No one matches.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}
+{% else %}
+{% if can_write %}{% include "ui/components/empty.html" with icon="clipboard-list" title="No exam sessions yet" text="Open a session when the University announces examination forms. Every student gets a checklist." action_url="/portal/fees/office/exams/new/" action_label="New exam session" tone="lilac" %}
+{% else %}{% include "ui/components/empty.html" with icon="clipboard-list" title="No exam sessions yet" text="Office staff open a session when the University announces examination forms." tone="lilac" %}{% endif %}
+{% endif %}
+{% endblock %}

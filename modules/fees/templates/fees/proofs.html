@@ -1,0 +1,20 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Proofs to check{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'fees/fees.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'fees:office' %}">{% icon "chevron-left" size=16 %}Fees</a>
+    <h1>Proofs to check</h1><p class="lead">Match each reference with the University statement, then mark it paid. Amounts that differ from the fee are flagged in red. A payment with no receipt needs a written reason, one at a time.</p></div>
+  {% if rows and can_write %}<div class="page-head__actions"><form id="bulk-form" method="post" data-confirm="Mark every selected payment as paid?" data-confirm-ok="Mark as paid">{% csrf_token %}<input type="hidden" name="action" value="verify_selected">
+    <button class="btn btn--good" type="submit">{% icon "check-check" %}Mark selected as paid</button></form></div>{% endif %}
+</header>
+{% if rows %}
+<div class="table-wrap" x-data="selectAll"><table class="table">
+  <thead><tr><th><input type="checkbox" aria-label="Select all" data-select-all="records" @change="toggle($event)"></th><th>Student</th><th>Fee</th><th>Paid</th><th class="hide-sm">Date and reference</th><th class="hide-sm">Receipt</th><th><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>{% for r in rows %}{% include "fees/partials/record_row.html" with mode="proofs" %}{% endfor %}</tbody>
+</table></div>
+{% else %}
+{% include "ui/components/empty.html" with icon="check-check" title="All checked" text="No payment details are waiting. New ones appear here the moment a student sends them." tone="neem" %}
+{% endif %}
+{% endblock %}

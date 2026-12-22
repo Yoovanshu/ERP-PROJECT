@@ -1,0 +1,25 @@
+{% extends "ui/base_public.html" %}
+{% load wagtailcore_tags %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content %}
+<section class="wrap pagehead tone-bougainvillea">
+  <div class="pagehead__rule"></div>
+  <h1>{{ page.title }}</h1>
+  <p class="lead">{{ page.intro }}</p>
+</section>
+<section class="wrap">
+  <h2 class="mb-5">Coming up</h2>
+  <div class="grid-2">
+    {% for e in upcoming %}
+    <a class="event-card tone-{{ e.tone }} reveal" href="{% pageurl e %}">
+      <span class="event-card__date"><strong>{{ e.starts_on|date:"j" }}</strong>{{ e.starts_on|date:"M Y" }}</span>
+      <span class="event-card__body"><span class="tag">{{ e.get_kind_display }}</span><strong>{{ e.title }}</strong>{% if e.theme %}<span class="muted">{{ e.theme }}</span>{% endif %}{% if e.days_to_go is not None %}<span class="small strong" style="color:var(--tone-ink)">{{ e.days_to_go }} days to go</span>{% endif %}</span>
+    </a>
+    {% empty %}<p class="muted">Nothing announced yet. Check back soon.</p>{% endfor %}
+  </div>
+  {% if past %}
+  <h2 class="mt-7 mb-5">Past events</h2>
+  <ul class="linklist" role="list">{% for e in past %}<li><a href="{% pageurl e %}"><span>{{ e.title }}<small>{{ e.starts_on|fulldate }}{% if e.venue %}, {{ e.venue }}{% endif %}</small></span>{% icon "chevron-right" size=18 %}</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endblock %}

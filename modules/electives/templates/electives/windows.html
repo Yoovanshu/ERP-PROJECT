@@ -1,0 +1,24 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Electives{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'electives/electives.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Electives</h1>
+    <p class="lead">Open a window, students rank their choices in the portal, then allocate in one click. Publishing puts every student in the right class, so timetables, registers and marks follow without a spreadsheet.</p></div>
+  {% if can_create %}<div class="page-head__actions"><a class="btn btn--primary" href="{% url 'electives:window_new' %}">{% icon "plus" %}New window</a></div>{% endif %}
+</header>
+<div class="stack">{% for w in rows %}
+  <a class="card card--link card--tone tone-{{ w.colour }} window-card" href="{% url 'electives:window' w.pk %}">
+    <div>
+      <div class="cluster cluster-sm">{% if w.status == "open" and w.closes_at > now %}{% chip "open" "Open" %}{% else %}{% chip w.status w.get_status_display %}{% endif %}<span class="small muted">{{ w.term }} · {% for b in w.batches.all %}{{ b }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
+      <h2 class="card__title mt-3">{{ w.title }}</h2>
+      <p class="small muted mt-2">{{ w.ranked }} of {{ w.eligible }} have ranked · {% if w.status == "open" %}closes {{ w.closes_at|date:"D j M, H:i" }}{% else %}{{ w.places_text }}{% endif %}</p>
+    </div>
+    <div style="min-width:160px"><div class="progress tone-{{ w.colour }}"><span style="--value: {% widthratio w.ranked w.eligible|default:1 100 %}%"></span></div>
+      <p class="tiny faint mt-2 right">{% widthratio w.ranked w.eligible|default:1 100 %}% ranked</p></div>
+  </a>
+{% empty %}
+{% include "ui/components/empty.html" with icon="list-ordered" title="No elective windows yet" text="Create one for the next round of electives. Students are told when it opens." tone="lilac" %}
+{% endfor %}</div>
+{% endblock %}

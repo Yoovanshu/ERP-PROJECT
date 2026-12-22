@@ -1,0 +1,38 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Import of {{ run.created_at|fulldate }}{% endblock %}
+{% block content %}
+{% if run.kind == "faculty" %}{% url 'people:import_faculty' as back %}{% else %}{% url 'people:import' as back %}{% endif %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{{ back }}">{% icon "chevron-left" size=16 %}{% if run.kind == "faculty" %}Import faculty{% else %}Import students{% endif %}</a>
+    <h1>{{ run.get_kind_display }} import</h1>
+    <p class="lead">{{ run.created_at|fulldate }}. {{ run.created_count }} new, {{ run.updated_count }} {% if run.kind == "faculty" %}linked{% else %}updated{% endif %}{% if run.skipped_count %}, {{ run.skipped_count }} skipped{% endif %}.</p>
+  </div>
+  <div class="page-head__actions">
+    {% if needing %}
+    <form method="post" data-confirm="Ask for a sign-in link for {{ needing }} people who have not set a password yet? They are emailed in the background, {{ per_run }} at a time." data-confirm-ok="Invite">{% csrf_token %}<input type="hidden" name="action" value="invite"><button class="btn btn--primary" type="submit">{% icon "send" %}Invite everyone who has not set a password yet</button></form>
+    {% else %}<span class="chip chip--good">Everyone has set a password</span>{% endif %}
+  </div>
+</header>
+<div class="grid-2 mb-5" style="align-items:start">
+  <section class="card"><h2 class="card__title mb-3">Where everyone stands</h2>
+    <dl class="kv">
+      <dt>Have set a password</dt><dd class="num">{{ counts.joined }}</dd>
+      <dt>Link sent</dt><dd class="num">{{ counts.sent }}</dd>
+      <dt>Link waiting to be sent</dt><dd class="num">{{ counts.queued }}</dd>
+      <dt>Link could not be sent</dt><dd class="num">{{ counts.failed }}</dd>
+      <dt>No link yet</dt><dd class="num">{{ counts.none }}</dd>
+    </dl>
+  </section>
+  <section class="card"><h2 class="card__title mb-3">How the links go out</h2>
+    <p class="small">Links are sent by a job that runs every five minutes, {{ per_run }} at a time, so a long list never makes anyone wait. Right now {{ waiting }} link{{ waiting|pluralize }} {{ waiting|pluralize:"is,are" }} waiting to be sent, across every import. A link that could not be sent is tried again, then marked failed. Press the button again to ask for the failed ones once more. Nobody who has set a password is sent a link.</p>
+  </section>
+</div>
+<div class="table-wrap"><table class="table table--compact">
+  <thead><tr><th>Name</th><th>Email</th><th>Sign-in link</th></tr></thead>
+  <tbody>{% for row in page.object_list %}<tr><td><a class="row-link" href="{% url 'core:settings_person' row.user.pk %}">{{ row.user.full_name|default:"(no name)" }}</a></td><td class="small muted">{{ row.user.email }}</td>
+    <td>{% chip row.code row.label row.tone %}</td></tr>
+  {% empty %}<tr><td colspan="3" class="muted center" style="padding:32px">Nobody was saved by this import.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}
+{% endblock %}

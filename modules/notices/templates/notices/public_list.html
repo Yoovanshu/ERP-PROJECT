@@ -1,0 +1,26 @@
+{% extends "ui/base_public.html" %}
+{% load static %}
+{% block title %}Notices{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'notices/notices.css' %}">{% endblock %}
+{% block content %}
+<section class="wrap pagehead">
+  <h1>Notices</h1>
+  <p class="lead">Admissions, examinations, timetables, fees, electives, doctoral notices and events. Each notice is a page you can read on a phone and search, not a bare PDF link.</p>
+  <form class="verify-form mt-6" method="get" role="search" style="display:flex; gap:10px; max-width:560px">
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+    <label class="search" style="flex:1">{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Search notices" aria-label="Search notices"></label>
+  </form>
+</section>
+<section class="wrap">
+  <nav class="cat-row mb-5" aria-label="Categories">
+    <a href="?{% if q %}q={{ q }}{% endif %}"{% if not category %} class="is-active"{% endif %}>All</a>
+    {% for key, label, n in categories %}<a class="tone-{% cycle 'bougainvillea' 'sky' 'marigold' 'neem' 'lilac' %}{% if category == key %} is-active{% endif %}" href="?category={{ key }}{% if q %}&q={{ q }}{% endif %}">{{ label }} <span>{{ n }}</span></a>{% endfor %}
+  </nav>
+  {% if page.object_list %}
+  <ul class="board" role="list">{% for n in page %}{% include "notices/partials/board_item.html" with url=n.get_absolute_url %}{% endfor %}</ul>
+  {% include "ui/components/pagination.html" %}
+  {% else %}
+  {% include "ui/components/empty.html" with icon="megaphone" title="No notices here" text="Try another category, or clear the search." tone="sky" %}
+  {% endif %}
+</section>
+{% endblock %}

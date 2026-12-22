@@ -1,0 +1,26 @@
+{% comment %}
+  A photo gallery, ready to show. Needs: gallery (a GalleryView from media_services, never None here). Optional: hide_title=True when the page prints its own heading.
+  Without JavaScript this is a grid of thumbnails that link to the full pictures. With JavaScript (website/media.js) a click, Enter or Space on a thumbnail opens the dialog
+  below: Left and Right (or a swipe) move, Escape or the close button closes, the caption and "3 of 12" are read out politely, and focus goes back to the thumbnail.
+{% endcomment %}
+<section class="photo-gallery" data-gallery{% if not hide_title %} aria-label="{{ gallery.title|default:'Photo gallery' }}"{% endif %}>
+  {% if gallery.title and not hide_title %}<h2 class="photo-gallery__title as-h3">{{ gallery.title }}</h2>{% endif %}
+  <ul class="photo-gallery__grid" role="list">
+    {% for photo in gallery.photos %}
+    <li class="photo-gallery__item">
+      <a class="photo-gallery__link" href="{{ photo.full }}" data-caption="{{ photo.caption }}"><img src="{{ photo.thumb }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt }}" loading="lazy" decoding="async"></a>
+      {% if photo.caption %}<span class="photo-gallery__caption small">{{ photo.caption }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <dialog class="lightbox theme-light" data-lightbox aria-label="Photo viewer">
+    <div class="lightbox__bar">
+      <div class="lightbox__info" aria-live="polite" aria-atomic="true"><p class="lightbox__count" data-lightbox-count></p><p class="sr-only" data-lightbox-alt></p><p class="lightbox__caption" data-lightbox-caption></p></div>
+      <button class="lightbox__button lightbox__close" type="button" data-lightbox-close aria-label="Close the photo viewer">{% icon "x" size=26 %}</button>
+    </div>
+    <div class="lightbox__stage" data-lightbox-stage>
+      <button class="lightbox__button lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous photo">{% icon "chevron-left" size=30 %}</button>
+      <button class="lightbox__button lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next photo">{% icon "chevron-right" size=30 %}</button>
+    </div>
+  </dialog>
+</section>

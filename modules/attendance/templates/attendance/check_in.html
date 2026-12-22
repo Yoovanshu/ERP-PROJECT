@@ -1,0 +1,13 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Check in{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'attendance/attendance.css' %}">{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><a class="page-head__crumb" href="{% url 'attendance:mine' %}">{% icon "chevron-left" size=16 %}Attendance</a>
+  <h1>Check in to class</h1><p class="lead">Type the four digits your teacher shows on the screen. The code changes every twenty seconds.</p></div></header>
+<form method="post" class="card checkin" style="box-shadow:none">{% csrf_token %}
+  {% field form.code %}
+  <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit">{% icon "check" %}Mark me present</button></div>
+</form>
+{% endblock %}

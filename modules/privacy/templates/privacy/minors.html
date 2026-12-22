@@ -1,0 +1,16 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Students under 18{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'privacy/privacy.css' %}">{% endblock %}
+{% block content %}
+{% url 'privacy:queue' as back %}{% include "ui/components/page_header.html" with title="Students under 18" lead="Students whose date of birth on the student record says they are under 18. Optional uses of their data need a parent's or guardian's consent, which the office records. The flag ends by itself on the 18th birthday." back=back back_label="Requests about data" %}
+<p class="muted">{{ counts.total }} student{{ counts.total|pluralize }}, {{ counts.with_guardian_consent }} with a guardian's consent in force. The expected number is zero or very few.</p>
+{% if rows %}
+<div class="table-wrap mt-4"><table class="table">
+  <thead><tr><th scope="col">Student</th><th scope="col">Programme</th><th scope="col">Turns 18 on</th><th scope="col">Guardian consents</th></tr></thead>
+  <tbody>{% for row in rows %}<tr><td>{{ row.student.full_name }} <span class="tag tone-marigold">Minor</span></td>
+    <td>{{ row.student.programme.short_name }}, {{ row.student.batch.label }}</td><td>{{ row.turns|fulldate }}</td><td class="num">{{ row.consents }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}
+{% include "ui/components/empty.html" with icon="users" title="No student is under 18" text="Every student with a date of birth on record is 18 or over." tone="neem" %}
+{% endif %}
+{% endblock %}

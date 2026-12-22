@@ -1,0 +1,11 @@
+{# The live class code. Refreshed by the page every 20 seconds. Needs item, qr, checked, size. #}
+<section class="code-screen">
+  <div>
+    <p class="strong muted">Class code</p>
+    <div class="code-digits" aria-live="polite">{% for d in item.code %}<span>{{ d }}</span>{% endfor %}</div>
+    <div class="code-timer" aria-hidden="true"><span></span></div>
+    <p class="mt-5 strong">{{ checked }} of {{ size }} checked in so far</p>
+    <p class="small muted mt-2">Students: Attendance, then “In class now?”. Or open the camera and scan.</p>
+  </div>
+  <div class="code-qr"><img src="{{ qr }}" width="324" height="324" alt="QR code that opens the check-in page with this code"></div>
+</section>

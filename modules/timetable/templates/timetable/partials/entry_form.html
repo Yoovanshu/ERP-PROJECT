@@ -1,0 +1,9 @@
+<form method="post" hx-post="{% url 'timetable:entry_new' version.pk %}" hx-target="#place-dialog-body" class="stack">
+  {% csrf_token %}
+  <input type="hidden" name="weekday" value="{{ weekday }}"><input type="hidden" name="period" value="{{ period.pk }}">
+  <div class="dialog__head"><h3>Place a class</h3><button class="btn btn--ghost btn--icon btn--sm" type="button" data-close-dialog aria-label="Close">{% icon "x" size=16 %}</button></div>
+  <p class="muted small">{{ period.label }}, {{ period.starts_at|time:"H:i" }} to {{ period.ends_at|time:"H:i" }}</p>
+  {% if problems %}<div class="callout tone-alert">{% icon "triangle-alert" %}<div>{% for p in problems %}<p>{{ p }}</p>{% endfor %}{% if can_force %}<p class="small mt-2">Tick “Place it anyway” to keep it and fix it later.</p>{% else %}<p class="small mt-2">Pick another slot or hall. Only the office can place a class over a clash.</p>{% endif %}</div></div>{% endif %}
+  {% field form.group %}{% field form.venue %}{% if problems and can_force %}{% field form.force %}{% endif %}
+  <div class="dialog__actions"><button class="btn btn--primary" type="submit">Place class</button></div>
+</form>

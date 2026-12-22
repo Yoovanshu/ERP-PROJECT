@@ -1,0 +1,42 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+db.sqlite3.*
+media/
+private_media/
+staticfiles/
+scripts/dev/shots/
+.DS_Store
+.pytest_cache/
+backups/
+preview/
+preview-old-*/
+
+# Data
+.venv.*/
+db.sqlite3-*
+*.tar.gz
+*.sha256
+*.zip
+
+# Local state
+.run/
+
+# Built output (portable Windows folder and installer)
+dist/
+
+# Load test output
+load-results/
+
+# logs of scripts/dev/test_postgres.py
+.pgtest-*.log
+
+# Copies of secrets and data
+.env.*
+!.env.example
+*.dump
+*.age
+*.gpg
+erasures-*.jsonl

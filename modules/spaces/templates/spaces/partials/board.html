@@ -1,0 +1,17 @@
+{% comment %}Live board rows ("Now on campus"). Used by /campus/ and the home page.
+   Data: board = modules.spaces.services.now_and_next(). Markup is a contract:
+   the home page styles these class names, so keep them stable.{% endcomment %}
+<ol class="board" role="list">
+  {% for row in board %}
+  <li class="board__row{% if row.now %} is-busy tone-{{ row.now.tone|default:'sky' }}{% else %} is-free{% endif %}">
+    <span class="board__hall">{{ row.venue.name }}</span>
+    <span class="board__now">
+      {% if row.now %}<span class="board__dot" aria-hidden="true"></span><span class="board__title">{{ row.now.title }}</span><span class="board__meta">{% if row.now.detail %}{{ row.now.detail }}, {% endif %}until {{ row.now.ends_at|clock }}</span>
+      {% else %}<span class="board__free">Free now</span>{% endif %}
+    </span>
+    <span class="board__next">{% if row.next %}Next at {{ row.next.starts_at|clock }}: {{ row.next.title }}{% else %}Nothing else today{% endif %}</span>
+  </li>
+  {% empty %}
+  <li class="board__empty">No halls are set up yet.</li>
+  {% endfor %}
+</ol>

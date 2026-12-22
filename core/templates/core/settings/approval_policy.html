@@ -1,0 +1,27 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ policy.name }}{% endblock %}
+{% block content_class %}content--narrow{% endblock %}
+{% block content %}
+{% url 'core:settings_approvals' as back %}{% include "ui/components/page_header.html" with title=policy.name lead=policy.description back=back back_label="Approval chains" %}
+<section class="card">
+  <ol class="steps">
+    {% for s in policy.steps.all %}
+    <li class="is-todo"><span class="step__mark"><span class="small strong">{{ s.order }}</span></span>
+      <div class="split"><div><div class="step__title">{{ s.label }}</div><div class="step__meta">{{ s.role.name }}. {{ s.get_scope_display }}.</div></div>
+      {% if can_edit %}<form method="post" data-confirm="Remove the step “{{ s.label }}”? A step with requests waiting at it cannot be removed.">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="step" value="{{ s.pk }}"><button class="btn btn--sm btn--ghost" type="submit">Remove</button></form>{% endif %}</div>
+    </li>
+    {% empty %}<li class="muted">No steps yet: requests using this chain are approved at once.</li>{% endfor %}
+  </ol>
+</section>
+{% if can_edit %}
+<form method="post" class="card form form--wide mt-5" novalidate>
+  {% csrf_token %}
+  <h2 class="card__title">Add a step</h2>
+  <div class="form-row">{% field form.order %}{% field form.label %}</div>
+  <div class="form-row">{% field form.role %}{% field form.scope %}</div>
+  <div class="form-actions"><button class="btn btn--primary" type="submit">Add step</button></div>
+</form>
+{% else %}
+<p class="muted small mt-4">Only the Dean can change this chain.</p>
+{% endif %}
+{% endblock %}

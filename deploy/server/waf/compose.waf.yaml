@@ -1,0 +1,22 @@
+# Optional override: run the Caddy that has the web application firewall built in (option A).
+#
+# Use it together with compose.prod.yaml. Both files, in this order, every time:
+#   docker compose -f compose.prod.yaml -f deploy/server/waf/compose.waf.yaml up -d --build caddy
+# To go back to the normal Caddy, leave this file out and run:
+#   docker compose -f compose.prod.yaml up -d caddy
+#
+# Needs docker/Caddyfile.waf first (a copy of docker/Caddyfile with the pieces from
+# Caddyfile.waf-snippet). Steps and cautions: deploy/server/waf/README.md.
+#
+# Paths below are relative to the folder that holds compose.prod.yaml (the first file wins).
+# Logging, ports, volumes and the project name come from compose.prod.yaml and are not repeated.
+# This file was checked with "docker compose config" only. The image was not built.
+services:
+  caddy:
+    build:
+      context: deploy/server/waf
+      dockerfile: Dockerfile.caddy-waf
+    image: fcb-caddy-waf:local
+    volumes:
+      # Replaces the Caddyfile that compose.prod.yaml mounts at the same place.
+      - ./docker/Caddyfile.waf:/etc/caddy/Caddyfile:ro

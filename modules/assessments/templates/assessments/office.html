@@ -1,0 +1,20 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Internal marks{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Internal marks</h1>
+  <p class="lead">{% if office_view %}Every course this term: whether components are set, how much is entered, and whether marks are locked. Open a course to read the marks that have been released to students.{% else %}Every course of your programmes this term: whether components are set, how much is entered, and whether marks are locked. Lock a course once its teachers have finished; students then see their totals.{% endif %}</p></div></header>
+{% if rows %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Course</th><th class="hide-sm">Programme</th><th>Entered</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>{% for r in rows %}{% with o=r.offering %}<tr>
+    <td><span class="strong">{{ o.course.title }}</span><span class="tiny faint num" style="display:block">{{ o.course.code }}</span></td>
+    <td class="small hide-sm">{{ o.programme.short_name|default:"Shared" }}</td>
+    <td style="width:22%"><div class="progress"><span style="--value: {% widthratio r.entered r.expected|default:1 100 %}%"></span></div><span class="tiny faint">{{ r.entered }} of {{ r.expected }}</span></td>
+    <td>{% if r.locked %}{% chip "done" "Locked" %}{% elif not r.components %}{% chip "due" "No components" %}{% elif r.weights != 100 %}{% chip "warn" "Weights not 100%" tone="warn" %}{% else %}{% chip "in_progress" "Entering" %}{% endif %}</td>
+    <td class="right"><a class="btn btn--sm" href="{% url 'assessments:offering' o.pk %}">Open</a></td>
+  </tr>{% endwith %}{% endfor %}</tbody>
+</table></div>
+{% else %}
+{% include "ui/components/empty.html" with icon="notebook-pen" title="No courses" text="Courses this term appear here." tone="lilac" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Change requests{% endblock %}
+{% block content %}
+{% url 'profiles:verification' as back %}{% include "ui/components/page_header.html" with title="Change requests" lead="Students asking to correct a verified answer. Answers to restricted questions are never printed here; office staff open them with a reason." back=back back_label="Verification" %}
+{% if rows %}<div class="stack">{% for c in rows %}
+<article class="card"><div class="split"><div><strong>{{ c.response.student.full_name }}</strong> <span class="muted">wants to change</span> <strong>{{ c.field_key }}</strong>
+  {% if c.restricted %}
+  <p class="small mt-2">{% icon "shield-check" size=14 %} This is a restricted question, so the old and new answers are hidden.</p>
+  {% if can_decide %}<div class="mt-2" id="change-{{ c.pk }}-values"><button class="btn btn--sm" type="button" hx-get="{% url 'profiles:change_reveal' c.pk %}" hx-target="#change-{{ c.pk }}-values" hx-swap="outerHTML">{% icon "eye" size=16 %}Show with a reason</button></div>{% endif %}
+  {% else %}
+  <p class="small mt-2">From <span class="tag tag--outline">{{ c.old_value|default:"empty" }}</span> to <span class="tag tone-sky">{{ c.new_value|default:"empty" }}</span></p>
+  {% endif %}
+  <p class="small muted mt-2">Reason: {{ c.reason }}</p></div>
+  {% if can_decide %}<form method="post" class="cluster cluster-sm">{% csrf_token %}<input type="hidden" name="change" value="{{ c.pk }}"><button class="btn btn--sm btn--good" name="decision" value="approve">Approve</button><button class="btn btn--sm btn--danger" name="decision" value="reject">Reject</button></form>{% endif %}</div></article>
+{% endfor %}</div>
+{% else %}{% include "ui/components/empty.html" with icon="git-branch" title="No change requests" text="When a student asks to correct a verified answer, it appears here." tone="neem" %}{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}PhD awards{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'phd/phd.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>PhD awards</h1>
+    <p class="lead">The PhD coordinator records that a viva was held, and the Dean approves the award. Only then does the scholar's stage become "awarded" and the viva appear on the website. The coordinator who recorded it, and anyone who supervises the scholar, never approves it.</p></div>
+</header>
+{% if rows %}
+<div class="stack">{% for a in rows %}{% include "phd/partials/award_card.html" with can_decide=a.can_decide %}{% endfor %}</div>
+{% else %}
+{% include "ui/components/empty.html" with icon="graduation-cap" title="No awards waiting" text="When the PhD coordinator records a viva as held, the award waits here for the Dean." tone="lilac" %}
+{% endif %}
+{% if recent %}
+<section class="mt-7">
+  <h2 class="card__title mb-3">Decided recently</h2>
+  <ul class="rows">{% for a in recent %}<li><div class="row-main"><span class="row-title">{{ a.scholar.student.full_name }}</span>
+    <span class="row-meta">Recorded by {{ a.recorded_by.full_name }}. {% if a.decided_by %}Decided by {{ a.decided_by.full_name }}, {{ a.decided_at|fulldate }}.{% endif %}{% if a.decision_note %} {{ a.decision_note }}{% endif %}</span></div>
+    {% chip a.status a.get_status_display %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

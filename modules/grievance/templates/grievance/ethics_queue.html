@@ -1,0 +1,29 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Ethics applications{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Ethics applications</h1><p class="lead">Studies waiting for the committee, the oldest first. Clearing a student's study sends them a numbered letter anyone can check.</p></div>
+</header>
+<div class="kpis">
+  <a class="kpi tone-sky" style="--i:0" href="?status=waiting"><span class="kpi__value num">{{ stats.waiting }}</span><span class="kpi__label">New</span><span class="kpi__hint">Not taken up yet</span></a>
+  <a class="kpi tone-lilac" style="--i:1" href="?status=waiting"><span class="kpi__value num">{{ stats.review }}</span><span class="kpi__label">Under review</span><span class="kpi__hint">Being read</span></a>
+  <a class="kpi tone-marigold" style="--i:2" href="?status=returned"><span class="kpi__value num">{{ stats.returned }}</span><span class="kpi__label">Sent back</span><span class="kpi__hint">With the applicant</span></a>
+  <a class="kpi tone-neem" style="--i:3" href="?status=approved"><span class="kpi__value num">{{ stats.cleared }}</span><span class="kpi__label">Cleared this year</span><span class="kpi__hint">Since 1 January</span></a>
+</div>
+<nav class="segmented mb-5" aria-label="Status">{% for key, label in tabs %}<a href="?status={{ key }}"{% if status == key %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if rows %}
+<ul class="eth-list" role="list">
+  {% for a in rows %}
+  <li class="eth-item tone-{{ a.tone }}">
+    <div><a class="eth-item__title" href="{% url 'grievance:ethics_detail' a.pk %}">{{ a.title }}</a>
+      <div class="eth-item__meta">{{ a.applicant.full_name }} · <span class="num">{{ a.ref_no }}</span> · sent {{ a.created_at|shortdate }}{% if a.involves_human_participants %} · with participants{% endif %}</div></div>
+    {% chip a.status a.get_status_display %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% include "ui/components/empty.html" with icon="shield-check" title="Nothing waiting" text="New applications appear here, and each reviewer gets a notification." tone="lilac" %}
+{% endif %}
+{% endblock %}

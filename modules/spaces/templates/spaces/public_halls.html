@@ -1,0 +1,21 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Halls and rooms{% endblock %}
+{% block content %}
+<section class="wrap pagehead">
+  <a class="pagehead__back" href="{% url 'spaces:campus' %}">{% icon "chevron-left" size=16 %}Campus now</a>
+  <h1>Halls and rooms</h1>
+  <p class="lead">Teaching halls, the seminar room, the computer lab and the conference room. Student bodies and faculty request them through the portal.</p>
+</section>
+<section class="wrap">
+  <div class="grid-3">
+    {% for v in venues %}
+    <article class="card">
+      <div class="split"><h2 class="card__title">{{ v.name }}</h2><span class="tag tag--outline num">{{ v.capacity }} seats</span></div>
+      <p class="small muted mt-2">{{ v.get_kind_display }}{% if v.floor %}, {{ v.floor|lower }}{% endif %}</p>
+      <div class="cluster cluster-sm mt-4">{% for f in v.facility_labels %}<span class="tag tone-sky">{{ f }}</span>{% endfor %}</div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="small muted mt-6">The hall list is illustrative until the department confirms its rooms.</p>
+</section>
+{% endblock %}

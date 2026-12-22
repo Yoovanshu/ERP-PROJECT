@@ -1,0 +1,6 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "clipboard-check" %}Attendance</h2><a class="widget__more" href="{% url 'attendance:office' %}">Shortages</a></div>
+<div class="kpis" style="--kpi-min: 100px; margin: 0">
+  <div class="kpi tone-neem"><span class="kpi__value num">{% if same_day is None %}–{% else %}{{ same_day }}%{% endif %}</span><span class="kpi__label">Marked same day</span></div>
+  <a class="kpi tone-{% if students_short %}alert{% else %}neem{% endif %}" href="{% url 'attendance:office' %}"><span class="kpi__value num">{{ students_short }}</span><span class="kpi__label">Below minimum</span></a>
+</div>
+<p class="small muted mt-3">{{ unmarked }} class{{ unmarked|pluralize:"es" }} without a register this week{% if leave %} · {{ leave }} leave request{{ leave|pluralize }} waiting{% endif %}.</p>

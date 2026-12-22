@@ -1,0 +1,13 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}People and roles{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>People and roles</h1><p class="lead">Everyone with an account, and what they can do.</p></div>
+  <div class="page-head__actions"><a class="btn btn--primary" href="{% url 'core:settings_invite' %}">{% icon "user-plus" %}Invite someone</a></div>
+</header>
+<form class="filters" method="get" hx-get="{% url 'core:settings_people' %}" hx-target="#people-rows" hx-trigger="input changed delay:250ms from:input, change from:select" hx-vals='{"partial": "1"}' hx-push-url="true">
+  <label class="search"><span class="sr-only">Search</span>{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name or email"></label>
+  <select class="select" name="role" aria-label="Role"><option value="">Every role</option>{% for r in roles %}<option value="{{ r.key }}" {% if r.key == role %}selected{% endif %}>{{ r.name }}</option>{% endfor %}</select>
+</form>
+<div id="people-rows">{% include "core/settings/partials/people_rows.html" %}</div>
+{% endblock %}

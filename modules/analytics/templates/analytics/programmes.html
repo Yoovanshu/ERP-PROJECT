@@ -1,0 +1,22 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Programmes at a glance{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'analytics/analytics.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    {% if not mine %}<a class="page-head__crumb" href="{% url 'analytics:dashboard' %}">{% icon "chevron-left" size=16 %}Reports</a>{% endif %}
+    <h1>{% if mine %}Programme summary{% else %}Programmes at a glance{% endif %}</h1>
+    <p class="lead">{% if mine %}Your programmes, as of {{ today }}: the numbers only, with no names.{% else %}The Dean's overview, as of {{ today }}: students, attendance, profiles, fees and placements for every programme, side by side.{% endif %}</p>
+  </div>
+  {% if not mine %}<div class="page-head__actions"><a class="btn btn--primary" href="?format=xlsx">{% icon "file-spreadsheet" %}Download Excel</a></div>{% endif %}
+</header>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Programme</th>{% for label in labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in rows %}<tr>
+    <td><span class="prog-name"><span class="dot tone-{{ row.programme.colour }}"></span>{{ row.programme.short_name }}</span></td>
+    {% for c in row.cells %}<td>{% if c %}<span class="fact tone-{{ c.tone|default:'sky' }} num">{{ c.display }}</span>{% else %}<span class="faint">–</span>{% endif %}</td>{% endfor %}
+  </tr>{% empty %}<tr><td colspan="{{ labels|length|add:1 }}" class="muted">No programme is assigned to you yet. The Dean gives the role in Settings.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="tiny faint mt-3">Attendance and fees are for the current term. Placements show the latest published season. Numbers come from each module, so a module that is switched off leaves its columns out.</p>
+{% endblock %}

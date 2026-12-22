@@ -1,0 +1,13 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Too many attempts{% endblock %}
+{% block card %}
+<div>
+  <h1>Too many attempts</h1>
+  <p class="lead mt-2">To keep accounts safe, this page pauses after too many tries in a short time. Please try again in about {{ minutes }} minute{{ minutes|pluralize }}.</p>
+</div>
+<p class="muted">Forgot your password? Choosing a new one also unlocks an account that was locked.</p>
+<div class="cluster">
+  <a class="btn btn--primary" href="{% url 'core:password_reset' %}">{% icon "key-round" %}Reset my password</a>
+  <a class="btn" href="{% url 'core:login' %}">Back to sign in</a>
+</div>
+{% endblock %}

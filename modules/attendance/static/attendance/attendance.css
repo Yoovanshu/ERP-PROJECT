@@ -1,0 +1,83 @@
+/* =========================================================================
+   Attendance: the student's subjects, the teacher's register and the
+   class code screen. Builds on ui/css tokens and components.
+   ========================================================================= */
+
+/* ---------- Student overview ---------- */
+.att-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 320px); gap: clamp(20px, 3vw, 40px); align-items: center;
+  padding: clamp(20px, 3vw, 32px); border-radius: var(--r-panel); margin-bottom: var(--s6);
+  background: radial-gradient(120% 140% at 0% 0%, var(--neem-50), transparent 60%), radial-gradient(90% 120% at 100% 100%, var(--sky-50), transparent 60%), var(--wash); }
+.att-hero .ring { --stroke: 4px; }
+.att-hero .ring__label { font-size: 1.75rem; }
+.att-hero h1 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); letter-spacing: -0.04em; }
+.att-hero__trend { margin-top: var(--s4); display: flex; align-items: center; gap: 12px; color: var(--ink-soft); font-size: var(--step--1); font-weight: 600; }
+.checkin { padding: 18px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow-lift); }
+.checkin h2 { font-size: var(--step-1); }
+.checkin form { display: flex; gap: 8px; margin-top: 12px; }
+.checkin input { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 1.5rem; letter-spacing: 0.4em; text-align: center; min-height: 52px; }
+@media (max-width: 960px) { .att-hero { grid-template-columns: auto minmax(0, 1fr); } .checkin { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .att-hero { grid-template-columns: minmax(0, 1fr); justify-items: stretch; } .att-hero .ring { --size: 104px; } }
+
+.subj-list { display: grid; gap: var(--s3); }
+.subj { display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(0, 260px); gap: var(--s5); align-items: center; padding: 16px 20px;
+  border-radius: 18px; background: var(--card); border: 1px solid var(--line); animation: att-rise 520ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 55ms); }
+.subj .ring { --stroke: 4.5px; }
+.subj .ring__label { font-size: 14px; letter-spacing: -0.03em; }
+.subj h3, .subj .as-h3 { font-size: var(--step-1); line-height: 1.25; }
+.subj__meta { font-size: var(--step--1); color: var(--ink-soft); margin-top: 4px; }
+.subj__say { font-weight: 650; font-size: var(--step--1); }
+.subj__say.is-short { color: var(--alert-ink); } .subj__say.is-close { color: var(--marigold-ink); } .subj__say.is-good { color: var(--neem-ink); }
+.subj__absent { margin-top: 6px; font-size: var(--step--2); color: var(--ink-faint); }
+@media (max-width: 760px) { .subj { grid-template-columns: 64px minmax(0, 1fr); } .subj > :last-child { grid-column: 1 / -1; } }
+@keyframes att-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* A bar with the minimum marked on it */
+.meter { position: relative; height: 10px; border-radius: 99px; background: var(--wash-2); margin-top: 8px; }
+.meter > span { position: absolute; inset: 0 auto 0 0; width: var(--value); border-radius: inherit; background: var(--tone, var(--neem)); transform-origin: left; animation: grow-x 900ms var(--ease-out) backwards; }
+.meter > i { position: absolute; top: -4px; bottom: -4px; left: var(--min); width: 2px; border-radius: 2px; background: var(--ink); opacity: 0.55; }
+
+/* ---------- Register ---------- */
+.reg-bar { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  padding: 12px 16px; margin-bottom: var(--s4); border-radius: 16px; background: rgba(var(--glass-rgb), 0.9); backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px); border: 1px solid var(--line); }
+.reg-counts { display: flex; gap: 14px; font-weight: 650; font-size: var(--step--1); }
+.reg-counts span { display: inline-flex; align-items: center; gap: 6px; }
+.reg-counts b { font-family: var(--font-display); font-size: var(--step-2); font-variant-numeric: tabular-nums; }
+.reg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: 10px; }
+.reg-tile { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 10px 12px; border-radius: 16px; border: 2px solid var(--line);
+  background: var(--card); text-align: center; font: inherit; color: inherit; cursor: pointer; transition: transform 300ms var(--ease-spring), border-color var(--dur-2), background var(--dur-2);
+  -webkit-tap-highlight-color: transparent; user-select: none; }
+.reg-tile:active { transform: scale(0.95); }
+.reg-tile img, .reg-tile .avatar { width: 56px; height: 56px; border-radius: 18px; object-fit: cover; font-size: 1rem; }
+.reg-tile .avatar[data-initials]::before { content: attr(data-initials); }  /* the initials are drawn, not written: axe counts hidden text as words on screen that the tile's name must hold */
+.reg-tile__name { font-weight: 650; font-size: var(--step--1); line-height: 1.2; }
+.reg-tile__roll { font-size: var(--step--2); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.reg-tile__mark { position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 7px; border-radius: 99px; background: var(--neem-50); color: var(--neem-ink); }
+.reg-tile.is-absent { border-color: var(--alert); background: var(--alert-50); }
+.reg-tile.is-absent .reg-tile__mark { background: var(--alert-deep); color: #fff; }  /* white text needs the deep shade: on --alert it was 3.9 to 1 */
+.reg-tile.is-absent img, .reg-tile.is-absent .avatar { filter: grayscale(1); opacity: 0.6; }
+.reg-tile.is-late { border-color: var(--marigold); background: var(--marigold-50); }
+.reg-tile.is-late .reg-tile__mark { background: var(--marigold); color: #1F1B2D; }
+.reg-tile.is-locked { cursor: default; border-style: dashed; }
+.reg-tile.is-locked .reg-tile__mark { background: var(--lilac-50); color: var(--lilac-ink); }
+.reg-save { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: var(--s5); padding: 12px;
+  border-radius: 18px; background: rgba(var(--card-rgb), 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow-float); }
+.reg-save .input { flex: 1 1 220px; min-height: 44px; }
+
+/* ---------- Class code screen (for the projector) ---------- */
+.code-screen { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: center;
+  padding: clamp(24px, 5vw, 64px); border-radius: var(--r-panel); background: radial-gradient(90% 120% at 0% 0%, var(--lilac-50), transparent 60%), radial-gradient(90% 120% at 100% 100%, var(--marigold-50), transparent 60%), var(--wash); }
+.code-digits { font-family: var(--font-display); font-weight: 800; font-size: clamp(4rem, 8.5vw, 9rem); letter-spacing: 0.06em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.code-digits span { display: inline-block; animation: digit-in 520ms var(--ease-spring) backwards; }
+.code-digits span:nth-child(2) { animation-delay: 60ms; } .code-digits span:nth-child(3) { animation-delay: 120ms; } .code-digits span:nth-child(4) { animation-delay: 180ms; }
+@keyframes digit-in { from { opacity: 0; transform: translateY(24px) scale(0.9); } }
+.code-timer { height: 8px; border-radius: 99px; background: var(--wash-2); overflow: hidden; margin-top: var(--s5); }
+.code-timer span { display: block; height: 100%; background: linear-gradient(90deg, var(--lilac), var(--bougainvillea)); transform-origin: left; animation: code-run 20s linear forwards; }
+@keyframes code-run { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.code-qr { background: #fff; border-radius: 24px; padding: 18px; box-shadow: var(--shadow-lift); max-width: 360px; justify-self: center; }
+.code-qr img { width: 100%; height: auto; }
+@media (max-width: 800px) { .code-screen { grid-template-columns: 1fr; } }
+
+/* Two thirds and one third, stacking on small screens */
+.att-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+@media (max-width: 900px) { .att-layout { grid-template-columns: 1fr; } }

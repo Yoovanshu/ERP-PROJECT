@@ -1,0 +1,124 @@
+# Caddy gets and renews the HTTPS certificate for SITE_DOMAIN by itself (ports 80 and 443 must be open).
+# Public uploads (faculty photos, website images) are served from /media; private files never are:
+# Django streams them only after a permission check. Website documents (/media/documents/) are not served from /media either: they go through Django too.
+# Everything else goes to the web containers. There may be one or many (docker compose up -d --scale web=3): Caddy asks Docker's own DNS for the
+# addresses of every container named "web" every few seconds, so a container that is added, removed or restarted is noticed without a reload.
+{$SITE_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# The biggest request the site accepts (a file upload with its form). Anything larger is refused before it reaches Django.
+	# The website editor (/cms/) may take an uploaded video (VIDEO_MAX_MB, 50 MB by default, checked by Django with a plain message), so it gets 60 MB;
+	# every other address keeps 25 MB. If VIDEO_MAX_MB is raised, raise the second number with it.
+	@not_cms not path /cms/*
+	request_body @not_cms {
+		max_size 25MB
+	}
+	@cms path /cms/*
+	request_body @cms {
+		max_size 60MB
+	}
+
+	# The same headers the application sends (config/settings/prod.py), so a page has them even when Django is not the one answering.
+	# "-Server" removes the line that names the web server and its version.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	# The pages opened from an emailed one-time link (welcome, confirm email, password reset) are shown AT the address that holds the secret. With the policy
+	# above, every style sheet, script and picture they load would send that whole address as its Referer header. They say "strict-origin" instead (only the
+	# site's own address is sent; not "no-referrer", which makes browsers submit the page's form with "Origin: null", and Django refuses that); Django sends
+	# the same header (core/security.py), and the access log below redacts the Referer header as well, in case an old browser or a proxy sends one anyway.
+	@token_pages path /accounts/welcome/* /accounts/confirm-email/* /accounts/password-reset/*
+	header @token_pages Referrer-Policy "strict-origin"
+
+	# Website documents are never served from /media/. Wagtail's own address (/documents/<id>/<name>, answered by Django) checks the privacy rules of the
+	# document's collection (a login or a password) before it sends the file. The stored file sits in /srv/media/documents/, so without this rule
+	# anyone who knew its name could fetch a document from a private collection here, with no check at all. Kept in step with core/media.py.
+	@private_documents path /media/documents /media/documents/*
+	handle @private_documents {
+		respond "Not found" 404
+	}
+
+	# Uploaded files are shown only as pictures. Opened on their own, an uploaded image, SVG or page can run nothing and load nothing.
+	handle_path /media/* {
+		header {
+			Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+			X-Content-Type-Options "nosniff"
+			Cross-Origin-Resource-Policy "same-origin"
+		}
+		# A captions file (.vtt) must be sent as text/vtt or the browser ignores it.
+		@captions path *.vtt
+		header @captions Content-Type "text/vtt; charset=utf-8"
+		root * /srv/media
+		file_server
+	}
+
+	# /readyz tells whether a container can do its work (database, Redis, migrations). It is for Docker, Caddy and the server team's monitoring,
+	# so from outside the campus network it answers "not found". /healthz is only the word "ok" and may be reached by anyone.
+	@readyz_from_outside {
+		path /readyz
+		not remote_ip private_ranges
+	}
+	handle @readyz_from_outside {
+		respond "Not found" 404
+	}
+
+	handle {
+		reverse_proxy {
+			# The addresses of all containers of the service "web", looked up again every 10 seconds.
+			dynamic a {
+				name web
+				port 8000
+				refresh 10s
+			}
+			# Send each request to the container with the fewest requests in progress, and retry another one for up to 5 seconds
+			# when a container refuses the connection (it is starting or has just stopped).
+			lb_policy least_conn
+			lb_try_duration 5s
+			lb_try_interval 250ms
+			# A container that stops answering /healthz gets no requests until it answers again (asked every 10 seconds).
+			# There is no passive check on purpose (no fail_duration, max_fails or unhealthy_status). Caddy counted two kinds of request
+			# as a failure of the container: one it cut off itself because the body was over the limit above (413), and one the application
+			# answered before it had read a large body, after which Gunicorn closes the connection (a 502, "broken pipe"). Anyone could send
+			# two of them in 30 seconds, and the only web container then got no requests for 30 seconds: the whole site answered 503.
+			health_uri /healthz
+			health_interval 10s
+			health_timeout 3s
+			health_status 2xx
+			# One id per request: the application puts it on every log line and returns it in the X-Request-ID header. It replaces any
+			# value the visitor sent, so nobody can choose their own.
+			header_up X-Request-ID {http.request.uuid}
+		}
+	}
+
+	# Pages Caddy writes itself (the site is down: 502, a request that is too large: 413) get the same treatment.
+	handle_errors {
+		header -Server
+		respond "{err.status_code} {err.status_text}"
+	}
+
+	# The checks the containers and Caddy make every few seconds are not worth a line each. The same id goes in the access log as the application
+	# writes, so one visit can be followed from the web log to the application log.
+	@health path /healthz /readyz
+	log_skip @health
+	log_append request_id {http.request.uuid}
+
+	# One-time links carry their secret in the address (welcome, password reset, email confirmation) and Google returns a
+	# single-use code and state. The access log keeps the address, and the Referer header a page at such an address sends, for 200 days, so those parts are written as REDACTED.
+	log {
+		output stdout
+		format filter {
+			request>uri regexp "(/accounts/(?:welcome|password-reset|confirm-email)/)[^?]*|([?&](?:code|state)=)[^&]*" "${1}${2}REDACTED"
+			# The Referer header of a request made by a page that was open at one of those addresses holds the same secret: same pattern, same words.
+			request>headers>Referer regexp "(/accounts/(?:welcome|password-reset|confirm-email)/)[^?]*|([?&](?:code|state)=)[^&]*" "${1}${2}REDACTED"
+			request>headers>Cookie delete
+			request>headers>Authorization delete
+			# The answer's headers (the long content security policy and the rest) are the same for every page and make a line almost three times longer: with
+			# 180 days of logs that is the difference between a disk and a disk array. The status, size and time taken stay.
+			resp_headers delete
+		}
+	}
+}

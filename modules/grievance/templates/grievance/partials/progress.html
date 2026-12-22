@@ -1,0 +1,9 @@
+{# Where a grievance is, top to bottom. Needs: rows (from services.progress). #}
+<ol class="steps">
+  {% for row in rows %}
+  <li class="is-{{ row.state }}">
+    <span class="step__mark">{% if row.state == "done" %}{% icon "check" %}{% elif row.state == "current" %}{% icon "hourglass" %}{% else %}{% icon "circle-dot" %}{% endif %}</span>
+    <div><div class="step__title">{{ row.label }}</div><div class="step__meta">{{ row.meta }}</div></div>
+  </li>
+  {% endfor %}
+</ol>

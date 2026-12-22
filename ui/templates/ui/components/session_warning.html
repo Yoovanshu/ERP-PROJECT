@@ -1,0 +1,22 @@
+{# Warns a signed-in person shortly before the server signs them out (WCAG 2.2.1). ui/js/session-warning.js shows it; the seconds come from the server (core/session_clock.py). Advice only: the server still ends the session. #}
+{% if session_clock %}
+<dialog class="dialog session-warning" id="session-warning" role="alertdialog" aria-labelledby="session-warning-title" aria-describedby="session-warning-text"
+        data-left="{{ session_clock.left }}" data-ends-by="{{ session_clock.ends_by }}" data-warn="{{ session_clock.warn_seconds }}" data-session="{{ session_clock.signed_in_at }}"
+        data-extend-url="{% url 'core:session_extend' %}">
+  <div class="dialog__body">
+    <h2 id="session-warning-title">You will be signed out soon</h2>
+    <p id="session-warning-text">
+      <span data-when="idle">You will be signed out in <strong data-countdown>2 minutes</strong> for your safety, because you have not done anything for a while. Press "Stay signed in" to carry on.</span>
+      <span data-when="absolute" hidden>You will be signed out in <strong data-countdown>2 minutes</strong>. A sign-in lasts {{ session_clock.absolute_hours }} hours at most. Save what you are doing, then sign in again.</span>
+      <span data-when="ended" hidden>You have been signed out for your safety. Sign in again to carry on.</span>
+    </p>
+    <p class="field__error" data-error hidden role="alert">That did not work. Try again, or sign out and sign in again.</p>
+    <div class="dialog__actions">
+      <form method="post" action="{% url 'core:logout' %}">{% csrf_token %}<button class="btn" type="submit">Sign out now</button></form>
+      <button class="btn btn--primary" type="button" data-stay>Stay signed in</button>
+      <button class="btn btn--primary" type="button" data-close hidden>Close</button>
+      <a class="btn btn--primary" href="{% url 'core:login' %}" data-sign-in hidden>Sign in</a>
+    </div>
+  </div>
+</dialog>
+{% endif %}

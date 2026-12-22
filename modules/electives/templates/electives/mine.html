@@ -1,0 +1,36 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Electives{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'electives/electives.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Electives</h1>
+  <p class="lead">Rank your choices while a window is open. Once results are out, your electives appear in your timetable, attendance and marks by themselves.</p></div></header>
+{% if diploma %}
+<section class="card card--wash mb-5">
+  <div class="split"><h2 class="card__title">PG Diploma exit check</h2>{% if diploma.qualifies %}{% chip "done" "Eligible: "|add:diploma.qualifies %}{% else %}{% chip "due" "Not yet" %}{% endif %}</div>
+  <p class="small muted mt-2">An M.Com student can leave after two semesters with a PG Diploma if they have at least {{ diploma.needed }} credits of discipline electives in one specialisation.</p>
+  <div class="mt-4 stack stack-sm">{% for name, credits in diploma.rows %}
+    <div><div class="split small"><strong>{{ name }}</strong><span class="num">{{ credits|floatformat:0 }} of {{ diploma.needed }} credits</span></div>
+      <div class="progress mt-2 tone-{% if credits >= diploma.needed %}neem{% else %}lilac{% endif %}"><span style="--value: {% widthratio credits diploma.needed 100 %}%"></span></div></div>
+  {% empty %}<p class="small muted">No discipline electives yet.</p>{% endfor %}</div>
+</section>
+{% endif %}
+<div class="stack">{% for row in rows %}{% with w=row.window %}
+  <article class="card card--tone tone-{{ w.colour }} window-card">
+    <div>
+      <div class="cluster cluster-sm">{% if row.open %}{% chip "open" "Open now" %}{% elif w.status == "published" %}{% chip "published" "Results out" %}{% elif w.status == "allocated" %}{% chip "in_progress" "Being allocated" %}{% else %}{% chip w.status w.get_status_display %}{% endif %}<span class="small muted">{{ w.term }}</span></div>
+      <h2 class="card__title mt-3">{{ w.title }}</h2>
+      {% if w.status == "published" %}
+        <p class="mt-2">{% for a in row.allocations %}<strong>{{ a.option.offering.course.title }}</strong>{% if a.rank_given %} <span class="small muted">(your choice {{ a.rank_given }})</span>{% else %} <span class="small muted">(placed by the office)</span>{% endif %}{% if not forloop.last %}, {% endif %}{% empty %}No elective was allocated to you. Ask the coordinator.{% endfor %}</p>
+      {% elif row.open %}
+        <p class="small muted mt-2">{% if row.pref %}Your order is saved. Change it until {{ w.closes_at|date:"l, j F" }}.{% else %}Closes {{ w.closes_at|fulldate }}, {{ w.closes_at|clock }}. You have not ranked yet.{% endif %}</p>
+      {% else %}
+        <p class="small muted mt-2">{% if row.pref %}You ranked {{ row.pref.rankings|length }} options. Results will be published here.{% else %}You did not rank; the office will place you where there is room.{% endif %}</p>
+      {% endif %}
+    </div>
+    {% if row.open %}<a class="btn {% if not row.pref %}btn--primary{% endif %}" href="{% url 'electives:rank' w.pk %}">{% icon "list-ordered" size=16 %}{% if row.pref %}Change my order{% else %}Rank my choices{% endif %}</a>{% endif %}
+  </article>
+{% endwith %}{% empty %}
+{% include "ui/components/empty.html" with icon="list-ordered" title="No elective windows" text="When your programme opens elective choices, they appear here." tone="lilac" %}
+{% endfor %}</div>
+{% endblock %}

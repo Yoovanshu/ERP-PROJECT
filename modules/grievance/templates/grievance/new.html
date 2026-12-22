@@ -1,0 +1,34 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Raise a grievance{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% url 'grievance:mine' %}">{% icon "chevron-left" size=16 %}Help and grievance</a>
+    <h1>Raise a grievance</h1>
+    <p class="lead">Say what happened in your own words. The committee answers within {{ days }} working days.</p>
+  </div>
+</header>
+<div class="grid-main">
+  <section class="card">
+    <form method="post" enctype="multipart/form-data" class="form" novalidate {% include "grievance/partials/form_attrs.html" %}>
+      {% csrf_token %}
+      {% include "ui/components/form_errors.html" %}
+      {% include "grievance/partials/form_fields.html" %}
+      <div class="form-actions"><button class="btn btn--primary btn--lg" type="submit">{% icon "send" %}Send it</button><span class="small muted">You can add to it later.</span></div>
+    </form>
+  </section>
+  <div class="stack">
+    <section class="card card--wash">
+      <h2 class="card__title mb-4">What happens next</h2>
+      <ol class="steps">
+        <li class="is-done"><span class="step__mark">{% icon "send" %}</span><div><div class="step__title">You send it</div><div class="step__meta">It gets a ticket number at once.</div></div></li>
+        <li><span class="step__mark">{% icon "users" %}</span><div><div class="step__title">The committee looks into it</div><div class="step__meta">They may ask you a question here.</div></div></li>
+        <li><span class="step__mark">{% icon "circle-check" %}</span><div><div class="step__title">You hear what was done</div><div class="step__meta">If it is not fixed, reopen it with one click.</div></div></li>
+      </ol>
+    </section>
+    <section class="card"><p class="small">Need something from the office, like a letter or a card? That is quicker from <a href="{% url 'portals:home' %}">your portal home</a>. Grievances are for things that went wrong.</p></section>
+  </div>
+</div>
+{% endblock %}

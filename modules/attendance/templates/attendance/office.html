@@ -1,0 +1,38 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Attendance{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'attendance/attendance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Attendance</h1>
+    <p class="lead">Shortages across every programme, worked out from the registers teachers save. No sheets to collect. Minimum {{ policy.min_percent }}% in each subject.</p></div>
+  <div class="page-head__actions"><a class="btn" href="{% url 'attendance:leave_approvals' %}">{% icon "inbox" size=16 %}Leave requests{% if leave_waiting %} ({{ leave_waiting }}){% endif %}</a></div>
+</header>
+<div class="kpis">
+  <div class="kpi tone-neem" style="--i:0"><span class="kpi__value num">{% if same_day is None %}–{% else %}{{ same_day }}%{% endif %}</span><span class="kpi__label">Marked the same day</span><span class="kpi__hint">Registers saved on the day of the class</span></div>
+  <div class="kpi tone-{% if students_short %}alert{% else %}neem{% endif %}" style="--i:1"><span class="kpi__value num">{{ students_short }}</span><span class="kpi__label">Students below {{ policy.min_percent }}%</span><span class="kpi__hint">In at least one subject</span></div>
+  <div class="kpi tone-marigold" style="--i:2"><span class="kpi__value num">{{ unmarked }}</span><span class="kpi__label">Classes without a register</span><span class="kpi__hint">In the last seven days</span></div>
+  <a class="kpi tone-sky" style="--i:3" href="{% url 'attendance:leave_approvals' %}"><span class="kpi__value num">{{ leave_waiting }}</span><span class="kpi__label">Leave requests waiting</span><span class="kpi__hint">With programme coordinators</span></a>
+</div>
+
+<form class="filters" method="get">
+  <select class="select" name="programme" data-autosubmit aria-label="Programme"><option value="">Every programme</option>{% for p in programmes %}<option value="{{ p.pk }}"{% if programme and p.pk == programme.pk %} selected{% endif %}>{{ p.short_name }}</option>{% endfor %}</select>
+  <select class="select" name="batch" data-autosubmit aria-label="Batch"><option value="">Every batch</option>{% for b in batches %}<option value="{{ b.pk }}"{% if batch and b.pk == batch.pk %} selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+  <span class="grow"></span>
+  {% if can_export %}<a class="btn btn--sm" href="?{% if programme %}programme={{ programme.pk }}&{% endif %}{% if batch %}batch={{ batch.pk }}&{% endif %}export=1">{% icon "file-spreadsheet" size=16 %}Excel</a>{% endif %}
+</form>
+
+{% if people %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Student</th><th class="num">Lowest</th><th>Subjects below {{ policy.min_percent }}%</th></tr></thead>
+  <tbody>{% for p in people %}<tr>
+    <td style="width:26%"><a class="row-link" href="{% url 'attendance:office_student' p.student.pk %}">{{ p.student.full_name }}</a><span class="tiny faint" style="display:block">{{ p.student.class_label }}</span></td>
+    <td class="num"><strong style="color: var(--alert-ink)">{{ p.worst }}%</strong></td>
+    <td><div class="cluster cluster-sm">{% for r in p.subjects %}<span class="tag tone-alert" title="{{ r.present }} of {{ r.held }}. Needs the next {{ r.need }}."><span class="dot"></span>{{ r.group.course.title|truncatechars:34 }} {{ r.pct }}%</span>{% endfor %}</div></td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p class="small muted mt-3">{{ total_people }} student{{ total_people|pluralize }}, {{ subjects_short }} subject{{ subjects_short|pluralize }} below the minimum{% if total_people > people|length %}; the first {{ people|length }} are shown{% endif %}. The Excel file lists every subject with the classes each student needs.</p>
+{% else %}
+{% include "ui/components/empty.html" with icon="circle-check" title="No shortages" text="Every student is at or above the minimum in every subject." tone="neem" %}
+{% endif %}
+{% endblock %}

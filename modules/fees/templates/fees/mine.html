@@ -1,0 +1,35 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Fees and exams{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'fees/fees.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Fees and exams</h1>
+    <p class="lead">The University collects fees and exam forms on its own portals. Record your payment here once and the office checks it. No more queues with printed receipts.</p></div>
+</header>
+{% if demo %}<div class="callout tone-marigold mb-5">{% icon "info" %}<p><strong>Placeholder amounts.</strong> The office has not entered this year's published fee structure yet. Check the University notice before you pay.</p></div>{% endif %}
+
+<div class="kpis">
+  <div class="kpi tone-{% if next_due and next_due < today %}alert{% else %}marigold{% endif %}" style="--i:0"><span class="kpi__value num">{{ due_total|rupees }}</span><span class="kpi__label">To pay</span><span class="kpi__hint">{% if next_due %}Next date {{ next_due|date:"j F" }}{% else %}Nothing due{% endif %}</span></div>
+  <div class="kpi tone-sky" style="--i:1"><span class="kpi__value num">{{ waiting }}</span><span class="kpi__label">Waiting for the office</span><span class="kpi__hint">Usually checked within two working days</span></div>
+  <div class="kpi tone-neem" style="--i:2"><span class="kpi__value num">{{ paid_total|rupees }}</span><span class="kpi__label">Paid and checked</span><span class="kpi__hint">This year</span></div>
+</div>
+
+<section>
+  <h2 class="mb-4">Fees</h2>
+  {% if records %}
+  <div class="fee-list">{% for r in records %}{% include "fees/partials/fee_card.html" %}{% endfor %}</div>
+  {% else %}
+  {% include "ui/components/empty.html" with icon="wallet" title="No fees yet" text="When the office publishes a fee, it shows here with the amount, the date and where to pay." tone="neem" %}
+  {% endif %}
+</section>
+
+<section class="mt-7">
+  <h2 class="mb-4">Exam forms</h2>
+  {% if exams %}
+  <div class="grid-2">{% for item in exams %}{% include "fees/partials/exam_card.html" %}{% endfor %}</div>
+  {% else %}
+  <p class="muted">No examination forms are open for you right now.</p>
+  {% endif %}
+</section>
+{% endblock %}

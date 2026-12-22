@@ -1,0 +1,6 @@
+{% comment %}
+  The brand link: logo (or the five-petal mark) beside the name. slot="footer" or slot="signin" picks that logo, otherwise the header logo.
+  Pass note=True where there is room (public header, footer, sign-in page) and website editors and super admins also see a small
+  "Default logo" note while the slot is still on the default. Visitors never see it.
+{% endcomment %}
+{% if slot == "footer" %}{% include "ui/components/brand_slot.html" with logo=brand.footer_logo %}{% elif slot == "signin" %}{% include "ui/components/brand_slot.html" with logo=brand.signin_logo %}{% else %}{% include "ui/components/brand_slot.html" with logo=brand.header_logo %}{% endif %}

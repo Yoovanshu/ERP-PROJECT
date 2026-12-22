@@ -1,0 +1,65 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Account requests{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Account requests" lead="A lost phone, or a new sign-in email. You decide. It is never the person it is about, and never the person who asked." %}
+<div class="stack stack-lg">
+  <section class="stack">
+    <h2 class="card__title">Waiting for you</h2>
+    {% for r in waiting %}
+    <article class="card card--tone tone-marigold">
+      <div class="card__head">
+        <h3 class="card__title">{% if r.kind == "two-step" %}Reset two-step sign-in{% else %}Change sign-in email{% endif %} for {{ r.user.full_name|default:r.user.email }}</h3>
+        {% chip r.status r.get_status_display %}
+      </div>
+      <dl class="kv">
+        <dt>Person</dt><dd style="overflow-wrap:anywhere"><a href="{% url 'core:settings_person' r.user.pk %}">{{ r.user.full_name|default:"(no name)" }}</a>, {{ r.user.email }}</dd>
+        <dt>Asked by</dt><dd>{% if r.requested_by_id == r.user_id %}the person themselves, from the two-step page after typing their password{% else %}{{ r.requested_by.full_name|default:r.requested_by.email }}{% endif %}</dd>
+        <dt>Asked on</dt><dd>{{ r.created_at|fulldate }}</dd>
+        {% if r.kind == "email" %}<dt>New address</dt><dd style="overflow-wrap:anywhere">{{ r.new_email }}</dd>{% endif %}
+        <dt>Reason</dt><dd>{{ r.reason|default:"None given." }}</dd>
+        <dt>Open until</dt><dd>{{ r.expires_at|fulldate }}</dd>
+      </dl>
+      <div class="callout tone-sky mt-3">{% icon "info" %}<div>
+        {% if r.kind == "two-step" %}Approving turns off two-step sign-in for this account, retires every recovery code and passkey, and signs the person out on every device. The password stays the same. Check who this is before you approve: a phone call to the number the department already has, or in person.
+        {% else %}Approving does not change the email yet. A link goes to the new address and a notice to the old one, and the email changes only when the new address confirms. Check who this is before you approve.{% endif %}
+      </div></div>
+      <div class="cluster mt-4">
+        <form method="post" action="{% url 'core:account_request_decide' r.kind r.pk %}" class="cluster">
+          {% csrf_token %}<input type="hidden" name="decision" value="approve">
+          <label class="check"><input type="checkbox" name="identity_checked" required><span>I have checked who this is</span></label>
+          <button class="btn btn--good" type="submit">{% icon "check" size=16 %}Approve</button>
+        </form>
+        <details>
+          <summary class="btn btn--danger">Turn down</summary>
+          <form method="post" action="{% url 'core:account_request_decide' r.kind r.pk %}" class="form mt-3" novalidate>
+            {% csrf_token %}<input type="hidden" name="decision" value="reject">
+            <div class="field"><label class="field__label" for="note-{{ r.pk }}">Why you are turning it down<span class="req" aria-hidden="true">*</span></label><textarea class="textarea" id="note-{{ r.pk }}" name="note" rows="2" required></textarea></div>
+            <div class="form-actions"><button class="btn btn--danger" type="submit">Turn down this request</button></div>
+          </form>
+        </details>
+      </div>
+    </article>
+    {% empty %}
+    {% include "ui/components/empty.html" with icon="shield-check" title="Nothing is waiting for you" text="When someone asks for a two-step reset or a new sign-in email, it appears here and you are told." tone="sky" %}
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Decided lately</h2>{% if decided %}<span class="small muted">The last {{ decided|length }}</span>{% endif %}</div>
+    {% if decided %}
+    <ul class="rows">
+      {% for r in decided %}
+      <li>
+        {% if r.kind == "two-step" %}{% icon "shield-check" %}{% else %}{% icon "mail" %}{% endif %}
+        <div class="row-main">
+          <span class="row-title">{% if r.kind == "two-step" %}Two-step reset{% else %}Sign-in email change{% endif %} for {{ r.user.full_name|default:r.user.email }}</span>
+          <span class="row-meta">Asked by {{ r.requested_by.full_name|default:r.requested_by.email }} on {{ r.created_at|shortdate }}{% if r.decided_by %}. Decided by {{ r.decided_by.full_name|default:r.decided_by.email }} on {{ r.decided_at|shortdate }}{% endif %}.{% if r.decision_note %} {{ r.decision_note }}{% endif %}</span>
+        </div>
+        {% chip r.status r.get_status_display %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">Nothing decided yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

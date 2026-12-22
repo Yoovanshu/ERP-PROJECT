@@ -1,0 +1,25 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Duty and medical leave{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><a class="page-head__crumb" href="{% url 'attendance:mine' %}">{% icon "chevron-left" size=16 %}Attendance</a>
+  <h1>Duty and medical leave</h1><p class="lead">For department or University work, or illness. Once your programme coordinator approves, every class in those dates is marked on duty or medical by itself.</p></div></header>
+<div class="grid-2" style="align-items:start">
+  <form method="post" enctype="multipart/form-data" class="card form" novalidate>{% csrf_token %}
+    {% include "ui/components/form_errors.html" %}
+    {% field form.kind %}
+    <div class="form-row">{% field form.from_date %}{% field form.to_date %}</div>
+    {% field form.reason %}{% field form.evidence %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "send" size=16 %}Send for approval</button></div>
+  </form>
+  <section class="card">
+    <h2 class="card__title mb-4">Your requests</h2>
+    <ul class="rows">{% for l in rows %}
+      <li><div class="row-main"><span class="row-title">{{ l.get_kind_display }}</span>
+        <span class="row-meta">{{ l.from_date|date:"D j M" }}{% if l.to_date != l.from_date %} to {{ l.to_date|date:"D j M" }}{% endif %} · <span class="num">{{ l.ref_no }}</span></span>
+        {% for a in l.approval_history %}{% if a.comment %}<span class="row-meta">“{{ a.comment }}” {{ a.actor.full_name }}</span>{% endif %}{% endfor %}</div>
+        <span class="cluster cluster-sm">{% chip l.status l.get_status_display %}
+          {% if l.status == "pending" or l.status == "returned" %}<form method="post" data-confirm="Cancel this request?" data-confirm-ok="Cancel">{% csrf_token %}<input type="hidden" name="action" value="cancel"><input type="hidden" name="leave" value="{{ l.pk }}"><button class="btn btn--sm btn--ghost" type="submit">Cancel</button></form>{% endif %}</span></li>
+    {% empty %}<li class="muted small">No leave requests yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{# Week grid of sessions. Needs: matrix (selectors.week_matrix), optional link_sessions #}
+<div class="weekgrid">
+  <table>
+    <thead><tr><th scope="col"><span class="sr-only">Period</span></th>{% for d in matrix.days %}<th scope="col" class="{% if d == matrix.today %}is-today{% endif %}">{{ d|date:"D" }} <span class="faint">{{ d.day }} {{ d|date:"M" }}</span></th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in matrix.rows %}
+      <tr>
+        <td><div class="slot-time"><strong>{{ row.period.label }}</strong>{{ row.period.starts_at|time:"H:i" }}<br>{{ row.period.ends_at|time:"H:i" }}</div></td>
+        {% for cell in row.cells %}
+        <td class="{% if forloop.counter0 < matrix.days|length %}{% endif %}">
+          {% for s in cell %}
+          {% if link_sessions %}<a href="{% url 'timetable:session' s.pk %}" {% else %}<div {% endif %}class="lesson tone-{{ s.group|tone }}{% if s.status == 'cancelled' %} is-cancelled{% elif s.status == 'rescheduled' %} is-cancelled{% elif s.rescheduled_from_id or s.status == 'extra' %} is-moved{% endif %}" title="{{ s.group.offering.course.title }}{% if s.note %}. {{ s.note }}{% endif %}">
+            <strong>{{ s.group.offering.course.code }}</strong>
+            <span>{{ s.group.offering.course.title|truncatechars:40 }}</span>
+            <span>{{ s.starts_at|clock }}{% if s.venue %}, {{ s.venue.name }}{% endif %}</span>
+            {% if s.status == "rescheduled" %}<span>Moved</span>{% elif s.status == "cancelled" %}<span>Cancelled</span>{% elif s.rescheduled_from_id %}<span>Moved here</span>{% elif s.status == "extra" %}<span>Extra class</span>{% endif %}
+          {% if link_sessions %}</a>{% else %}</div>{% endif %}
+          {% endfor %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="muted" style="padding:24px">No periods are set up yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

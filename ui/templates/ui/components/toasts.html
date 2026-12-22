@@ -1,0 +1,9 @@
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false">
+  {% for message in messages %}
+  <div class="toast toast--{{ message.tags|default:'info' }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+    {% if message.tags == "success" %}{% icon "circle-check" size=18 %}{% elif message.tags == "error" %}{% icon "circle-alert" size=18 %}{% else %}{% icon "info" size=18 %}{% endif %}
+    <span>{{ message }}</span>
+    <button type="button" aria-label="Dismiss" data-dismiss>{% icon "x" size=16 %}</button>
+  </div>
+  {% endfor %}
+</div>

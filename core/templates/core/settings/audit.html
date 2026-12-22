@@ -1,0 +1,29 @@
+{% extends "portals/base_portal.html" %}
+{% load audit_tags %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Audit log" lead="Every change, approval, export and view of restricted data or a private file. Entries cannot be edited or removed." %}
+{% audit_chain_status as chain %}
+<div class="callout tone-{% if chain.tone == 'good' %}neem{% elif chain.tone == 'bad' %}alert{% else %}marigold{% endif %} mb-4">{% if chain.tone == "good" %}{% icon "shield-check" %}{% else %}{% icon "triangle-alert" %}{% endif %}<p>{{ chain.text }}</p></div>
+<form class="filters" method="get">
+  <label class="search"><span class="sr-only">Search</span>{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Search summaries or people"></label>
+  <select class="select" name="action" aria-label="Action" data-autosubmit><option value="">Every action</option>{% for key, label in actions %}<option value="{{ key }}" {% if key == action %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+</form>
+<div class="table-wrap">
+  <table class="table table--compact">
+    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>What</th><th>IP</th></tr></thead>
+    <tbody>
+      {% for e in page.object_list %}
+      <tr{% if e.action == "view_restricted" or e.action == "audit_check" and not e.changes.ok %} class="is-flagged"{% endif %}>
+        <td class="nowrap num">{{ e.at|shortdate }} {{ e.at|clock }}</td>
+        <td>{{ e.actor.full_name|default:"System" }}</td>
+        <td>{% if e.action == "view_restricted" %}{% chip e.action e.get_action_display "bad" %}{% elif e.action == "approve" or e.action == "role_granted" %}{% chip e.action e.get_action_display "good" %}{% elif e.action == "view_file" or e.action == "admin_change" or e.action == "cms_change" or e.action == "role_ended" %}{% chip e.action e.get_action_display "warn" %}{% elif e.action == "audit_check" %}{% if e.changes.ok %}{% chip e.action e.get_action_display "good" %}{% else %}{% chip e.action e.get_action_display "bad" %}{% endif %}{% elif e.action == "demo_login" %}{% chip e.action e.get_action_display "lilac" %}{% else %}{% chip e.action e.get_action_display "info" %}{% endif %}</td>
+        <td>{{ e.summary }}<div class="tiny faint">{{ e.object_type }}</div></td>
+        <td class="small faint num">{{ e.ip|default:"" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="muted center" style="padding:32px">Nothing recorded yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "ui/components/pagination.html" %}
+{% endblock %}

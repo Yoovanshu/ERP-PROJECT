@@ -1,0 +1,46 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}New academic year{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="New academic year" lead="The steps for the start of the year, in order. This page only shows guidance and a few numbers. Each step opens the page where the work is done." %}
+<div class="grid-2" style="align-items:start">
+  <section class="card">
+    <h2 class="card__title mb-4">Steps</h2>
+    <ol class="steps">
+      <li><span class="step__mark">{% icon "layers" %}</span><div>
+        <div class="step__title">1. Check batches and sections</div>
+        <div class="step__meta">Add the new batch and its sections, and make sure last year's finished batches are listed. <a href="{% url 'academics:structure' %}">Open Academic structure</a>.</div></div></li>
+      <li><span class="step__mark">{% icon "upload" %}</span><div>
+        <div class="step__title">2. Import the admitted students</div>
+        <div class="step__meta">Upload the admission list, read the preview, fix any row with a problem, then confirm. Nothing is saved until you confirm. <a href="{% url 'people:import' %}">Open Import students</a>.</div></div></li>
+      <li><span class="step__mark">{% icon "send" %}</span><div>
+        <div class="step__title">3. Invite everyone who has not set a password yet</div>
+        <div class="step__meta">On the page of the import, press the invite button. The links are emailed in the background, {{ per_run }} every five minutes, so 1,000 links take about {{ minutes_per_thousand }} minutes and nobody waits. The same page shows who is invited, who has been sent a link, whose link failed and who has set a password.</div></div></li>
+      <li><span class="step__mark">{% icon "users-round" %}</span><div>
+        <div class="step__title">4. Import new faculty</div>
+        <div class="step__meta">Upload the list of new teachers. Each gets a record, an account and the faculty role. List them on the public directory in Faculty and staff when you are ready. <a href="{% url 'people:import_faculty' %}">Open Import faculty</a>.</div></div></li>
+      <li><span class="step__mark">{% icon "graduation-cap" %}</span><div>
+        <div class="step__title">5. Move finished batches to alumni</div>
+        <div class="step__meta">This marks the students of a finished batch as graduated. It starts their grace period. <a href="{% url 'academics:structure' %}">Open Academic structure</a>.</div></div></li>
+      <li><span class="step__mark">{% icon "user-round" %}</span><div>
+        <div class="step__title">6. Let graduates leave</div>
+        <div class="step__meta">Graduates keep their account for {{ grace }} days. They are emailed {{ notice }} days before it is switched off, and every record is kept. Nothing to do here, but you can watch it and call a leaving off. <a href="{% url 'core:settings_leavers' %}">Open Leavers</a>.</div></div></li>
+    </ol>
+  </section>
+  <div class="stack">
+    <section class="card"><h2 class="card__title mb-3">Right now</h2>
+      <dl class="kv">
+        <dt>Students who have not set a password</dt><dd class="num">{{ not_yet_in }}</dd>
+        <dt>Sign-in links waiting to be sent</dt><dd class="num">{{ waiting }}</dd>
+        <dt>Links sent each time the job runs</dt><dd class="num">{{ per_run }}</dd>
+      </dl>
+    </section>
+    <section class="card"><h2 class="card__title mb-3">Good to know</h2>
+      <ul class="rows rows--tight">
+        <li><div class="row-main"><span class="small">Nobody who has set a password is ever sent a link.</span></div></li>
+        <li><div class="row-main"><span class="small">A person who leaves early is offboarded one at a time from their page in Settings, People and roles.</span></div></li>
+        <li><div class="row-main"><span class="small">A leaver can be switched on again. Their old roles are not brought back.</span></div></li>
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

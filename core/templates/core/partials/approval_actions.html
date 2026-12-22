@@ -1,0 +1,15 @@
+{# Approve / send back / reject. Needs: action_url, target_prefix and target_id (the element with id="{prefix}{id}" is replaced). #}
+<form method="post" action="{{ action_url }}" hx-post="{{ action_url }}" hx-target="#{{ target_prefix }}{{ target_id }}" hx-swap="outerHTML" class="approval-actions" x-data="approvalActions">
+  {% csrf_token %}
+  <input type="hidden" name="decision" :value="mode || 'approve'" value="approve">
+  <div class="cluster cluster-sm" x-show="!mode">
+    <button class="btn btn--sm btn--good" type="submit">{% icon "check" size=16 %}Approve</button>
+    <button class="btn btn--sm" type="button" @click="ask('return')">Send back</button>
+    <button class="btn btn--sm btn--danger" type="button" @click="ask('reject')">Reject</button>
+  </div>
+  <div class="cluster cluster-sm" x-show="mode" x-cloak>
+    <input class="input" name="comment" x-ref="reason" :required="!!mode" placeholder="Reason the requester will see" style="min-height:36px; flex: 1 1 240px">
+    <button class="btn btn--sm btn--primary" type="submit" x-text="mode === 'reject' ? 'Reject' : 'Send back'">Send</button>
+    <button class="btn btn--sm btn--ghost" type="button" @click="mode = ''">Keep it</button>
+  </div>
+</form>

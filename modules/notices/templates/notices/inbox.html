@@ -1,0 +1,16 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Notices{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'notices/notices.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>Notices</h1><p class="lead">Everything sent to you, plus the department's public notices. Unread ones have a dot.</p></div>
+  {% if can_write %}<div class="page-head__actions"><a class="btn btn--primary" href="{% url 'notices:compose' %}">{% icon "megaphone" %}Send a notice</a></div>{% endif %}
+</header>
+<nav class="segmented mb-5" aria-label="Show"><a href="?"{% if not show %} class="is-active"{% endif %}>All</a><a href="?show=unread"{% if show == "unread" %} class="is-active"{% endif %}>Unread</a><a href="?show=confirm"{% if show == "confirm" %} class="is-active"{% endif %}>To confirm</a></nav>
+{% if rows %}
+<ul class="board" role="list">{% for n in rows %}{% url 'notices:read' n.slug as url %}{% include "notices/partials/board_item.html" with url=url unread=n.unread %}{% endfor %}</ul>
+{% else %}
+{% include "ui/components/empty.html" with icon="bell" title="Nothing here" text="Notices sent to your programme, class or role appear here." tone="sky" %}
+{% endif %}
+{% endblock %}

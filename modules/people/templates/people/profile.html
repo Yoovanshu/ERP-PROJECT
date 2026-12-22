@@ -1,0 +1,28 @@
+{% extends "ui/base_public.html" %}
+{% block title %}{{ person.display_name }}{% endblock %}
+{% block description %}{{ person.display_name }}, {{ person.get_designation_display }}, Department of Commerce, Delhi School of Economics.{% endblock %}
+{% block content %}
+<section class="profile-hero tone-{{ person.colour }}">
+  <div class="wrap">
+    <a class="pagehead__back" href="{% url 'people:directory' %}">{% icon "chevron-left" size=16 %}Faculty and staff</a>
+    <div class="profile-hero__row">
+      <span class="avatar avatar--xl">{% if person.photo %}{% with photo_alt="Photo of "|add:person.display_name %}{% thumb_img person.photo 120 alt=photo_alt priority=True %}{% endwith %}{% else %}{{ person.full_name|initials }}{% endif %}</span>
+      <div>
+        <h1>{{ person.display_name }}</h1>
+        <p class="lead">{{ person.get_designation_display }}{% if person.role_note %}. {{ person.role_note }}{% endif %}</p>
+        {% if person.on_leave_note %}<span class="chip chip--warn mt-3">{{ person.on_leave_note }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+<section class="wrap section two-col">
+  <div class="two-col__label"><h2>Areas</h2></div>
+  <div class="stack stack-lg">
+    <div class="cluster">{% for a in person.areas %}<span class="tag tone-{{ person.colour }}">{{ a }}</span>{% endfor %}</div>
+    {% if person.bio %}<div class="prose"><p>{{ person.bio|linebreaksbr }}</p></div>{% else %}<p class="muted">{{ person.display_name }} can add a short biography and selected publications from the faculty portal.</p>{% endif %}
+    {% if person.public_publications %}<div><h3 class="mb-4">Selected publications</h3><ul class="linklist" role="list">{% for p in person.public_publications %}<li>{% if p.url %}<a href="{{ p.url }}" rel="noopener">{% else %}<span class="linklist__static">{% endif %}<span>{{ p.title }}<small>{{ p.venue }}{% if p.year %}, {{ p.year }}{% endif %}</small></span>{% if p.url %}{% icon "arrow-up-right" size=18 %}</a>{% else %}</span>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+    {% if teaching %}<div><h3 class="mb-4">Teaching this term</h3><ul class="linklist" role="list">{% for t in teaching %}<li><span class="linklist__static"><span>{{ t.group.offering.course.title }}<small>{{ t.group.offering.course.code }}, {{ t.group.label }}</small></span></span></li>{% endfor %}</ul></div>{% endif %}
+    <dl class="kv">{% if person.email %}<dt>Email</dt><dd><a href="mailto:{{ person.email }}">{{ person.email }}</a></dd>{% endif %}{% if person.orcid %}<dt>ORCID</dt><dd><a href="https://orcid.org/{{ person.orcid }}" rel="noopener">{{ person.orcid }}</a></dd>{% endif %}<dt>Department</dt><dd>Department of Commerce, Delhi School of Economics</dd></dl>
+  </div>
+</section>
+{% endblock %}

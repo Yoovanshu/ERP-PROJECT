@@ -1,0 +1,22 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Bookings</h1><p class="lead">Every hall request. Held rows are waiting for someone; they lapse on their own if nobody decides.</p></div>
+<div class="page-head__actions"><a class="btn" href="{% url 'spaces:halls' %}">{% icon "layout-grid" %}Hall day view</a><a class="btn btn--primary" href="{% url 'bookings:approvals' %}">{% icon "inbox" %}Waiting for you{% if waiting %} <span class="badge">{{ waiting|length }}</span>{% endif %}</a></div></header>
+<form class="filters" method="get">
+  <label class="search"><span class="sr-only">Search</span>{% icon "search" size=18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Title or reference"></label>
+  <select class="select" name="status" aria-label="Status" data-autosubmit><option value="">Every status</option>{% for key, label in statuses %}<option value="{{ key }}" {% if key == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select class="select" name="body" aria-label="Body" data-autosubmit><option value="">Every body</option>{% for bd in bodies %}<option value="{{ bd.pk }}" {% if bd.pk|stringformat:"s" == body %}selected{% endif %}>{{ bd.name }}</option>{% endfor %}</select>
+</form>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Request</th><th>Hall and time</th><th>Organised by</th><th>Step</th><th>Status</th></tr></thead>
+  <tbody>{% for b in page.object_list %}<tr>
+    <td><a class="row-link" href="{% url 'bookings:detail' b.pk %}">{{ b.title }}</a><div class="tiny faint num">{{ b.ref_no }}</div></td>
+    <td class="small">{{ b.venue.name }}<div class="muted">{{ b.starts_at|date:"D j M" }}, {{ b.starts_at|clock }} to {{ b.ends_at|clock }}</div></td>
+    <td class="small">{% if b.body %}<span class="tag tone-{{ b.body.tone }}">{{ b.body.name }}</span>{% else %}{{ b.requester.full_name }}{% endif %}</td>
+    <td class="small muted">{% if b.status == "pending" %}{{ b.current_step_def.label }}{% endif %}</td>
+    <td>{% if b.status == "pending" %}<span class="chip chip--warn">Held</span>{% else %}{% chip b.status b.get_status_display %}{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="5" class="center muted" style="padding:32px">No bookings match.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}
+{% endblock %}

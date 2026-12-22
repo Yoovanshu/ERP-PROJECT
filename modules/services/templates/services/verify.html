@@ -1,0 +1,58 @@
+{% extends "ui/base_public.html" %}
+{% load static %}
+{% block title %}Check a document{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead">
+  <h1>Check a document</h1>
+  <p class="lead">Every certificate, letter and ID card from the department carries a QR code and a link at the foot. Scan the code to see whether the document is genuine. To check by hand, type the serial number and the verification code, which is the last part of the link.</p>
+  <form class="verify-form mt-6" method="get" action="{% url 'services:verify' %}" role="search">
+    <input class="input" name="serial" value="{{ serial }}" placeholder="Serial number, e.g. FCB/BON/2026-27/0142" aria-label="Serial number" autocomplete="off" spellcheck="false">
+    <input class="input" name="code" value="{{ code }}" placeholder="Verification code from the link" aria-label="Verification code" autocomplete="off" spellcheck="false">
+    <button class="btn btn--primary btn--lg" type="submit">{% icon "shield-check" %}Check</button>
+  </form>
+</section>
+
+<section class="wrap wrap--narrow">
+  {% if limited %}
+  <div class="verify tone-marigold"><div class="seal">{% icon "hourglass" %}</div><h2>Too many checks at once</h2><p class="muted">Please wait ten minutes and try again.</p></div>
+  {% elif need_code %}
+  <div class="verify tone-marigold"><div class="seal">{% icon "key-round" %}</div><h2>The serial number is not enough</h2>
+    <p class="muted">Serial numbers run in order, so anyone could guess one. To protect the person named on a document, a check needs the verification code too. It is the last part of the link printed at the foot of the letter, or you can scan the QR code instead.</p></div>
+  {% elif facts %}
+    {% if facts.state == "withdrawn" %}
+    <div class="verify tone-alert"><div class="seal">{% icon "x" %}</div><h2>Withdrawn</h2><p class="muted">The department issued this document and later withdrew it. It should not be accepted.</p>
+      <dl class="verify__facts">
+        <dt>Document</dt><dd>{{ facts.title }}</dd>
+        <dt>Serial number</dt><dd class="num">{{ facts.serial_no }}</dd>
+        <dt>Withdrawn on</dt><dd>{{ facts.withdrawn_on|fulldate }}</dd>
+      </dl>
+    </div>
+    {% else %}
+    {% if facts.state == "expired" %}
+    <div class="verify tone-marigold"><div class="seal">{% icon "clock" %}</div><h2>Genuine, but expired</h2><p class="muted">The department issued this document. Its validity has ended; ask the holder for a new one.</p>
+    {% else %}
+    <div class="verify tone-neem"><div class="seal">{% icon "check" %}</div><h2>Genuine and valid</h2><p class="muted">Issued by the Department of Commerce, Delhi School of Economics, University of Delhi.</p>
+    {% endif %}
+      <dl class="verify__facts">
+        <dt>Document</dt><dd>{{ facts.title }}</dd>
+        <dt>Issued to</dt><dd>{{ facts.name }}</dd>
+        <dt>Programme</dt><dd>{{ facts.programme }}{% if facts.batch %}, batch {{ facts.batch }}{% endif %}</dd>
+        <dt>Serial number</dt><dd class="num">{{ facts.serial_no }}</dd>
+        <dt>Issued on</dt><dd>{{ facts.issued_at|fulldate }}</dd>
+        {% if facts.valid_until %}<dt>Valid until</dt><dd>{{ facts.valid_until|fulldate }}</dd>{% endif %}
+      </dl>
+    </div>
+    {% endif %}
+  {% elif searched %}
+  <div class="verify tone-alert"><div class="seal">{% icon "circle-help" %}</div><h2>No document matches</h2>
+    <p class="muted">Check the serial number and the code exactly as printed, including the slashes and hyphens. If it still does not match, the document may not be genuine. Write to the department office before accepting it.</p></div>
+  {% else %}
+  <div class="grid-3">
+    <div class="card"><span class="svc-tile__icon tone-sky" style="display:grid">{% icon "scan-line" %}</span><h2 class="as-h3 mt-4">Scan the QR code</h2><p class="small muted mt-2">It opens this page with the answer already filled in.</p></div>
+    <div class="card"><span class="svc-tile__icon tone-marigold" style="display:grid">{% icon "hash" %}</span><h2 class="as-h3 mt-4">Or type both</h2><p class="small muted mt-2">The serial number at the top of the letter, and the code at the end of the link at the foot.</p></div>
+    <div class="card"><span class="svc-tile__icon tone-neem" style="display:grid">{% icon "shield-check" %}</span><h2 class="as-h3 mt-4">Only what is needed</h2><p class="small muted mt-2">The page shows the name, programme and dates. Nothing else about the student. A withdrawn document shows only its date.</p></div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

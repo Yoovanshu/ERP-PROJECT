@@ -1,0 +1,9 @@
+{% if page.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  <span class="num">Showing {{ page.start_index }} to {{ page.end_index }} of {{ page.paginator.count }}</span>
+  <span class="cluster cluster-sm">
+    {% if page.has_previous %}<a class="btn btn--sm" href="{% qs page=page.previous_page_number %}">{% icon "chevron-left" size=16 %}Previous</a>{% endif %}
+    {% if page.has_next %}<a class="btn btn--sm" href="{% qs page=page.next_page_number %}">Next{% icon "chevron-right" size=16 %}</a>{% endif %}
+  </span>
+</nav>
+{% endif %}

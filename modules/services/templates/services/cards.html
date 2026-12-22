@@ -1,0 +1,63 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}ID and library cards{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'services:queue' %}">{% icon "chevron-left" size=16 %}Requests</a>
+    <h1>ID and library cards</h1><p class="lead">Print a whole class in one go. Cards come out as A4 sheets of standard-size cards, fronts first, then backs, ready for the card printer or a laminator.</p></div>
+</header>
+
+<div class="kpis">
+  <div class="kpi tone-sky"><span class="kpi__value num">{{ with_card }}<span class="small muted"> / {{ total }}</span></span><span class="kpi__label">Students with a valid ID card</span></div>
+  <div class="kpi tone-bougainvillea"><span class="kpi__value num">{{ replacements|length }}</span><span class="kpi__label">Replacements to print</span></div>
+  <div class="kpi tone-neem"><span class="kpi__value num">{{ library_active }}</span><span class="kpi__label">Active library cards</span></div>
+</div>
+
+{% if sheets_waiting %}<div class="callout tone-sky" hx-get="{% url 'services:sheets_status' %}" hx-trigger="every 4s" hx-swap="none">{% icon "hourglass" %}<div><strong>A print file is being made</strong><p>It appears under Print files below as soon as it is ready. This page reloads by itself.</p></div></div>{% endif %}
+
+<div class="grid-2" style="align-items:start">
+  <section class="card" x-data="{ by: 'section' }">
+    <h2 class="card__title">Print ID cards</h2>
+    <p class="small muted mt-2">Each card gets a serial number and a QR code. Students whose profile photo is missing get a card with their initials; check the Verification page first.</p>
+    <form method="post" class="form mt-5">{% csrf_token %}<input type="hidden" name="action" value="print">
+      <nav class="segmented" aria-label="Print by"><button type="button" :class="{ 'is-active': by === 'section' }" @click="by = 'section'">A class</button><button type="button" :class="{ 'is-active': by === 'batch' }" @click="by = 'batch'">A whole batch</button></nav>
+      <div class="field" x-show="by === 'section'"><label class="field__label" for="id-section">Class</label>
+        <select id="id-section" name="section" :disabled="by !== 'section'"><option value="">Choose a class</option>{% for s in sections %}<option value="{{ s.pk }}">{{ s.short_label }} ({{ s.batch.label }})</option>{% endfor %}</select></div>
+      <div class="field" x-show="by === 'batch'" x-cloak><label class="field__label" for="id-batch">Batch</label>
+        <select id="id-batch" name="batch" :disabled="by !== 'batch'"><option value="">Choose a batch</option>{% for b in batches %}<option value="{{ b.pk }}">{{ b }}</option>{% endfor %}</select></div>
+      <label class="check"><input type="checkbox" name="new_only" value="1" checked><span>Only students who do not have a card yet</span></label>
+      <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "printer" %}Make the print file</button></div>
+    </form>
+  </section>
+
+  <div class="stack">
+    <section class="card tone-bougainvillea">
+      <h2 class="card__title">Replacement cards</h2>
+      {% if replacements %}
+      <ul class="rows rows--tight mt-3">{% for r in replacements %}<li><span class="avatar avatar--sm tone-{{ r.student.colour }}">{{ r.student.full_name|initials }}</span><div class="row-main"><a class="row-title" href="{% url 'services:office_request' r.pk %}">{{ r.student.full_name }}</a><span class="row-meta">{{ r.purpose }}, approved</span></div></li>{% endfor %}</ul>
+      <form method="post" class="mt-4">{% csrf_token %}<input type="hidden" name="action" value="replacements"><button class="btn btn--primary btn--sm" type="submit">{% icon "printer" size=16 %}Print {{ replacements|length }} replacement{{ replacements|length|pluralize }}</button></form>
+      <p class="tiny faint mt-3">Printing a replacement withdraws the old card, so its QR code stops verifying.</p>
+      {% else %}<p class="small muted mt-2">No approved replacement requests.</p>{% endif %}
+    </section>
+
+    {% if sheets %}
+    <section class="card">
+      <h2 class="card__title">Print files</h2>
+      <p class="small muted mt-2">The sheets of cards made in the background. Open one to print it.</p>
+      <ul class="rows rows--tight mt-3">{% for s in sheets %}<li><div class="row-main"><span class="row-title">{{ s.get_kind_display }}{% if s.cards %}, {{ s.cards }} card{{ s.cards|pluralize }}{% endif %}</span><span class="row-meta">{{ s.created_at|fulldate }}, {{ s.created_at|clock }}{% if s.requested_by %} by {{ s.requested_by.first_name }}{% endif %}{% if s.last_error %}. {{ s.last_error }}{% endif %}</span></div>
+        {% if s.status == "done" and s.file_id and s.file|can_open:request.user %}<a class="btn btn--sm btn--primary" href="{% url 'core:stored_file' s.file_id %}">{% icon "download" size=16 %}Open</a>{% elif s.status == "done" %}<span class="faint small">File sealed</span>{% else %}{% chip s.status s.get_status_display %}{% endif %}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h2 class="card__title">Library cards</h2>
+      <form method="post" class="cluster cluster-sm mt-4">{% csrf_token %}<input type="hidden" name="action" value="library">
+        <select class="select" name="student" required style="flex:1 1 240px" aria-label="Student"><option value="">Choose a student</option>{% for s in students %}<option value="{{ s.pk }}">{{ s.full_name }} ({{ s.programme.short_name }})</option>{% endfor %}</select>
+        <button class="btn btn--sm" type="submit">{% icon "library" size=16 %}Issue a card</button></form>
+      <ul class="rows rows--tight mt-4">{% for c in library %}<li><div class="row-main"><span class="row-title">{{ c.student.full_name }}</span><span class="row-meta num">{{ c.card_no }}, until {{ c.valid_until|shortdate }}</span></div>
+        {% if c.status == "active" %}<form method="post" class="cluster cluster-sm">{% csrf_token %}<input type="hidden" name="card" value="{{ c.pk }}"><button class="btn btn--sm btn--ghost" name="action" value="lost" type="submit">Lost</button><button class="btn btn--sm btn--ghost" name="action" value="returned" type="submit">Returned</button></form>{% else %}{% chip c.status c.get_status_display %}{% endif %}</li>{% endfor %}</ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

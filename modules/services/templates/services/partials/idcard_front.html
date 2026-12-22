@@ -1,0 +1,17 @@
+{# Front of the student ID card, drawn in HTML. Needs `card` (services.card_context, or {"student", "photo"} before printing). #}
+<div class="idcard theme-light tone-{{ card.student.colour }}">
+  <div class="idcard__band"><span class="idcard__mark">{% include "ui/components/brand_mark.html" %}</span><div><b>Faculty of Commerce and Business</b><small>Delhi School of Economics, University of Delhi</small></div></div>
+  <div class="idcard__body">
+    {% if card.photo %}<img class="idcard__photo" src="{{ card.photo }}" width="320" height="384" alt="Photo of {{ card.student.full_name }}" loading="eager" decoding="async">{% else %}<span class="idcard__photo">{{ card.student.full_name|initials }}</span>{% endif %}
+    <div>
+      <div class="idcard__name">{{ card.student.full_name }}</div>
+      <span class="idcard__prog">{{ card.student.programme.short_name }} · {{ card.student.batch.label }}</span>
+      <dl class="idcard__rows">
+        <dt>Roll no.</dt><dd>{{ card.student.exam_roll_no|default:"–" }}</dd>
+        <dt>Valid until</dt><dd>{{ card.valid_until|default:"Not printed yet" }}</dd>
+        {% if card.blood_group %}<dt>Blood group</dt><dd>{{ card.blood_group }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  <div class="idcard__strip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+</div>

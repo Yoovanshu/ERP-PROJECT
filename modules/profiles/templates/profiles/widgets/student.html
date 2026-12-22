@@ -1,0 +1,6 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "id-card" %}Your profile</h2><a class="widget__more" href="{% url 'profiles:mine' %}">Open</a></div>
+{% if not student.classifier_confirmed %}<p>First, confirm your programme and class.</p><a class="btn btn--primary btn--sm mt-3" href="{% url 'profiles:mine' %}">Confirm my details</a>
+{% elif not response %}<p>Start your profile. It takes about ten minutes and saves as you go.</p><a class="btn btn--primary btn--sm mt-3" href="{% url 'profiles:mine' %}">Start my profile</a>
+{% else %}
+<div class="cluster">{% include "ui/components/ring.html" with value=response.progress label=response.progress|stringformat:"d"|add:"%" tone="lilac" size=72 %}<div class="stack stack-sm">{% chip response.status response.get_status_display %}<span class="small muted">{% if response.status == "verified" %}You can request certificates and your ID card.{% elif response.status == "submitted" %}With the office for checking.{% elif response.status == "needs_correction" %}The office asked you to fix something.{% else %}Finish and submit it to unlock certificates.{% endif %}</span></div></div>
+{% endif %}

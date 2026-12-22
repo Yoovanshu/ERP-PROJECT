@@ -1,0 +1,30 @@
+{# The student's checklist for one exam session. Needs `item` = {"reg": ExamRegistration, "fee": exam fee state}. HTMX swaps the whole card. #}
+{% with reg=item.reg session=item.reg.session %}
+<article class="exam-card" id="exam-{{ reg.pk }}">
+  <div class="exam-card__head">
+    <div><h3>{{ session.label }}</h3>
+      {% if session.form_due_on %}<p class="small muted mt-2">Form due {{ session.form_due_on|fulldate }}</p>{% endif %}</div>
+    {% if session.portal_url %}<a class="btn btn--sm" href="{{ session.portal_url }}" target="_blank" rel="noopener">University notice{% icon "external-link" size=14 %}</a>{% endif %}
+  </div>
+  <ul class="checklist">
+    <li>
+      <form hx-post="{% url 'fees:exam_flag' reg.pk %}" hx-target="#exam-{{ reg.pk }}" hx-swap="outerHTML" method="post" action="{% url 'fees:exam_flag' reg.pk %}">
+        {% csrf_token %}<input type="hidden" name="flag" value="form_submitted"><input type="hidden" name="value" value="{% if reg.form_submitted %}0{% else %}1{% endif %}">
+        <button class="tick{% if reg.form_submitted %} is-on{% endif %}" type="submit" aria-pressed="{{ reg.form_submitted|yesno:'true,false' }}" aria-label="Exam form submitted">{% icon "check" %}</button>
+        <span class="grow">I have submitted the exam form<small>{% if reg.form_submitted %}Ticked {{ reg.form_submitted_at|shortdate }}{% else %}Fill it on the University portal, then tick it here{% endif %}</small></span>
+      </form>
+    </li>
+    <li>
+      <span class="tick{% if item.fee == 'verified' or item.fee == 'waived' %} is-on{% endif %}" aria-hidden="true">{% icon "check" %}</span>
+      <span class="grow">Exam fee<small>{% if item.fee == "verified" %}Paid and checked{% elif item.fee == "waived" %}Waived{% elif item.fee == "submitted" %}Waiting for the office{% elif item.fee == "waiver_requested" %}Waiver asked: the Dean will decide{% elif item.fee == "overdue" %}Overdue: pay it and add the details above{% elif item.fee %}Not paid yet: see Fees above{% else %}No exam fee set by the office{% endif %}</small></span>
+    </li>
+    <li>
+      <form hx-post="{% url 'fees:exam_flag' reg.pk %}" hx-target="#exam-{{ reg.pk }}" hx-swap="outerHTML" method="post" action="{% url 'fees:exam_flag' reg.pk %}">
+        {% csrf_token %}<input type="hidden" name="flag" value="admit_card_received"><input type="hidden" name="value" value="{% if reg.admit_card_received %}0{% else %}1{% endif %}">
+        <button class="tick{% if reg.admit_card_received %} is-on{% endif %}" type="submit" aria-pressed="{{ reg.admit_card_received|yesno:'true,false' }}" aria-label="Admit card received">{% icon "check" %}</button>
+        <span class="grow">I have my admit card<small>{% if reg.admit_card_received %}Keep it safe for every paper{% else %}Usually out a week before the first paper{% endif %}</small></span>
+      </form>
+    </li>
+  </ul>
+</article>
+{% endwith %}

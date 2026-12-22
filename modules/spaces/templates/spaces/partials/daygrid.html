@@ -1,0 +1,20 @@
+<div class="daygrid" id="daygrid" style="--hours: {{ grid.hours|length }}">
+  <div class="daygrid__inner">
+    <div class="daygrid__head"><div class="daygrid__label">Hall</div><div class="daygrid__hours">{% for h in grid.hours %}<span>{{ h }}</span>{% endfor %}</div></div>
+    {% for row in grid.rows %}
+    <div class="daygrid__row">
+      <div class="daygrid__label">{{ row.venue.name }}<small>{{ row.venue.capacity }} seats</small></div>
+      <div class="daygrid__lane">
+        {% for b in row.blocks %}
+        <span class="daygrid__block tone-{{ b.occ.tone|default:'sky' }}{% if b.occ.status == 'held' %} is-held{% endif %}{% if b.occ.source_type == 'booking' %} is-booking{% endif %}" style="--l: {{ b.left }}; --w: {{ b.width }}" title="{{ b.occ.title }}, {{ b.occ.starts_at|clock }} to {{ b.occ.ends_at|clock }}{% if b.occ.status == 'held' %} (held, waiting for approval){% endif %}">
+          <strong>{{ b.occ.title }}</strong><span>{{ b.occ.starts_at|clock }} to {{ b.occ.ends_at|clock }}{% if b.occ.detail %}, {{ b.occ.detail }}{% endif %}</span>
+        </span>
+        {% endfor %}
+      </div>
+    </div>
+    {% empty %}
+    <p class="muted" style="padding:24px">No halls yet. Add the first one.</p>
+    {% endfor %}
+    {% if grid.now %}<span class="daygrid__now" style="--now: {{ grid.now }}" aria-hidden="true"></span>{% endif %}
+  </div>
+</div>

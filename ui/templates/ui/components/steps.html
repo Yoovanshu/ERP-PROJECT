@@ -1,0 +1,15 @@
+{# Approval progress, top to bottom. Usage: {% include "ui/components/steps.html" with rows=obj.approval_progress %} #}
+<ol class="steps">
+  {% for row in rows %}
+  <li class="is-{{ row.state }}">
+    <span class="step__mark">{% if row.state == "done" %}{% icon "check" %}{% elif row.state == "rejected" %}{% icon "x" %}{% elif row.state == "current" %}{% icon "hourglass" %}{% else %}{% icon "circle-dot" %}{% endif %}</span>
+    <div>
+      <div class="step__title">{{ row.label }}</div>
+      <div class="step__meta">
+        {% if row.action %}{{ row.action.get_decision_display }} by {{ row.action.actor.full_name|default:"someone" }}, {{ row.action.at|shortdate }}{% if row.action.comment %}: “{{ row.action.comment }}”{% endif %}
+        {% elif row.state == "current" %}Waiting for a decision{% else %}Not reached yet{% endif %}
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ol>

@@ -1,0 +1,1 @@
+{% load wagtailcore_tags %}<p class="block"><a class="btn btn--lg btn--pill{% if value.primary %} btn--primary{% endif %}" href="{% if value.page %}{% pageurl value.page %}{% elif value.document %}{{ value.document.url }}{% else %}{{ value.url }}{% endif %}">{{ value.label }}</a></p>

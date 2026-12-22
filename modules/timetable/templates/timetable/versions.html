@@ -1,0 +1,26 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="Timetable" lead="Build the weekly pattern as a draft, check it for clashes, then the office publishes it. Publishing creates every dated class and reserves the halls. A programme coordinator builds drafts for their own programmes only." %}
+<div class="grid-2" style="align-items:start">
+  <section class="card card--flush">
+    <div class="card__head" style="padding:20px 20px 0"><h2 class="card__title">{{ term }}</h2></div>
+    <ul class="rows" style="padding:0 20px">
+      {% for v in rows %}
+      <li>{% icon "calendar-clock" %}
+        <div class="row-main"><a class="row-title" href="{% url 'timetable:version' v.pk %}">{{ v.label }}</a><span class="row-meta">{% if v.programme %}{{ v.programme.short_name }}{% else %}Whole department{% endif %} · From {{ v.effective_from|shortdate }}, {{ v.entries.all|length }} weekly classes{% if v.published_at %}, published {{ v.published_at|shortdate }}{% endif %}</span></div>
+        {% chip v.status v.get_status_display %}
+      </li>
+      {% empty %}<li class="muted">No versions yet.</li>{% endfor %}
+    </ul>
+  </section>
+  {% if can_create %}
+  <form method="post" class="card form">
+    {% csrf_token %}
+    <h2 class="card__title">New draft</h2>
+    {% field form.label %}{% field form.programme %}{% field form.effective_from %}{% field form.copy_from %}{% field form.notes %}
+    <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "plus" %}Create draft</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

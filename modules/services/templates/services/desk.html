@@ -1,0 +1,64 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Documents{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'services/services.css' %}">{% endblock %}
+{% block content %}
+<section class="svc-hero">
+  <div>
+    <h1>Documents</h1>
+    <p class="lead">Certificates, letters and cards, without a queue at the office window. Most letters are ready to download within two working days.</p>
+    <div class="svc-hero__facts">
+      <span class="svc-hero__fact tone-sky">{% icon "inbox" %}{% if open_count %}{{ open_count }} request{{ open_count|pluralize }} in progress{% else %}Nothing waiting{% endif %}</span>
+      <span class="svc-hero__fact {% if profile_status == 'verified' %}tone-neem{% else %}tone-marigold{% endif %}">{% icon "badge-check" %}Profile {% include "services/partials/profile_state.html" %}</span>
+      {% if library %}<span class="svc-hero__fact tone-neem">{% icon "library" %}Library card {{ library.card_no }}</span>{% endif %}
+    </div>
+    {% if profile_status != "verified" %}<a class="btn btn--primary mt-5" href="{% url 'profiles:mine' %}">{% icon "id-card" %}Finish my profile first</a>{% endif %}
+  </div>
+  <a class="svc-hero__card" href="{% url 'services:id_card' %}">
+    {% include "services/partials/idcard_front.html" %}
+    <span class="svc-hero__cta">{% if id_doc %}Open my digital ID{% else %}ID card not printed yet{% endif %}{% icon "arrow-right" size=16 %}</span>
+  </a>
+</section>
+
+<header class="split mb-4"><h2>Ask for something</h2><span class="small muted">Choose a document. The office sees your request at once.</span></header>
+<div class="svc-tiles">
+  {% for item in catalogue %}{% with t=item.type %}
+  <a class="svc-tile tone-{{ t.tone }}{% if item.missing %} is-locked{% endif %}" style="--i: {{ forloop.counter0 }}" href="{% url 'services:request_new' t.key %}">
+    <span class="svc-tile__icon">{% icon t.icon %}</span>
+    <span class="svc-tile__name">{{ t.name }}</span>
+    <span class="svc-tile__text">{{ t.description }}</span>
+    <span class="svc-tile__meta">
+      {% if item.missing %}<span class="svc-tile__when svc-tile__lock">{% icon "lock" %}Needs a verified profile</span>
+      {% else %}<span class="svc-tile__when">{% icon "clock" %}{{ t.target_days }} working day{{ t.target_days|pluralize }}{% if t.collect_in_person %}, then collect{% elif t.template_id %}, then download{% endif %}</span>{% endif %}
+      <span class="svc-tile__go">{% icon "arrow-right" size=16 %}</span>
+    </span>
+  </a>
+  {% endwith %}{% endfor %}
+</div>
+
+<section class="mt-7">
+  <header class="split mb-4"><h2>My requests</h2>{% if rows %}<span class="small muted">{{ rows|length }} in total</span>{% endif %}</header>
+  {% if rows %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Request</th><th class="hide-sm">Purpose</th><th class="hide-sm">Asked on</th><th>Status</th><th class="right">Document</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td><span class="cluster cluster-sm"><span class="dot tone-{{ r.service_type.tone }}"></span><a class="row-link strong" href="{% url 'services:request' r.pk %}">{{ r.service_type.name }}</a></span><div class="tiny faint num">{{ r.ref_no }}</div></td>
+      <td class="small hide-sm">{{ r.purpose|default:"–" }}</td>
+      <td class="small nowrap hide-sm">{{ r.created_at|shortdate }}</td>
+      <td>{% chip r.status r.get_status_display %}</td>
+      <td class="right">{% if r.document and r.document.file_id and r.document.file|can_open:request.user %}<a class="btn btn--sm btn--tone tone-{{ r.service_type.tone }}" href="{% url 'core:stored_file' r.document.file_id %}">{% icon "download" size=16 %}PDF</a>{% elif r.document and r.document.file_id %}<span class="faint small">File kept by the office</span>{% elif r.status == "ready_to_collect" %}<span class="small strong">At the office</span>{% elif r.status == "issuing" %}<span class="small muted">Being prepared</span>{% else %}<span class="faint small">–</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  {% include "ui/components/empty.html" with icon="file-badge" title="No requests yet" text="When you ask for a certificate or card, it shows here with every step until it is ready." tone="sky" %}
+  {% endif %}
+</section>
+
+{% if letters %}
+<section class="mt-7">
+  <header class="split mb-4"><h2>Letters issued to you</h2><span class="small muted">Decided elsewhere in the portal, such as an ethics clearance</span></header>
+  <ul class="rows">{% for d in letters %}<li><span class="dot tone-lilac"></span><div class="row-main"><span class="row-title">{{ d.title }}</span><span class="row-meta"><span class="num">{{ d.serial_no }}</span>, {{ d.issued_at|shortdate }}{% if d.valid_until %}, valid until {{ d.valid_until|shortdate }}{% endif %}</span></div>
+    {% if d.file|can_open:request.user %}<a class="btn btn--sm btn--tone tone-lilac" href="{% url 'core:stored_file' d.file_id %}">{% icon "download" size=16 %}PDF</a>{% else %}<span class="faint small">File kept by the office</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

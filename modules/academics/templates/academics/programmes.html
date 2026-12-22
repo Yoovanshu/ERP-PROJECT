@@ -1,0 +1,23 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Programmes{% endblock %}
+{% block description %}MBA (Business Analytics), MBA (International Business), MBA (Human Resource Development), M.Com and PhD at the Department of Commerce, Delhi School of Economics.{% endblock %}
+{% block content %}
+<section class="wrap pagehead">
+  <div class="pagehead__rule tone-marigold"></div>
+  <h1>Programmes</h1>
+  <p class="lead">Three MBAs, the M.Com the department has taught since 1967, and a doctoral programme. Every course, every semester, straight from the department's records.</p>
+</section>
+<section class="wrap">
+  <div class="prog-grid">
+    {% for p in programmes %}
+    <a class="prog-card tone-{{ p.colour }} reveal" href="{{ p.get_absolute_url }}" style="--d: {{ forloop.counter0 }}0ms">
+      <span class="prog-card__short">{{ p.short_name }}</span>
+      <span class="prog-card__name">{{ p.name }}</span>
+      <span class="prog-card__summary">{{ p.summary }}</span>
+      <span class="prog-card__facts">{% for h in p.highlights %}<span>{{ h }}</span>{% endfor %}</span>
+    </a>
+    {% endfor %}
+  </div>
+  <a class="card card--link mt-6 split" href="/undergraduate-curriculum/"><span><strong>B.Com curriculum (UGCF)</strong><span class="small muted" style="display:block">The department designs the B.Com curriculum taught in University of Delhi colleges.</span></span>{% icon "arrow-up-right" %}</a>
+</section>
+{% endblock %}

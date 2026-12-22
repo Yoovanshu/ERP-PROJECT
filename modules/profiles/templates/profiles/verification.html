@@ -1,0 +1,32 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Verification{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Verification</h1><p class="lead">Check submitted profiles. Verified profiles unlock certificates and ID cards.</p></div>
+<div class="page-head__actions"><a class="btn" href="{% url 'profiles:changes' %}">{% icon "git-branch" %}Change requests{% if change_count %} <span class="badge">{{ change_count }}</span>{% endif %}</a><a class="btn" href="{% url 'profiles:export' %}">{% icon "file-spreadsheet" %}Export</a></div></header>
+<form class="filters" method="get">
+  <nav class="segmented" aria-label="Status">{% for key, label in statuses %}<a href="?status={{ key }}&programme={{ programme }}" class="{% if key == status %}is-active{% endif %}">{{ label }}</a>{% endfor %}</nav>
+  <select class="select" name="programme" data-autosubmit aria-label="Programme"><option value="">Every programme</option>{% for p in programmes %}<option value="{{ p.pk }}" {% if p.pk|stringformat:"s" == programme %}selected{% endif %}>{{ p.short_name }}</option>{% endfor %}</select>
+  <input type="hidden" name="status" value="{{ status }}">
+</form>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="bulk_verify">
+<div class="table-wrap"><table class="table">
+  <thead><tr>{% if can_write and status == "submitted" %}<th style="width:40px"><span class="sr-only">Select</span></th>{% endif %}<th>Student</th><th>Class</th><th>Progress</th><th>Waiting since</th><th>Status</th></tr></thead>
+  <tbody>{% for r in page.object_list %}<tr>
+    {% if can_write and status == "submitted" %}<td><input type="checkbox" name="ids" value="{{ r.pk }}" aria-label="Select {{ r.student }}"></td>{% endif %}
+    <td><a class="row-link" href="{% url 'profiles:review' r.pk %}">{{ r.student.full_name }}</a></td>
+    <td class="small"><span class="tag tone-{{ r.student|tone }}">{{ r.student.programme.short_name }}</span> {{ r.student.batch.label }} {{ r.student.section.label }}</td>
+    <td style="min-width:120px"><div class="progress tone-lilac"><span style="--value: {{ r.progress }}%"></span></div></td>
+    <td class="small muted">{{ r.submitted_at|timesince|default:"" }}{% if r.submitted_at %} ago{% endif %}</td>
+    <td>{% chip r.status r.get_status_display %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="center muted" style="padding:32px">Nothing here. {% if status == "submitted" %}No profiles are waiting.{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if can_write and status == "submitted" and page.object_list %}<div class="form-actions mt-4"><button class="btn btn--good" type="submit" data-confirm="Verify the selected profiles?">{% icon "check-check" %}Verify selected</button></div>{% endif %}
+</form>
+{% include "ui/components/pagination.html" %}
+<h2 class="card__title mt-7 mb-4">Completion by class</h2>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Class</th><th class="num">Not started</th><th class="num">In progress</th><th class="num">Waiting</th><th class="num">To fix</th><th class="num">Verified</th><th><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>{% for row in completion %}<tr><td><span class="dot tone-{{ row.section|tone }}" style="margin-right:8px"></span>{{ row.section }}</td><td class="num">{{ row.not_started }}</td><td class="num">{{ row.draft }}</td><td class="num">{{ row.submitted }}</td><td class="num">{{ row.needs_correction }}</td><td class="num"><strong>{{ row.verified }}</strong> / {{ row.total }}</td>
+    <td class="right">{% if can_write %}<form method="post" action="{% url 'profiles:remind' %}">{% csrf_token %}<input type="hidden" name="section" value="{{ row.section.pk }}"><button class="btn btn--sm btn--ghost" type="submit" {% if row.not_started|add:row.draft == 0 %}disabled{% endif %}>{% icon "bell" size=14 %}Remind</button></form>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

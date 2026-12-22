@@ -1,0 +1,12 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Class code{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'attendance/attendance.css' %}">{% endblock %}
+{% block content_class %}content--wide{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><a class="page-head__crumb" href="{% url 'attendance:register' session.pk %}">{% icon "chevron-left" size=16 %}Back to the register</a>
+  <h1>{{ session.group.course.title }}</h1><p class="lead">Put this on the projector. Students type the code in their portal or scan it. It changes every twenty seconds, so a code sent to a friend outside is already stale.</p></div></header>
+<div hx-get="{% url 'attendance:code' session.pk %}" hx-trigger="every 20s" hx-swap="innerHTML">
+  {% include "attendance/partials/code_block.html" %}
+</div>
+{% endblock %}

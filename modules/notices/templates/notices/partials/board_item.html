@@ -1,0 +1,10 @@
+{# One notice on a board. Needs n, url, forloop; optional unread. #}
+<li class="tone-{{ n.tone }}{% if unread %} is-unread{% endif %}"><a href="{{ url }}" style="--i: {{ forloop.counter0 }}">
+  <span class="board__date"><b>{{ n.publish_at|date:"j" }}</b><span>{{ n.publish_at|date:"M" }}</span></span>
+  <span>
+    <span class="board__title">{{ n.title }}</span>
+    {% if n.summary %}<span class="board__summary" style="display:block">{{ n.summary }}</span>{% endif %}
+    <span class="board__meta"><span class="tag tone-{{ n.tone }}"><span class="dot"></span>{{ n.get_category_display }}</span>{% if n.pinned %}<span class="tag tag--outline">{% icon "star" size=12 %}Pinned</span>{% endif %}{% if n.requires_ack %}<span class="tag tag--outline">Please confirm</span>{% endif %}{% if n.link_url and not n.body %}<span class="small muted">{% icon "external-link" size=12 %} Links out</span>{% endif %}</span>
+  </span>
+  <span class="board__go">{% icon "arrow-right" size=18 %}</span>
+</a></li>

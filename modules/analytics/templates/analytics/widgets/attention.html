@@ -1,0 +1,2 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "bell-ring" %}Needs attention</h2><a class="widget__more" href="{% url 'analytics:dashboard' %}">All reports</a></div>
+<div class="attention">{% for k in attention %}<a class="tone-{{ k.tone }}" href="{{ k.url|default:'#' }}"><strong class="num">{{ k.value }}</strong>{{ k.label|lower }}<span class="small attention__group">{{ k.group }}</span></a>{% endfor %}</div>

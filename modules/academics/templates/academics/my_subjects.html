@@ -1,0 +1,21 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}My subjects{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="My subjects" lead="Every subject you take this term, with attendance, marks and your next class in one place." %}
+{% if cards %}
+<div class="grid-2">
+  {% for card in cards %}
+  <article class="card card--tone subject tone-{{ card.group|tone }}">
+    <div class="split"><span class="tag num">{{ card.course.code }}</span><span class="small muted">{{ card.course.credits|floatformat:"0" }} credits{% if card.course.course_type != "core" %}, {{ card.course.get_course_type_display|lower }}{% endif %}</span></div>
+    <h2 class="card__title mt-3" style="font-size:1.2rem">{{ card.course.title }}</h2>
+    <p class="small muted mt-2">{% for f in card.faculty %}{{ f.display_name }}{% if not forloop.last %}, {% endif %}{% empty %}Teacher to be announced{% endfor %}</p>
+    {% if card.facts %}
+    <dl class="facts mt-4">{% for fact in card.facts %}<div class="facts__item tone-{{ fact.tone|default:'sky' }}"><dt>{{ fact.label }}</dt><dd>{% if fact.url %}<a href="{{ fact.url }}">{{ fact.value }}</a>{% else %}{{ fact.value }}{% endif %}</dd></div>{% endfor %}</dl>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+{% include "ui/components/empty.html" with icon="book-open" title="No subjects yet this term" text="Subjects appear once the office sets up this term's classes and your electives are allocated." %}
+{% endif %}
+{% endblock %}

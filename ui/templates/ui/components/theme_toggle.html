@@ -1,0 +1,4 @@
+{# Light or dark switch. Shows a moon in light mode and a sun in dark mode. Include it in any top bar. It is a toggle button: the name is "Dark theme" and aria-pressed says whether it is on (ui/js/app.js keeps it in step). #}
+<button class="btn btn--ghost btn--icon theme-toggle" type="button" data-theme-toggle aria-label="Dark theme" aria-pressed="false" title="Switch between light and dark">
+  <span class="theme-toggle__moon">{% icon "moon" %}</span><span class="theme-toggle__sun">{% icon "sun" %}</span>
+</button>

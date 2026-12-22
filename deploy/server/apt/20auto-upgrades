@@ -1,0 +1,21 @@
+// Automatic security updates for Ubuntu: when to look and when to install.
+//
+// Install as /etc/apt/apt.conf.d/20auto-upgrades. Ubuntu usually has a file of this name already
+// (made when the package "unattended-upgrades" was installed). Use "install -b" so the old one is
+// kept as 20auto-upgrades~:
+//   sudo install -b -m 644 -o root -g root deploy/server/apt/20auto-upgrades /etc/apt/apt.conf.d/20auto-upgrades
+//
+// What to install first:   sudo apt install unattended-upgrades
+// What it does: once a day the server refreshes its list of packages and installs the SECURITY
+// updates by itself. Which updates count as security updates, and the e-mail and reboot rules,
+// are in 52unattended-upgrades-fcb (next to this file).
+//
+// This does NOT update Docker, PostgreSQL, Redis, Caddy or the application. Those run inside
+
+
+// Refresh the list of available packages every day (1 = every 1 day).
+APT::Periodic::Update-Package-Lists "1";
+// Download the updates every day, so installing them is quick.
+APT::Periodic::Download-Upgradeable-Packages "1";
+// Install the security updates every day.
+APT::Periodic::Unattended-Upgrade "1";

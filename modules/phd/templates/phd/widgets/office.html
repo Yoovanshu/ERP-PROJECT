@@ -1,0 +1,7 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "graduation-cap" %}Doctoral programme</h2><a class="widget__more" href="{% url 'phd:office' %}">Open</a></div>
+<div class="kpis" style="--kpi-min: 100px; margin: 0">
+  <a class="kpi tone-lilac" href="{% url 'phd:office' %}"><span class="kpi__value num">{{ stats.scholars }}</span><span class="kpi__label">Scholars</span></a>
+  <a class="kpi tone-sky" href="{% url 'phd:office' %}"><span class="kpi__value num">{{ stats.to_sign }}</span><span class="kpi__label">To sign off</span></a>
+</div>
+{% if stats.overdue %}<p class="small mt-3" style="color: var(--alert-ink)">{{ stats.overdue }} report{{ stats.overdue|pluralize }} overdue</p>{% endif %}
+{% if events %}<ul class="rows rows--tight mt-4">{% for m in events %}<li><span class="dot tone-{% if m.kind == 'viva' %}bougainvillea{% else %}lilac{% endif %}"></span><div class="row-main"><a class="row-title" href="{% url 'phd:scholar' m.scholar_id %}">{{ m.get_kind_display }}: {{ m.scholar.student.full_name }}</a><span class="row-meta">{{ m.scheduled_at|shortdate }}, {{ m.scheduled_at|clock }}</span></div></li>{% endfor %}</ul>{% endif %}

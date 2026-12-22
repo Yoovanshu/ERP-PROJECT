@@ -1,0 +1,40 @@
+{% comment %}The grievance form, shared by the public page and the portal. Needs: form, categories.
+The form element around it includes partials/form_attrs.html, which holds the Alpine state: category (chosen category) and anonymous (see formState in ui/static/ui/js/components.js).{% endcomment %}
+<fieldset class="field{% if form.category.errors %} field--error{% endif %}" style="border:0; padding:0; margin:0">
+  <legend class="field__label">What is it about?<span class="req" aria-hidden="true">*</span></legend>
+  <div class="cat-tiles">
+    {% for radio, icon_name, tone, text in categories %}
+    <label class="cat-tile tone-{{ tone }}" for="{{ radio.id_for_label }}" :class="category === '{{ radio.data.value }}' && 'is-checked'">
+      {{ radio.tag }}
+      <span class="cat-tile__icon">{% icon icon_name %}</span>
+      <span><span class="cat-tile__title">{{ radio.choice_label }}</span><span class="cat-tile__text">{{ text }}</span></span>
+    </label>
+    {% endfor %}
+  </div>
+  {% for error in form.category.errors %}<div class="field__error" role="alert">{% icon "circle-alert" size=14 %}{{ error }}</div>{% endfor %}
+</fieldset>
+
+<div class="callout tone-bougainvillea" x-show="category === 'conduct'" x-cloak x-transition.opacity>
+  {% icon "shield" %}
+  <div><strong>Only the grievance committee and the Dean will see this.</strong>
+    <p class="small mt-2">Sexual harassment complaints can also go straight to the University's Internal Complaints Committee, which has powers under the law. The committee here will help you take it there if you wish. For ragging, the national anti-ragging helpline is <a href="tel:18001805522">1800-180-5522</a>, free and open all day.</p>
+  </div>
+</div>
+
+{% field form.subject hint="For example: Internal marks for Business Analytics not shown" %}
+{% field form.description hint="What happened, when and where. Names help the committee act, but only if you are comfortable sharing them." %}
+{% field form.attachment hint="Optional. A PDF or photo up to 8 MB, for example a screenshot or a receipt." %}
+
+<div class="field">
+  <label class="switch-row"><span class="switch">{{ form.anonymous }}<span></span></span>
+    <span><strong>{{ form.anonymous.label }}</strong><span class="small muted" style="display:block">{% if form.name %}No name or email is kept. You follow it with the ticket number and access code.{% else %}No account, name or email is kept with it, so it does not show in your portal. You get a ticket number and an access code once you send it, and you follow it with those.{% endif %}</span></span>
+  </label>
+</div>
+
+{% if form.name %}
+<div class="grid-2" x-show="!anonymous" x-transition.opacity>
+  {% field form.name %}
+  {% field form.email hint="Optional. We write only when the committee replies." %}
+</div>
+<div class="hp" aria-hidden="true"><label>Leave this empty {{ form.website }}</label></div>
+{% endif %}

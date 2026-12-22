@@ -1,0 +1,15 @@
+{% extends "ui/base_auth.html" %}
+{% block title %}Set up two-step sign-in{% endblock %}
+{% block card %}
+<div>
+  <h1>Turn on two-step sign-in</h1>
+  <p class="lead mt-2">{% if required %}Office accounts need a second step at sign-in. {% endif %}Scan this code with an authenticator app (Google Authenticator, Microsoft Authenticator or 1Password), then type the code it shows.</p>
+</div>
+<div class="qr-box">{{ qr_svg|safe }}</div>
+<details><summary class="small muted">Can't scan? Type this key instead</summary><p class="secret mt-2">{{ secret }}</p></details>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% field form.code %}
+  <button class="btn btn--primary btn--lg btn--block" type="submit">{% icon "shield-check" %}Turn on</button>
+</form>
+{% endblock %}

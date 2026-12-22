@@ -1,0 +1,595 @@
+{
+  "faculty": [
+    {
+      "full_name": "Varun Hattangadi",
+      "title": "Prof.",
+      "designation": "senior_professor",
+      "areas": [
+        "Organisational Behaviour",
+        "Human Resources",
+        "Strategy"
+      ],
+      "role_note": "Dean and Head of Department",
+      "email": "dean@faculty.example",
+      "on_leave_note": "",
+      "is_dean": true,
+      "sort_order": 1
+    },
+    {
+      "full_name": "Zubin Apte",
+      "title": "Prof.",
+      "designation": "senior_professor",
+      "areas": [
+        "Organisational Behaviour",
+        "Human Resources",
+        "Accounting",
+        "Finance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 2
+    },
+    {
+      "full_name": "Omkar Varghese",
+      "title": "Prof.",
+      "designation": "senior_professor",
+      "areas": [
+        "Marketing"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 3
+    },
+    {
+      "full_name": "Lokesh Paranjpe",
+      "title": "Prof.",
+      "designation": "senior_professor",
+      "areas": [
+        "Organisational Behaviour",
+        "Human Resources"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 4
+    },
+    {
+      "full_name": "Suresh Gidwani",
+      "title": "Prof.",
+      "designation": "senior_professor",
+      "areas": [
+        "International Business",
+        "Marketing"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 5
+    },
+    {
+      "full_name": "Farhan Gokhale",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "International Business"
+      ],
+      "role_note": "Coordinator, PhD programme",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 6
+    },
+    {
+      "full_name": "Vikas Raghavan",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Corporate Governance",
+        "Investment Management"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 7
+    },
+    {
+      "full_name": "Jatin Mahajan",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Organisational Behaviour",
+        "Human Resources"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "On sabbatical leave",
+      "is_dean": false,
+      "sort_order": 8
+    },
+    {
+      "full_name": "Esha Kelkar",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Finance"
+      ],
+      "role_note": "Editor, JCBS",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 9
+    },
+    {
+      "full_name": "Girish Thakker",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Marketing"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 10
+    },
+    {
+      "full_name": "Aditi Upadhyay",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Accounting",
+        "Finance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 11
+    },
+    {
+      "full_name": "Rajat Chandran",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Marketing"
+      ],
+      "role_note": "Programme Coordinator, MBA (BA)",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 12
+    },
+    {
+      "full_name": "Falguni Ghosal",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Finance",
+        "Corporate Governance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 13
+    },
+    {
+      "full_name": "Naveen Quadri",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Finance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 14
+    },
+    {
+      "full_name": "Parul Narang",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Accounting",
+        "Finance",
+        "Corporate Governance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 15
+    },
+    {
+      "full_name": "Ishan Bhide",
+      "title": "Prof.",
+      "designation": "professor",
+      "areas": [
+        "Marketing"
+      ],
+      "role_note": "Programme Coordinator, M.Com",
+      "email": "ishan.bhide@faculty.example",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 16
+    },
+    {
+      "full_name": "Madhav Yadava",
+      "title": "Dr.",
+      "designation": "associate_professor",
+      "areas": [
+        "Organisational Behaviour",
+        "Human Resources",
+        "Analytics"
+      ],
+      "role_note": "Programme Coordinator, MBA (HRD); Convenor, Placement Advisory Committee",
+      "email": "madhav.yadava@faculty.example",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 17
+    },
+    {
+      "full_name": "Bharat Contractor",
+      "title": "Dr.",
+      "designation": "associate_professor",
+      "areas": [
+        "Finance",
+        "International Business"
+      ],
+      "role_note": "Programme Coordinator, MBA (IB)",
+      "email": "bharat.contractor@faculty.example",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 18
+    },
+    {
+      "full_name": "Kavya Lahiri",
+      "title": "Dr.",
+      "designation": "associate_professor",
+      "areas": [
+        "Finance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 19
+    },
+    {
+      "full_name": "Chirag Luthra",
+      "title": "Dr.",
+      "designation": "associate_professor",
+      "areas": [
+        "Accounting"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 20
+    },
+    {
+      "full_name": "Uma Saxena",
+      "title": "Dr.",
+      "designation": "associate_professor",
+      "areas": [
+        "Finance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 21
+    },
+    {
+      "full_name": "Yamini Easwaran",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Marketing"
+      ],
+      "role_note": "Assistant Editor, JCBS",
+      "email": "yamini.easwaran@faculty.example",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 22
+    },
+    {
+      "full_name": "Tarun Zaveri",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Finance",
+        "International Business",
+        "Taxation"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 23
+    },
+    {
+      "full_name": "Indira Dewan",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Finance"
+      ],
+      "role_note": "Assistant Editor, JCBS",
+      "email": "indira.dewan@faculty.example",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 24
+    },
+    {
+      "full_name": "Rakesh Wadhwa",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Finance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 25
+    },
+    {
+      "full_name": "Anjali Menon",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Human Resource"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 26
+    },
+    {
+      "full_name": "Komal Chauhan",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Accounting",
+        "Finance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 27
+    },
+    {
+      "full_name": "Jyoti Fernandes",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Accounting"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 28
+    },
+    {
+      "full_name": "Kiran Nambiar",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Marketing"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 29
+    },
+    {
+      "full_name": "Pallavi Bakshi",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "International Business"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 30
+    },
+    {
+      "full_name": "Hemant Jaggi",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Organisational Behaviour",
+        "Operations"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 31
+    },
+    {
+      "full_name": "Gauri Uppal",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Law",
+        "Finance"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 32
+    },
+    {
+      "full_name": "Tejas Jaitly",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Human Resources",
+        "Strategy",
+        "Finance"
+      ],
+      "role_note": "Assistant Coordinator, PhD programme",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 33
+    },
+    {
+      "full_name": "Mohan Deshmukh",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Accounting"
+      ],
+      "role_note": "Assistant Programme Coordinator, M.Com",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 34
+    },
+    {
+      "full_name": "Urvashi Vaidya",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Human Resource"
+      ],
+      "role_note": "Assistant Programme Coordinator, M.Com",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 35
+    },
+    {
+      "full_name": "Ritu Inamdar",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "Organisational Behaviour",
+        "Human Resources"
+      ],
+      "role_note": "",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 36
+    },
+    {
+      "full_name": "Nikhil Yagnik",
+      "title": "Dr.",
+      "designation": "assistant_professor",
+      "areas": [
+        "International Business"
+      ],
+      "role_note": "Assistant Programme Coordinator, MBA (BA)",
+      "email": "",
+      "on_leave_note": "",
+      "is_dean": false,
+      "sort_order": 37
+    }
+  ],
+  "staff": [
+    {
+      "title": "Shri",
+      "full_name": "Bhavna Talwar",
+      "designation": "Section Officer",
+      "employment": "regular",
+      "sort_order": 1
+    },
+    {
+      "title": "Mr.",
+      "full_name": "Harish Acharya",
+      "designation": "Junior Assistant",
+      "employment": "regular",
+      "sort_order": 2
+    },
+    {
+      "title": "Mrs.",
+      "full_name": "Deepa Desai",
+      "designation": "Junior Assistant",
+      "employment": "regular",
+      "sort_order": 3
+    },
+    {
+      "title": "Mrs.",
+      "full_name": "Mira Pillai",
+      "designation": "Junior Assistant",
+      "employment": "regular",
+      "sort_order": 4
+    },
+    {
+      "title": "Mr.",
+      "full_name": "Sarita Ogale",
+      "designation": "Office Attendant",
+      "employment": "regular",
+      "sort_order": 5
+    },
+    {
+      "title": "Mr.",
+      "full_name": "Tara Walia",
+      "designation": "Office Attendant",
+      "employment": "regular",
+      "sort_order": 6
+    },
+    {
+      "title": "Mr.",
+      "full_name": "Shalini Oberoi",
+      "designation": "USL",
+      "employment": "regular",
+      "sort_order": 7
+    },
+    {
+      "title": "Mr.",
+      "full_name": "Dinesh Rajan",
+      "designation": "MTS",
+      "employment": "outsourced",
+      "sort_order": 8
+    },
+    {
+      "title": "Ms.",
+      "full_name": "Nandita Bhalla",
+      "designation": "Junior Assistant",
+      "employment": "outsourced",
+      "sort_order": 9
+    },
+    {
+      "title": "Mr.",
+      "full_name": "Lalita Hegde",
+      "designation": "Junior Assistant",
+      "employment": "outsourced",
+      "sort_order": 10
+    },
+    {
+      "title": "Mr.",
+      "full_name": "Vinay Sabnis",
+      "designation": "Farash",
+      "employment": "part_time",
+      "sort_order": 11
+    },
+    {
+      "title": "Mr.",
+      "full_name": "Charu Kulkarni",
+      "designation": "Safai Karmchari",
+      "employment": "part_time",
+      "sort_order": 12
+    }
+  ]
+}

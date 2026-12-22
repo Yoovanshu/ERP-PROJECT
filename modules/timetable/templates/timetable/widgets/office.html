@@ -1,0 +1,6 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "calendar-clock" %}Timetable</h2><a class="widget__more" href="{% url 'timetable:versions' %}">Open</a></div>
+{% if version %}<p class="small muted">Live: <strong style="color:var(--ink)">{{ version.label }}</strong></p>{% else %}<p class="small muted">No timetable published for this term yet.</p>{% endif %}
+<div class="grid-2 mt-4" style="--gap:12px">
+  <div class="stat"><span class="stat__value num">{{ total }}</span><span class="stat__label">Classes this week</span></div>
+  <div class="stat"><span class="stat__value num">{{ moved|add:cancelled }}</span><span class="stat__label">Moved or cancelled</span></div>
+</div>

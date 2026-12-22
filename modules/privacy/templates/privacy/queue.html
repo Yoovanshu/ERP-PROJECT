@@ -1,0 +1,53 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Requests about data{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'privacy/privacy.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <h1>Requests about data</h1>
+    <p class="lead">Requests from people about their own data, soonest due date first. Answer within the date shown. The hard limit is 90 days from the day a request arrived.</p>
+  </div>
+  <div class="page-head__actions"><a class="btn" href="{% url 'privacy:minors' %}">{% icon "users" %}Students under 18</a><a class="btn btn--primary" href="{% url 'privacy:publish' %}">{% icon "file-text" %}Publish a new notice</a></div>
+</header>
+
+<div class="kpis" style="--kpi-min: 120px">
+  <div class="kpi tone-sky"><span class="kpi__value num">{{ open_rows|length }}</span><span class="kpi__label">Open</span></div>
+  <div class="kpi {% if overdue %}tone-alert{% else %}tone-neem{% endif %}"><span class="kpi__value num">{{ overdue }}</span><span class="kpi__label">Overdue</span></div>
+  <div class="kpi tone-marigold"><span class="kpi__value num">{{ soon }}</span><span class="kpi__label">Due within 7 days</span></div>
+  <div class="kpi tone-lilac"><span class="kpi__value num">{{ minors.total }}</span><span class="kpi__label">Students under 18</span></div>
+</div>
+
+<section class="card mt-6">
+  <h2 class="card__title">Open requests</h2>
+  {% if open_rows %}
+  <div class="table-wrap mt-3"><table class="table">
+    <thead><tr><th scope="col">Reference</th><th scope="col">About</th><th scope="col">Person</th><th scope="col">Due</th><th scope="col" class="hide-sm">Hard limit</th><th scope="col">Status</th></tr></thead>
+    <tbody>{% for r in open_rows %}
+      <tr class="{% if r.due_on < today %}is-overdue{% elif r.due_on == today %}is-today{% endif %}">
+        <td class="num"><a class="row-link" href="{% url 'privacy:request_detail' r.pk %}">{{ r.ref_no }}</a></td>
+        <td>{{ r.get_kind_display }}</td>
+        <td>{{ r.user.full_name|default:r.user.email }}{% if r.pk in own_ids %} <span class="tag tone-marigold">About you</span>{% endif %}</td>
+        <td>{{ r.due_on|fulldate }}{% if r.due_on < today %} <span class="chip chip--bad">Overdue</span>{% endif %}</td>
+        <td class="hide-sm">{{ r.hard_limit_on|fulldate }}</td>
+        <td>{% chip r.status r.get_status_display %}{% if r.assigned_to %}<div class="small muted">{{ r.assigned_to.full_name }}</div>{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<p class="mt-2 muted">No request is waiting.</p>{% endif %}
+</section>
+
+<div class="grid-2 mt-6" style="align-items:start">
+  <section class="card">
+    <h2 class="card__title">Closed recently</h2>
+    <ul class="rows rows--tight mt-2">{% for r in closed %}
+      <li><div class="row-main"><span class="row-title"><a href="{% url 'privacy:request_detail' r.pk %}">{{ r.ref_no }}</a> {{ r.get_kind_display }}</span>
+        <span class="row-meta">{{ r.get_status_display }}, {{ r.decided_at|fulldate }}</span></div></li>
+    {% empty %}<li class="muted small">Nothing closed yet.</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <h2 class="card__title">The privacy notice</h2>
+    {% if notice %}<p class="mt-2">Version <strong>{{ notice.version }}</strong>, published {{ notice.published_on|fulldate }}.{% if notice.is_draft %} Marked as a draft.{% endif %}</p>
+    <div class="cluster mt-3"><a class="btn btn--sm" href="{% url 'privacy:notice' %}">{% icon "file-text" size=16 %}Read it</a></div>
+    {% else %}<p class="mt-2 muted">No notice is published.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

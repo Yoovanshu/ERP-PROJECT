@@ -1,0 +1,59 @@
+{% extends "ui/base_public.html" %}
+{% load static %}
+{% block title %}Raise a grievance{% endblock %}
+{% block description %}Raise a grievance with the Department of Commerce, University of Delhi. You get a ticket number at once, an answer within {{ days }} working days, and you can stay anonymous.{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<section class="wrap pagehead">
+  <div class="gv-hero">
+    <div>
+      <h1>Something wrong? Tell us.</h1>
+      <p class="lead">Students, parents, staff and visitors can raise a grievance here. You get a ticket number and an access code at once, and the committee answers within {{ days }} working days. You can stay anonymous.</p>
+      <div class="pagehead__meta">
+        <a class="btn btn--primary btn--lg" href="#write">{% icon "square-pen" %}Write it now</a>
+        <a class="btn btn--lg" href="{% url 'grievance:track' %}">{% icon "ticket" %}Follow a grievance</a>
+      </div>
+    </div>
+    <div class="gv-hero__art" aria-hidden="true">
+      <div class="stub stub--float tone-bougainvillea">
+        <div class="stub__main">
+          <span class="stub__label">Ticket</span>
+          <span class="stub__number">GR-2026-0042</span>
+          <span class="stub__label mt-2">Access code</span>
+          <span class="stub__code">7F3A9C</span>
+          <div class="stub__chips"><span class="chip chip--info">Received</span><span class="chip chip--good">Resolved in 4 days</span></div>
+        </div>
+        <div class="stub__side">{% icon "ticket" %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="promises">
+    <div class="promise tone-sky"><div class="promise__icon">{% icon "hash" %}</div><h2>A ticket number at once</h2><p>With an access code, so you can follow it without an account.</p></div>
+    <div class="promise tone-marigold"><div class="promise__icon">{% icon "calendar-clock" %}</div><h2>An answer within {{ days }} working days</h2><p>If the committee misses the date, the Dean is told automatically.</p></div>
+    <div class="promise tone-bougainvillea"><div class="promise__icon">{% icon "eye-off" %}</div><h2>Private by design</h2><p>Conduct complaints reach only the grievance committee and the Dean. Anonymous means no name, email or address is kept.</p></div>
+  </div>
+</section>
+
+<section class="wrap wrap--narrow" id="write" style="padding-block: clamp(40px, 6vw, 80px)">
+  <div class="card" style="padding: clamp(20px, 4vw, 40px)">
+    <h2>Your grievance</h2>
+    {% if signed_in %}
+    <p class="small muted mt-2 mb-6">You are signed in, so it is linked to your account and you can follow it in your portal. You can still hide your name from the committee.</p>
+    {% else %}
+    <p class="small muted mt-2 mb-6">Students and staff can also <a href="{% url 'grievance:new' %}">raise it from the portal</a> and follow it there.</p>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="form" novalidate {% include "grievance/partials/form_attrs.html" %}>
+      {% csrf_token %}
+      {% include "ui/components/form_errors.html" %}
+      {% include "grievance/partials/form_fields.html" %}
+      <div class="form-actions">
+        <button class="btn btn--primary btn--lg" type="submit">{% icon "send" %}Send it</button>
+        <span class="small muted">Your ticket number and access code come next.</span>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

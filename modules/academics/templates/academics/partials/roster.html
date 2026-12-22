@@ -1,0 +1,1 @@
+<ul class="rows rows--tight pop-in">{% for s in students %}<li><span class="avatar avatar--sm tone-{{ s|tone }}">{{ s.full_name|initials }}</span><div class="row-main"><span class="row-title">{{ s.full_name }}</span><span class="row-meta">{{ s.exam_roll_no }}, {{ s.class_label }}</span></div></li>{% empty %}<li class="muted">No students in this class yet.</li>{% endfor %}</ul>

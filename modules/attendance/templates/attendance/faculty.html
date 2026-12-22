@@ -1,0 +1,41 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Attendance{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'attendance/attendance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head"><div class="page-head__text"><h1>Attendance</h1>
+  <p class="lead">Open a class and everyone starts present. Tap the few who are not, then save. You can change a register for three days; after that, the programme coordinator can reopen it for you.</p></div></header>
+
+<section class="mb-6">
+  <h2 class="card__title mb-3">Today, {{ today|fulldate }}</h2>
+  {% if today_rows %}
+  <div class="grid-3">{% for row in today_rows %}{% with s=row.session %}
+    <article class="card card--tone tone-{{ s.group.colour }}">
+      <div class="split"><span class="num strong">{{ s.starts_at|clock }} to {{ s.ends_at|clock }}</span>{% if row.marked %}{% chip "done" "Marked" %}{% elif row.started %}{% chip "due" "To mark" %}{% else %}<span class="small muted">Later today</span>{% endif %}</div>
+      <h3 class="mt-3" style="font-size:1.05rem">{{ s.group.course.title }}</h3>
+      <p class="small muted mt-2">{{ s.group.label }}{% if s.venue %} · {{ s.venue.name }}{% endif %}</p>
+      <div class="cluster cluster-sm mt-4">
+        <a class="btn btn--sm{% if row.started and not row.marked %} btn--primary{% endif %}" href="{% url 'attendance:register' s.pk %}">{% icon "clipboard-check" size=16 %}{% if row.marked %}Open register{% else %}Mark attendance{% endif %}</a>
+        {% if row.code_open %}<a class="btn btn--sm btn--ghost" href="{% url 'attendance:code' s.pk %}" target="_blank" rel="noopener">{% icon "qr-code" size=16 %}Class code</a>{% endif %}
+      </div>
+    </article>
+  {% endwith %}{% endfor %}</div>
+  {% else %}<p class="muted">No classes today.</p>{% endif %}
+</section>
+
+{% if unmarked %}
+<section class="mb-6">
+  <div class="callout tone-marigold">{% icon "bell-ring" %}<div><strong>{{ unmarked|length }} earlier class{{ unmarked|length|pluralize:"es" }} without a register</strong>
+    <ul class="rows rows--tight mt-2">{% for s in unmarked %}<li><div class="row-main"><span class="row-title">{{ s.group.course.title }}</span><span class="row-meta">{{ s.starts_at|date:"D j M" }}, {{ s.starts_at|clock }} · {{ s.group.label }}</span></div>{% if s.open_for_me %}<a class="btn btn--sm" href="{% url 'attendance:register' s.pk %}">Mark now</a>{% else %}<a class="btn btn--sm btn--ghost" href="{% url 'attendance:register' s.pk %}">Ask for it to be reopened</a>{% endif %}</li>{% endfor %}</ul></div></div>
+</section>
+{% endif %}
+
+<section>
+  <h2 class="card__title mb-3">My classes this term</h2>
+  <div class="grid-3">{% for g in groups %}
+    <a class="card card--link card--tone tone-{{ g.colour }}" href="{% url 'attendance:group' g.pk %}">
+      <span class="tag num">{{ g.course.code }}</span><h3 class="mt-3" style="font-size:1.05rem">{{ g.course.title }}</h3>
+      <p class="small muted mt-2">{{ g.label }} · report and shortage list</p></a>
+  {% empty %}<p class="muted">No classes assigned this term.</p>{% endfor %}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Accessibility statement{% endblock %}
+{% block description %}How the website and the portals of the Faculty of Commerce and Business can be used with a keyboard, a screen reader or magnification, how we checked them, what does not work well yet, and how to tell us about a problem.{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead tone-sky">
+  <div class="pagehead__rule"></div>
+  <h1>Accessibility statement</h1>
+  <p class="lead">We want everyone to be able to use this website and the student, faculty, office and administration portals, including people who use a screen reader, a keyboard or a switch instead of a mouse, magnification, or a phone.</p>
+</section>
+<article class="wrap wrap--narrow prose-page">
+  <div class="prose">
+    <h2>The standard we aim for</h2>
+    <p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA. The Guidelines for Indian Government Websites (GIGW) 3.0 expect the same level for the accessibility of a website. We have not been audited by an outside body, and we do not claim that every page meets the standard. The sections below say what we checked and what we know is still missing.</p>
+
+    <h2>What is built in</h2>
+    <ul>
+      <li>A "Skip to content" link is the first thing a keyboard reaches on every page.</li>
+      <li>Every page can be used with the keyboard alone: the Tab key (with Shift to go back), Enter, Space and Escape. The place you are at is marked with a clear outline.</li>
+      <li>Menus, dialogs, the phone menu and quick-find (press Ctrl and K, or Cmd and K, inside the portals) open and close with the keyboard, and put you back where you were.</li>
+      <li>Pages work from a phone to a large screen, and with the browser zoomed to 200 per cent. The text can be made larger.</li>
+      <li>There is a light and a dark theme (the sun and moon button at the top). The contrast of text is at least 4.5 to 1 in both.</li>
+      <li>Movement stops if your device asks for less motion. The scrolling story on the home page then becomes an ordinary page. A button at the foot of each public page, "Pause moving content", stops the moving text and the pulsing dot for anyone.</li>
+      <li>Videos have the player's own controls and never start by themselves. A video from YouTube or Vimeo is loaded only after you press play. Photo galleries open in a viewer that works with the keyboard: arrow keys to move, Escape to close.</li>
+      <li>Form fields have labels. When a form has a mistake, the message is tied to the field, and the cursor moves to the first mistake.</li>
+      <li>Pages have headings in order, a language (English, India) and areas for the header, the menu, the main part and the footer. Tables have header cells, and a table that is wider than the screen can be scrolled with the arrow keys.</li>
+      <li>When you are signed in, a box warns you {{ warn_minutes }} minute{{ warn_minutes|pluralize }} before you are signed out for silence, with a button to stay signed in. Office staff, the Dean and administrators are signed out after {{ idle_staff }} minutes without activity, everyone else after {{ idle_other }} minutes, and nobody stays signed in for more than {{ absolute_hours }} hours.</li>
+    </ul>
+
+    <h2>How we checked</h2>
+    <p>The checks were run on {{ check.date|fulldate }}.</p>
+    <ul>
+      <li><strong>An automatic tool</strong> ({{ check.tool }}, in Chrome) looked at {{ check.pages }} pages, signed out and signed in as each kind of person, in the light and the dark theme, on a wide screen and on a phone ({{ check.runs }} checks in all). It found problems on a few pages (the names of some buttons did not hold the words shown on them, a few headings were out of order, two small labels were too faint); we fixed them and ran the whole check again, and it found no failure of WCAG 2.1 levels A and AA. A tool finds only part of the problems, so this is not a promise that the pages are free of them.</li>
+      <li><strong>A keyboard and screen check</strong> on {{ check.keyboard_pages }} kinds of page: the sign-in page, a portal home page, a form, a table, the public home page and a page with a video and photos. It went through every page with the Tab key and looked at the order, whether everything can be reached, whether focus is visible, whether every control has a name, whether errors are tied to their fields, how the pages behave with reduced motion, at 200 and 400 per cent zoom and with wide letter and line spacing. We fixed what it found.</li>
+      <li><strong>Not done yet:</strong> testing by people who use screen readers (VoiceOver and NVDA), on real iPhones, iPads and Android phones, and an audit by an outside body.</li>
+    </ul>
+
+    <h2>What does not work well yet</h2>
+    <ul>
+      <li>There are no pages in Hindi yet. The website is in English only.</li>
+      <li>The website editor and the administration screens that a few staff use are made by other software and have not been checked.</li>
+      <li>We have not checked whether the PDF letters and ID cards can be read by a screen reader.</li>
+      <li>A description of a photograph is written by the person who adds it. We do not check that it is a good one.</li>
+      <li>Each video that is added needs captions and a text version. The person who adds a video is told when it has no captions file, but nobody checks that the captions are right.</li>
+      <li>The "Pause moving content" button is at the foot of the page, which is not the easiest place to find.</li>
+      <li>On a wide desktop screen, if you force very wide spacing between letters and words, the top bar can become wider than the screen. You can scroll sideways to reach everything.</li>
+    </ul>
+
+    <h2>Tell us about a problem</h2>
+    <p>If you cannot use a page, or something here is hard to use, please tell us. Write to <a href="mailto:{{ site_settings.website_email }}">{{ site_settings.website_email }}</a>, use the "Report a problem with this site" link at the foot of any page, or use the <a href="/grievance/">grievance form</a>, which needs no account. Tell us the address of the page, what you were trying to do, and the browser and any assistive technology you use. We will reply and tell you what we will do about it.</p>
+    <p>If you do not get a reply, write to the department office at <a href="mailto:{{ site_settings.office_email }}">{{ site_settings.office_email }}</a>.</p>
+
+    <h2>About this statement</h2>
+    <p>First version, written on {{ check.date|fulldate }} by the website team. The Faculty has not yet approved this wording. We will update it whenever we run the checks again and whenever the site changes in a way that matters here.</p>
+  </div>
+</article>
+{% endblock %}

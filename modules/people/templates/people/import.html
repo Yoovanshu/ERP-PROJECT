@@ -1,0 +1,29 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Import students{% endblock %}
+{% block content %}
+{% url 'people:students' as back %}{% include "ui/components/page_header.html" with title="Import students" lead="Upload the admission list. Nothing is saved until you check the preview and confirm." back=back back_label="Students" %}
+{% if checked %}
+<div class="callout {% if bad %}tone-marigold{% else %}tone-neem{% endif %} mb-5">{% icon "info" %}<div><strong>{{ good }} row{{ good|pluralize }} ready{% if bad %}, {{ bad }} with problems{% endif %}.</strong><p class="small">Nothing has been saved yet. Rows with problems are skipped. Fix them in the file and upload it again, or import the good rows now.{% if hidden %} Every problem is shown first, then a sample of the ready rows ({{ hidden }} more not shown).{% endif %}</p></div></div>
+<div class="table-wrap mb-5"><table class="table table--compact">
+  <thead><tr><th>Line</th><th>Name</th><th>Email</th><th>Programme</th><th>Batch</th><th>Section</th><th>Check</th></tr></thead>
+  <tbody>{% for r in checked %}<tr{% if r.errors %} class="is-flagged"{% endif %}><td class="num">{{ r.line }}</td><td>{{ r.data.name }}</td><td class="small">{{ r.data.email }}</td><td>{{ r.data.programme }}</td><td>{{ r.data.batch }}</td><td>{{ r.data.section }}</td>
+    <td>{% if r.errors %}<span class="small" style="color:var(--alert-ink)">{{ r.errors|join:" " }}</span>{% elif r.note %}<span class="small muted">{{ r.note }}</span>{% else %}{% chip "valid" "Ready" %}{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<form method="post" class="cluster">{% csrf_token %}<input type="hidden" name="confirm" value="1">
+  <label class="check"><input type="checkbox" name="send_invites" {% if send_invites %}checked{% endif %}><span>Ask for a sign-in link for each student (sent in the background)</span></label>
+  <button class="btn btn--primary" type="submit" {% if not good %}disabled{% endif %}>{% icon "check" %}Import {{ good }} student{{ good|pluralize }}</button>
+  <a class="btn btn--ghost" href="{% url 'people:import' %}">Start again</a>
+</form>
+{% else %}
+<form method="post" enctype="multipart/form-data" class="card form form--wide">{% csrf_token %}
+  {% field form.file %}{% field form.send_invites %}
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon "eye" %}Preview import</button><a class="btn btn--ghost" href="?template=1">{% icon "download" %}Download the template</a></div>
+</form>
+<p class="small muted mt-4">After the import you can ask for sign-in links for everyone who has not set a password yet. They go out in the background, so even a long list never makes anyone wait. The yearly steps are on the <a href="{% url 'people:new_year' %}">New academic year</a> page.</p>
+{% if runs %}
+<section class="card mt-6"><h2 class="card__title mb-3">Earlier imports</h2>
+  <ul class="rows rows--tight">{% for run in runs %}<li><div class="row-main"><a class="row-link" href="{% url 'people:import_run' run.pk %}">{{ run.created_at|fulldate }}</a><span class="row-meta">{{ run.created_count }} new, {{ run.updated_count }} updated. See who has set a password.</span></div></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

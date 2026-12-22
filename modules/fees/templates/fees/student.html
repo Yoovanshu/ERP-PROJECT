@@ -1,0 +1,25 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Fees for {{ person.full_name }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'fees/fees.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'people:student_detail' person.pk %}">{% icon "chevron-left" size=16 %}{{ person.full_name }}</a>
+    <h1>Fees and exam forms</h1><p class="lead">{{ person.full_name }}, {{ person.class_label }}. Roll number {{ person.exam_roll_no|default:"not set" }}.</p></div>
+</header>
+<section class="mb-6">
+  <h2 class="card__title mb-3">Fees</h2>
+  {% if records %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Fee</th><th>Paid</th><th class="hide-sm">Date and reference</th><th class="hide-sm">Receipt</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>{% for r in records %}{% include "fees/partials/record_row.html" with mode="student" %}{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">No fees published for this student.</p>{% endif %}
+</section>
+<section>
+  <h2 class="card__title mb-3">Exam forms</h2>
+  <ul class="rows">{% for g in registrations %}<li><div class="row-main"><span class="row-title">{{ g.session.label }}</span><span class="row-meta">{{ g.session.term }}</span></div>
+    {% if g.form_submitted %}{% chip "done" "Form submitted" %}{% else %}{% chip "due" "Form not submitted" %}{% endif %}
+    {% if g.admit_card_received %}{% chip "done" "Admit card" %}{% endif %}</li>{% empty %}<li class="muted small">Not in any exam session.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "ui/base.html" %}
+{% load static %}
+{# Every public page extends this. Blocks: title, description, content, banner (the section banner above the content; the home page and the error pages empty it), page_styles, page_scripts. #}
+{% block styles %}<link rel="stylesheet" href="{% static 'ui/css/public.css' %}"><link rel="stylesheet" href="{% static 'website/media.css' %}">{% block page_styles %}{% endblock %}{% endblock %}
+{% block scripts %}<script nonce="{{ csp_nonce }}">document.documentElement.classList.add(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "no-motion" : "js-motion")</script>
+<script src="{% static 'ui/js/motion.js' %}" defer></script><script src="{% static 'website/media.js' %}" defer></script>{% block page_scripts %}{% endblock %}{% endblock %}
+{% block social %}<meta property="og:site_name" content="Faculty of Commerce and Business, University of Delhi"><meta property="og:type" content="website">{% if brand.og_image %}<meta property="og:image" content="{{ brand.og_image.url }}"><meta property="og:image:width" content="{{ brand.og_image.width }}"><meta property="og:image:height" content="{{ brand.og_image.height }}"><meta name="twitter:card" content="summary_large_image">{% endif %}{% endblock %}
+{% block body_class %}public {% block page_class %}{% endblock %}{% endblock %}
+{% block body %}
+{% with site=site_settings %}
+{% if site.ribbon_text %}
+<div class="ribbon" role="region" aria-label="Announcement"><div class="wrap">
+  <span class="ribbon__mark" aria-hidden="true">{% include "ui/components/brand_mark.html" %}</span>
+  <span>{{ site.ribbon_text }}</span>{% if site.ribbon_link_url %}<a href="{{ site.ribbon_link_url }}">{{ site.ribbon_link_label|default:"Read more" }}</a>{% endif %}
+</div></div>
+{% endif %}
+<header class="site-nav" x-data="publicNav" :class="{ 'is-scrolled': scrolled }">
+  <div class="wrap">
+    {% include "ui/components/brand.html" with note=True %}
+    <nav aria-label="Main">
+      <ul class="site-links" role="list">
+        {% for link in public_nav %}<li><a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.label }}</a></li>{% endfor %}
+      </ul>
+    </nav>
+    <div class="site-actions">
+      <a class="btn btn--ghost btn--icon" href="/search/" aria-label="Search the site">{% icon "search" %}</a>
+      {% include "ui/components/theme_toggle.html" %}
+      {% if user.is_authenticated %}
+        <a class="btn btn--ink btn--pill btn--signin" href="/portal/">{% icon "layout-dashboard" size=16 %}<span>My portal</span></a>
+      {% else %}
+        <a class="btn btn--ink btn--pill btn--signin" href="/accounts/login/">{% icon "log-in" size=16 %}<span>Sign in</span></a>
+      {% endif %}
+      <button class="btn btn--ghost btn--icon site-menu-btn" type="button" x-ref="menuButton" @click="openMenu" :aria-expanded="open" aria-controls="site-sheet" aria-label="Open menu">{% icon "menu" %}</button>
+    </div>
+  </div>
+  <div class="site-sheet" id="site-sheet" x-show="open" x-cloak x-transition.opacity @keydown.escape.window="closeMenu">
+    <div class="site-sheet__top">{% include "ui/components/brand.html" %}<button class="btn btn--ghost btn--icon" type="button" @click="closeMenu" aria-label="Close menu">{% icon "x" %}</button></div>
+    <nav aria-label="Main">{% for link in public_nav %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}</nav>
+    <div class="site-sheet__foot">
+      <a class="btn btn--ink btn--lg" href="/portal/">{% icon "log-in" %}Sign in to the portal</a>
+      <a class="btn btn--lg" href="/search/">{% icon "search" %}Search the site</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">{% block banner %}{% include "website/partials/section_banner.html" %}{% endblock %}{% block content %}{% endblock %}</main>
+
+{% if brand.can_edit and brand.defaults_unseen %}{% include "ui/components/brand_defaults_note.html" %}{% endif %}
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="site-foot__main">
+      <div class="site-foot__about">
+        {% include "ui/components/brand.html" with slot="footer" note=True %}
+        <address>{{ site.address }}</address>
+        <p class="small mt-3"><a href="mailto:{{ site.office_email }}">{{ site.office_email }}</a></p>
+        <p class="small mt-3">Data protection contact: {{ data_protection_contact|linebreaksbr }}</p>
+      </div>
+      <div><h2>Study</h2><ul role="list">{% for p in footer_programmes %}<li><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></li>{% endfor %}<li><a href="/admissions/">Admissions and results</a></li></ul></div>
+      <div><h2>Explore</h2><ul role="list"><li><a href="/people/">Faculty and staff</a></li><li><a href="/research/">Research and JCBS</a></li><li><a href="/events/">Events</a></li><li><a href="/notices/">Notices</a></li><li><a href="/campus/">Campus now</a></li><li><a href="/placements/">Placements</a></li></ul></div>
+      <div><h2>Students</h2><ul role="list"><li><a href="/portal/">Sign in to the portal</a></li><li><a href="/timetable/">Timetables</a></li><li><a href="/student-life/">Student life</a></li><li><a href="/grievance/">Raise a grievance</a></li><li><a href="/verify/">Check a certificate</a></li></ul></div>
+    </div>
+    <div class="site-foot__bar">
+      <span>Faculty of Commerce and Business, University of Delhi. Est. 1967.</span>
+      <nav aria-label="Footer">
+        {% if site.instagram_url %}<a href="{{ site.instagram_url }}" rel="noopener">Instagram</a>{% endif %}
+        {% if site.linkedin_url %}<a href="{{ site.linkedin_url }}" rel="noopener">LinkedIn</a>{% endif %}
+        <a href="/privacy/">Privacy notice</a>
+        <a href="/accessibility/">Accessibility</a>
+        <a href="/sitemap/">Sitemap</a>
+        <a href="/terms/">Terms of use</a>
+        <a href="/copyright/">Copyright and linking</a>
+        <a href="mailto:{{ site.website_email }}">Report a problem with this site</a>
+        <button type="button" data-motion-toggle aria-pressed="false" hidden>Pause moving content</button>
+      </nav>
+    </div>
+  </div>
+</footer>
+{% endwith %}
+{% endblock %}

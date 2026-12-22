@@ -1,0 +1,24 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Campus now{% endblock %}
+{% block description %}Which halls of the Department of Commerce are in use right now, and what is on next.{% endblock %}
+{% block content %}
+<section class="wrap pagehead">
+  <div class="pagehead__rule tone-marigold"></div>
+  <h1>Campus, right now.</h1>
+  <p class="lead">Every hall, what is on in it, and what comes next. The board refreshes itself every minute.</p>
+</section>
+<section class="wrap">
+  <div class="board-card">
+    <div class="board-card__head">
+      <div><strong>Now on campus</strong><span class="muted small">{{ day|fulldate }}</span></div>
+      <span class="chip chip--warn chip--live">Live</span>
+    </div>
+    <div hx-get="{% url 'spaces:board' %}" hx-trigger="every 60s" hx-swap="innerHTML">{% include "spaces/partials/board.html" %}</div>
+  </div>
+</section>
+<section class="wrap section--tight">
+  <h2 class="mb-5">The whole day</h2>
+  {% include "spaces/partials/daygrid.html" %}
+  <p class="small muted mt-4">The hall list is illustrative until the department confirms its rooms. <a href="{% url 'spaces:public_halls' %}">See every hall</a>.</p>
+</section>
+{% endblock %}

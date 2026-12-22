@@ -1,0 +1,38 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% url 'people:students' %}">{% icon "chevron-left" size=16 %}Students</a>
+    <div class="cluster"><span class="avatar avatar--lg tone-{{ student|tone }}">{{ student.full_name|initials }}</span><div><h1>{{ student.full_name }}</h1><p class="muted">{{ student.programme.name }}, {{ student.batch.label }}{% if student.section.label %}, section {{ student.section.label }}{% endif %}</p></div></div>
+  </div>
+  <div class="page-head__actions">{% if contact and student.is_minor %}<span class="tag tone-marigold">Minor</span>{% endif %}{% chip student.status student.get_status_display %}</div>
+</header>
+<div class="grid-2" style="align-items:start">
+  <section class="card">
+    <h2 class="card__title mb-4">Record</h2>
+    <dl class="kv">
+      {% if contact %}<dt>Email</dt><dd>{{ student.email|default:"Not given" }}</dd>
+      <dt>Phone</dt><dd>{{ student.phone|default:"Not given" }}</dd>
+      <dt>Date of birth</dt><dd>{{ student.date_of_birth|fulldate|default:"Not recorded" }}</dd>{% endif %}
+      <dt>DU enrolment</dt><dd class="num">{{ student.du_enrolment_no|default:"Not given" }}</dd>
+      <dt>Exam roll</dt><dd class="num">{{ student.exam_roll_no|default:"Not given" }}</dd>
+      <dt>Student type</dt><dd>{{ student.student_type }}</dd>
+      <dt>Year</dt><dd>{{ student.batch.stage }}</dd>
+      <dt>Joined</dt><dd>{{ student.joined_on|fulldate|default:"Not recorded" }}</dd>
+      {% if contact %}<dt>Account</dt><dd>{% if student.user %}{{ student.user.email }}{% if student.user.last_login %}, last signed in {{ student.user.last_login|shortdate }}{% else %}, not signed in yet{% endif %}{% else %}No account{% endif %}</dd>{% endif %}
+    </dl>
+    {% if links %}<div class="cluster mt-5">{% for l in links %}<a class="btn btn--sm" href="{{ l.url }}">{% icon l.icon size=16 %}{{ l.label }}</a>{% endfor %}</div>{% endif %}
+  </section>
+  <div class="stack">
+    {% if can_change %}<form method="post" class="card form">{% csrf_token %}
+      <h2 class="card__title">Change status</h2>
+      <div class="form-row">{% field form.status %}{% field form.reason %}</div>
+      <div class="form-actions"><button class="btn btn--primary" type="submit">Save status</button></div>
+    </form>{% endif %}
+    {% if contact %}<section class="card"><h2 class="card__title mb-3">History</h2>
+      <ul class="rows rows--tight">{% for h in history %}<li><div class="row-main"><span class="row-title">{{ h.from_status|capfirst }} to {{ h.to_status }}</span><span class="row-meta">{{ h.reason }}. {{ h.changed_by.full_name|default:"System" }}, {{ h.created_at|shortdate }}</span></div></li>{% empty %}<li class="muted small">No changes yet.</li>{% endfor %}</ul>
+    </section>{% endif %}
+  </div>
+</div>
+{% endblock %}

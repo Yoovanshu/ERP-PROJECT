@@ -1,0 +1,81 @@
+{% extends "ui/base_public.html" %}
+{% block title %}{{ programme.name }}{% endblock %}
+{% block description %}{{ programme.summary|truncatechars:160 }}{% endblock %}
+{% block content %}
+<section class="prog-hero tone-{{ programme.colour }}">
+  <div class="wrap">
+    <a class="pagehead__back" href="/programmes/">{% icon "chevron-left" size=16 %}All programmes</a>
+    <p class="prog-hero__short">{{ programme.short_name }}</p>
+    <h1>{{ programme.name }}</h1>
+    <p class="lead">{{ programme.summary }}</p>
+    <div class="cluster mt-5">{% for h in programme.highlights %}<span class="tag">{{ h }}</span>{% endfor %}</div>
+    <div class="fact-row mt-6">
+      <div class="fact"><strong>{% if programme.level == "doctoral" %}Research{% else %}{{ programme.duration_years }} years{% endif %}</strong><span>{% if programme.level == "doctoral" %}Coursework, then thesis{% else %}{{ programme.duration_terms }} semesters, full time{% endif %}</span></div>
+      {% if programme.started_year %}<div class="fact"><strong>{{ programme.started_year }}</strong><span>First offered</span></div>{% endif %}
+      {% if core_count %}<div class="fact"><strong class="num">{{ core_count }}</strong><span>Core courses</span></div>{% endif %}
+      {% if elective_count %}<div class="fact"><strong class="num">{{ elective_count }}</strong><span>Electives to choose from</span></div>{% endif %}
+    </div>
+  </div>
+</section>
+<nav class="subnav" aria-label="On this page"><div class="wrap"><a href="#structure">Structure</a>{% if structure.baskets %}<a href="#electives">Electives</a>{% endif %}<a href="#admission">Admission</a><a href="#people">People and contacts</a></div></nav>
+
+<section class="wrap section" id="structure">
+  <div class="two-col">
+    <div class="two-col__label"><h2>Semester by semester</h2><p class="muted mt-3">Core courses every student takes. {% if programme.syllabus_url %}<a href="{{ programme.syllabus_url }}" rel="noopener">Read the full syllabus</a>.{% endif %}</p></div>
+    <div class="stack stack-lg">
+      {% for number, rows in structure.semesters %}
+      <div class="sem reveal">
+        <h3 class="sem__title">Semester {{ number }}</h3>
+        <ul class="course-list" role="list">{% for row in rows %}<li id="{{ row.course.code }}"><span class="course-list__code num">{{ row.course.code }}</span><span>{{ row.course.title }}</span><span class="small muted num">{{ row.course.credits|floatformat:"0" }} credits</span></li>{% endfor %}</ul>
+      </div>
+      {% empty %}<p class="muted">The course structure for this programme will be listed here.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if structure.baskets %}
+<section class="section section--wash" id="electives">
+  <div class="wrap two-col">
+    <div class="two-col__label"><h2>Electives</h2><p class="muted mt-3">Students choose from these pools through the Electives page of the portal.</p></div>
+    <div class="stack stack-lg">
+      {% for name, rows in structure.baskets %}
+      <details class="basket reveal" {% if forloop.first %}open{% endif %}>
+        <summary><span>{{ name }}</span><span class="small muted">{{ rows|length }} course{{ rows|length|pluralize }}</span></summary>
+        <ul class="course-list" role="list">{% for row in rows %}<li id="{{ row.course.code }}"><span class="course-list__code num">{{ row.course.code }}</span><span>{{ row.course.title }}{% if row.course.specialisation %} <span class="tag tone-{{ programme.colour }}">{{ row.course.specialisation.name }}</span>{% endif %}</span><span class="small muted">{% if row.term_number %}Semester {{ row.term_number }}{% endif %}</span></li>{% endfor %}</ul>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="wrap section" id="admission">
+  <div class="two-col">
+    <div class="two-col__label"><h2>Admission</h2></div>
+    <div class="stack">
+      <p class="lead">{{ programme.admission_route }}</p>
+      <div class="cluster">
+        {% if programme.admission_url %}<a class="btn btn--primary btn--pill btn--lg" href="{{ programme.admission_url }}" rel="noopener">Go to the admission portal</a>{% endif %}
+        <a class="btn btn--pill btn--lg" href="/admissions/">Admission timelines</a>
+        {% if programme.has_timetable %}<a class="btn btn--pill btn--lg" href="/timetable/">Timetables</a>{% endif %}
+        {% if programme.level == "doctoral" %}<a class="btn btn--pill btn--lg" href="/research/phd/">Doctoral notices</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section section--tight" id="people">
+  <div class="two-col">
+    <div class="two-col__label"><h2>People and contacts</h2></div>
+    <div class="stack">
+      {% if coordinators %}<div class="people-grid">{% for f in coordinators %}<a class="person-card tone-{{ f.colour }}" href="{{ f.get_absolute_url }}"><span class="avatar">{{ f.full_name|initials }}</span><span><span class="person-card__name">{{ f.display_name }}</span><span class="person-card__role">{{ f.get_designation_display }}</span><span class="person-card__note">{{ f.role_note }}</span></span></a>{% endfor %}</div>{% endif %}
+      {% if programme.contact_email %}<p>{% if programme.level == "doctoral" %}PhD admissions{% else %}Corporate relations and placements{% endif %}: <a href="mailto:{{ programme.contact_email }}">{{ programme.contact_email }}</a></p>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="wrap section--tight">
+  <h2 class="mb-5" style="font-size:1.4rem">Other programmes</h2>
+  <div class="grid-4">{% for p in others %}<a class="card card--link card--tone tone-{{ p.colour }}" href="{{ p.get_absolute_url }}"><strong>{{ p.short_name }}</strong><span class="small muted" style="display:block">{{ p.name }}</span></a>{% endfor %}</div>
+</section>
+{% endblock %}

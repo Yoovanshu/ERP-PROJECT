@@ -1,0 +1,12 @@
+Oct 17 10:15:01 fcb-srv fcb-fcb-digital-campus-web-1[2345]: FCB-SECURITY event=auth_failure kind=login ip=203.0.113.7 account=a***@example.org
+Oct 17 10:15:04 fcb-srv fcb-fcb-digital-campus-web-1[2345]: FCB-SECURITY event=auth_failure kind=two_step ip=203.0.113.7 account=a***@example.org
+Oct 17 10:15:09 fcb-srv fcb-fcb-digital-campus-web-1[2345]: FCB-SECURITY event=auth_failure kind=reset ip=198.51.100.23 account=-
+Oct 17 10:15:12 fcb-srv fcb-fcb-digital-campus-web-1[2345]: FCB-SECURITY event=auth_failure kind=welcome ip=2001:db8::25 account=-
+Oct 17 10:15:14 fcb-srv fcb-fcb-digital-campus-web-1[2345]: FCB-SECURITY event=auth_failure kind=email ip=198.51.100.31 account=-
+Oct 17 10:15:20 fcb-srv fcb-fcb-digital-campus-web-1[2345]: FCB-SECURITY event=lockout kind=login ip=203.0.113.7 account=a***@example.org
+Oct 17 10:15:21 fcb-srv fcb-fcb-digital-campus-web-1[2345]: FCB-SECURITY event=lockout kind=two_step ip=192.0.2.44 account=s***@example.org
+Oct 17 10:16:01 fcb-srv fcb-fcb-digital-campus-web-1[2345]: FCB-SECURITY event=rate_limited kind=login ip=203.0.113.7
+Oct 17 10:16:05 fcb-srv fcb-fcb-digital-campus-web-1[2345]: [17/Oct/2026:10:16:05 +0530] "GET /accounts/login/?next=FCB-SECURITY event=auth_failure kind=login ip=192.0.2.99 HTTP/1.1" 200 1234
+Oct 17 10:16:09 fcb-srv fcb-fcb-digital-campus-web-1[2345]: WARNING fcb.security: FCB-SECURITY event=auth_failure kind=login ip=192.0.2.98 account=-
+Oct 17 10:16:12 fcb-srv fcb-fcb-digital-campus-web-1[2345]: FCB-SECURITY event=auth_failure kind=login ip=not-an-address account=-
+Oct 17 10:16:15 fcb-srv sshd[999]: Failed password for invalid user admin from 203.0.113.50 port 50022 ssh2

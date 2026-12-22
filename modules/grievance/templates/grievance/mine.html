@@ -1,0 +1,44 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}Help and grievance{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <h1>Help and grievance</h1>
+    <p class="lead">Something not right with a class, a mark, a document or a room? Raise it here. The committee answers within {{ days }} working days, and you can hide your name.</p>
+  </div>
+  <div class="page-head__actions">
+    {% if handles %}<a class="btn" href="{% url 'grievance:queue' %}">{% icon "scale" %}Committee queue</a>{% endif %}
+    <a class="btn btn--primary" href="{% url 'grievance:new' %}">{% icon "square-pen" %}Raise a grievance</a>
+  </div>
+</header>
+
+{% if rows %}
+<ul class="eth-list" role="list">
+  {% for g in rows %}
+  <li class="eth-item tone-{{ g.tone }}">
+    <div class="gv-row-title"><span class="gv-icon tone-{{ g.tone }}">{% icon g.icon %}</span>
+      <div><a class="eth-item__title" href="{% url 'grievance:ticket' g.pk %}">{{ g.subject }}</a>
+        <div class="eth-item__meta"><span class="num">{{ g.ticket_no }}</span> · {{ g.get_category_display }} · {{ g.created_at|shortdate }}{% if g.is_anonymous %} · <span class="anon">{% icon "eye-off" size=14 %}Name hidden</span>{% endif %}</div></div>
+    </div>
+    <div class="cluster cluster-sm" style="justify-content:flex-end">
+      {% if g.replies %}<span class="tag tone-sky">{% icon "message-square" size=14 %}{{ g.replies }} repl{{ g.replies|pluralize:"y,ies" }}</span>{% endif %}
+      {% chip g.status g.get_status_display %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% url 'grievance:new' as new_url %}
+{% include "ui/components/empty.html" with icon="message-square" title="Nothing raised yet" text="When you raise a grievance, it shows here with every reply from the committee." action_url=new_url action_label="Raise a grievance" tone="sky" %}
+{% endif %}
+
+<section class="card card--wash mt-6">
+  <div class="grid-3" style="--gap: var(--s5)">
+    <div><h2 class="as-h3 cluster cluster-sm">{% icon "hash" %}A ticket at once</h2><p class="small muted mt-2">Each grievance gets a number you can quote to anyone in the department.</p></div>
+    <div><h2 class="as-h3 cluster cluster-sm">{% icon "calendar-clock" %}A date you can hold us to</h2><p class="small muted mt-2">If there is no answer by then, the Dean is told automatically.</p></div>
+    <div><h2 class="as-h3 cluster cluster-sm">{% icon "eye-off" %}Your name, your choice</h2><p class="small muted mt-2">Hide it and the committee sees “Anonymous” everywhere, including in the records.</p></div>
+  </div>
+</section>
+{% endblock %}

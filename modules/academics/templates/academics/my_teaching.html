@@ -1,0 +1,23 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}My teaching{% endblock %}
+{% block content %}
+{% include "ui/components/page_header.html" with title="My teaching" lead="Your classes this term. Open a class to see who is in it." %}
+{% if groups %}
+<div class="stack">
+  {% for g in groups %}
+  <article class="card card--tone tone-{{ g|tone }}" x-data="{ open: false }">
+    <div class="split">
+      <div><span class="tag num">{{ g.offering.course.code }}</span><h2 class="card__title mt-2">{{ g.offering.course.title }}</h2><p class="small muted">{{ g.label }}</p></div>
+      <div class="cluster">
+        <span class="stat"><span class="stat__value num" style="font-size:1.8rem">{{ g.size }}</span><span class="stat__label">students</span></span>
+        <button class="btn btn--sm" type="button" @click="open = !open" hx-get="?roster={{ g.pk }}" hx-target="#roster-{{ g.pk }}" hx-trigger="click once" :aria-expanded="open">{% icon "users" size=16 %}<span x-text="open ? 'Hide class list' : 'Class list'">Class list</span></button>
+      </div>
+    </div>
+    <div id="roster-{{ g.pk }}" x-show="open" x-cloak class="mt-4"></div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+{% include "ui/components/empty.html" with icon="presentation" title="No classes assigned this term" text="The office assigns teachers to classes. Ask them if something is missing." %}
+{% endif %}
+{% endblock %}

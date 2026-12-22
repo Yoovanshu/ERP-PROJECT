@@ -1,0 +1,52 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ window.title }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'electives/electives.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><a class="page-head__crumb" href="{% url 'electives:windows' %}">{% icon "chevron-left" size=16 %}Electives</a>
+    <h1>{{ window.title }}</h1>
+    <p class="lead">{{ window.term }} · {{ window.places_text }} · each student gets {{ window.picks }} · {% if window.status == "open" %}closes {{ window.closes_at|fulldate }}, {{ window.closes_at|clock }}{% else %}window {{ window.opens_at|date:"j M" }} to {{ window.closes_at|date:"j M" }}{% endif %}</p></div>
+  <div class="page-head__actions">
+    {% if manage and window.status == "draft" or manage and window.status == "open" %}<a class="btn" href="{% url 'electives:window_edit' window.pk %}">{% icon "pencil" size=16 %}Edit</a>{% endif %}
+    {% if manage %}<form method="post" class="cluster cluster-sm">{% csrf_token %}
+      {% if window.status == "draft" %}<button class="btn btn--primary" name="action" value="open">{% icon "play" size=16 %}Open now</button>
+      {% elif window.status == "open" %}<button class="btn" name="action" value="close">{% icon "lock" size=16 %}Close now</button>
+      {% elif window.status == "closed" %}<button class="btn btn--primary" name="action" value="allocate">{% icon "wand-sparkles" size=16 %}Run allocation</button>
+      {% elif window.status == "allocated" %}<button class="btn" name="action" value="allocate">{% icon "refresh-cw" size=16 %}Run again</button>
+        <button class="btn btn--primary" name="action" value="publish" data-confirm="Publish results? Students are told, and they join the classes at once." data-confirm-ok="Publish">{% icon "send" size=16 %}Publish results</button>{% endif %}
+    </form>{% endif %}
+    {% if allocations %}<a class="btn btn--ghost" href="?export=1">{% icon "file-spreadsheet" size=16 %}Excel</a>{% endif %}
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi tone-sky"><span class="kpi__value num">{{ ranked }}<span class="small muted"> / {{ eligible }}</span></span><span class="kpi__label">Have ranked</span><span class="kpi__hint">{% for b in window.batches.all %}{{ b }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
+  <div class="kpi tone-lilac"><span class="kpi__value num">{{ rows|length }}</span><span class="kpi__label">Options</span><span class="kpi__hint">{{ seats }} seats in all</span></div>
+  {% if allocations %}<div class="kpi tone-neem"><span class="kpi__value num">{% widthratio first_choice placed_students 100 %}%</span><span class="kpi__label">Got their first choice</span><span class="kpi__hint">{{ allocations|length }} places for {{ placed_students }} students</span></div>{% endif %}
+  {% if window.status == "published" %}<div class="kpi tone-marigold"><span class="kpi__value">{% icon "check-check" %}</span><span class="kpi__label">In classes</span><span class="kpi__hint">Timetables and registers updated</span></div>{% endif %}
+</div>
+
+<section class="card mb-5">
+  <div class="split mb-4"><h2 class="card__title">First choices</h2><span class="small muted">How many ranked each option first</span></div>
+  {% bars chart %}
+</section>
+
+{% if allocations %}
+<h2 class="card__title mb-3">Who goes where</h2>
+<div class="alloc-cols">{% for row in rows %}
+  <section class="alloc-col tone-{{ window.colour }}">
+    <div class="split"><h3>{{ row.option.offering.course.title }}</h3><span class="tag num">{{ row.placed|length }} / {{ row.option.capacity }}</span></div>
+    <ul>{% for a in row.placed %}<li><span>{{ a.student.full_name }}{% if a.method == "manual" %} <span class="tiny faint">moved</span>{% endif %}</span>
+      <span class="cluster cluster-sm" style="flex-wrap:nowrap"><span class="tiny faint">{% if a.rank_given %}choice {{ a.rank_given }}{% else %}not ranked{% endif %}</span>
+      {% if manage and window.status == "allocated" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="move"><input type="hidden" name="allocation" value="{{ a.pk }}">
+        <select class="select" name="option" style="min-height:28px; padding: 0 28px 0 8px; font-size: 12px; width: 36px" aria-label="Move {{ a.student.full_name }}" data-autosubmit><option value="">Move</option>{% for o in options %}{% if o.pk != a.option_id %}<option value="{{ o.pk }}">{{ o.offering.course.title|truncatechars:30 }}</option>{% endif %}{% endfor %}</select></form>{% endif %}</span></li>
+    {% empty %}<li class="faint">No one yet.</li>{% endfor %}</ul>
+  </section>
+{% endfor %}</div>
+{% elif not_ranked %}
+<section class="card"><h2 class="card__title mb-3">Not ranked yet ({{ not_ranked|length }})</h2>
+  <p class="small muted mb-3">They are placed where there is room if they do not rank before the window closes.</p>
+  <div class="cluster cluster-sm">{% for s in not_ranked %}<span class="tag">{{ s.full_name }}</span>{% endfor %}</div></section>
+{% endif %}
+{% endblock %}

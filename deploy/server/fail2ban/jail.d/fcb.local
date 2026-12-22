@@ -1,0 +1,79 @@
+# fail2ban jails for the FCB Digital Campus server
+#
+# Install as /etc/fail2ban/jail.d/fcb.local, then:   sudo systemctl restart fail2ban
+# Check:   sudo fail2ban-client status        (expect the jails sshd and fcb-auth)
+#          sudo fail2ban-client status fcb-auth
+#
+# fail2ban is a second layer. The application already limits sign-in attempts (20 failures per
+# address and 10 per account in 15 minutes, then a 15-minute lockout). fail2ban bans the address
+# at the network level, so a persistent attacker no longer reaches the web server at all.
+#
+# Package needed:   sudo apt install fail2ban python3-systemd
+# (python3-systemd lets fail2ban read the journal. Without it the "systemd" backend does not start.)
+
+[DEFAULT]
+
+# Addresses that are never banned. KEEP THE FIRST TWO. Add, as a space-separated list:
+#  - DUCC's administration network (so an administrator who mistypes a key is not locked out)
+#  - the address of any monitoring server
+#  - the one public address of a campus gateway, if students and staff reach the site from the
+#    campus through one shared address (network address translation). Without this a single
+#    shared address could be banned for everybody. To confirm: ask DUCC whether this applies.
+# Example:  ignoreip = 127.0.0.1/8 ::1 203.0.113.0/28 198.51.100.10
+ignoreip = 127.0.0.1/8 ::1
+
+# Bans get longer for an address that comes back: 1 hour, then 2, 4, 8 and so on, up to one week.
+bantime.increment = true
+bantime.factor = 1
+bantime.maxtime = 1w
+
+# Read the systemd journal (the logs of the containers go there, see compose.prod.yaml).
+backend = systemd
+
+# ---------------------------------------------------------------------------------------------
+# Jail 1: SSH. Password sign-in is off (see sshd_config.d), so any failure here is a scanner or a
+# guess. Five failures in ten minutes earn an hour.
+# ---------------------------------------------------------------------------------------------
+[sshd]
+enabled = true
+port = ssh
+maxretry = 5
+findtime = 10m
+bantime = 1h
+# SSH reaches the server itself (not a container), so the normal INPUT chain is the right place.
+banaction = iptables-multiport
+
+# ---------------------------------------------------------------------------------------------
+# Jail 2: sign-in failures on the website, read from the application's FCB-SECURITY lines.
+#
+# Why DOCKER-USER and not INPUT: web traffic does not go to the server itself. Docker passes it
+# to the Caddy container through the FORWARD path, and the INPUT chain never sees it. The chain
+# DOCKER-USER is the one place that Docker leaves for our own rules and that is checked first
+# for container traffic. "allports" means: a banned address cannot open any connection to any
+# container (this stack publishes only 80 and 443 anyway). DOCKER-USER sees the container's port
+# after Docker's address translation, so a rule that names ports would depend on the port
+# mapping; "allports" does not.
+#
+# The iptables actions are used on purpose, even on a server that uses nftables underneath:
+# DOCKER-USER is an iptables chain (Ubuntu's iptables program writes to nftables for you).
+# ---------------------------------------------------------------------------------------------
+[fcb-auth]
+enabled = true
+filter = fcb-auth
+# Only the web containers write these lines, and there may be several (docker compose up -d --scale web=3). They all log under one tag,
+# "fcb-web" (compose.prod.yaml, the logging of the web service), which journald keeps as SYSLOG_IDENTIFIER, so this one match reads every
+# web container whatever their number. Check:  sudo journalctl SYSLOG_IDENTIFIER=fcb-web -n 3 --no-pager
+journalmatch = SYSLOG_IDENTIFIER=fcb-web
+maxretry = 15
+findtime = 10m
+bantime = 1h
+# "action" is written out in full (and not "banaction") because the standard jail.conf passes its own
+# chain=INPUT to "banaction", which would silently put the rules back on INPUT. Check after a restart:
+#   sudo iptables -S DOCKER-USER      (expect a jump to f2b-fcb-auth)
+action = iptables-allports[chain=DOCKER-USER, blocktype=DROP]
+
+# !!! If DUCC puts its own web application firewall, reverse proxy or load balancer in front of
+# this server (option B in waf/README.md), every connection arrives from that device's address,
+# and a ban would cut off the whole site. In that case:
+#   1. put the device's address in ignoreip above, and
+#   2. set "enabled = false" here, and ask DUCC to do the banning on the device.

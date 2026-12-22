@@ -1,0 +1,23 @@
+{% extends "ui/base_public.html" %}
+{% load static %}
+{% block title %}Privacy notice{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'privacy/privacy.css' %}">{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead">
+  <h1>Privacy notice</h1>
+  {% if notice %}<p class="lead">{{ notice.title }}. Version {{ notice.version }}, published {{ notice.published_on|fulldate }}.</p>{% endif %}
+</section>
+<section class="wrap wrap--narrow" style="padding-bottom: var(--s9)">
+  {% if notice %}
+  {% if notice.is_draft %}<div class="callout tone-marigold mb-5">{% icon "triangle-alert" %}<div><strong>Draft.</strong> The University of Delhi has not approved this notice yet. It shows what the system does today.</div></div>{% endif %}
+  <div class="card card--wash dp-contact mb-5">{% icon "mail" %}<div><strong>Who to ask about your data</strong><p class="mt-2">{{ data_protection_contact|linebreaksbr }}</p></div></div>
+  <article class="card notice-card"><div class="notice-body">{{ html }}</div></article>
+  <div class="cluster mt-5">
+    {% if user.is_authenticated %}<a class="btn btn--primary" href="{% url 'privacy:my_data' %}">{% icon "shield" %}Open My data</a>
+    {% else %}<a class="btn btn--primary" href="{% url 'core:login' %}?next={% url 'privacy:my_data' %}">{% icon "log-in" %}Sign in to open My data</a>{% endif %}
+  </div>
+  {% else %}
+  {% include "ui/components/empty.html" with icon="shield" title="No notice published yet" text="The privacy notice has not been published. The department will publish it before the site holds real records." %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{# One award request. Needs `a` (PhDAward) and `can_decide`. A decision swaps this card (`done`, `error`). #}
+<article class="card card--tone tone-lilac{% if done %} pop-in{% endif %}" id="award-{{ a.pk }}">
+  <div class="split">
+    <div>
+      <a class="row-title" href="{% url 'phd:scholar' a.scholar_id %}" style="font-size:1.08rem">{{ a.scholar.student.full_name }}</a>
+      <p class="small muted">{{ a.scholar.tentative_title|default:"Title not settled" }}</p>
+      <p class="small mt-2">Viva held {% if a.milestone.scheduled_at %}on {{ a.milestone.scheduled_at|fulldate }}{% endif %}. Recorded by {{ a.recorded_by.full_name }}, {{ a.created_at|fulldate }}.</p>
+      {% if a.outcome %}<p class="small mt-2"><strong>Outcome:</strong> {{ a.outcome }}</p>{% endif %}
+    </div>
+    {% if error %}<span class="chip chip--bad">{{ error }}</span>{% elif a.status != "pending" %}{% chip a.status a.get_status_display %}{% else %}<span class="small muted">Waiting for the Dean</span>{% endif %}
+  </div>
+  {% if can_decide %}<div class="mt-4">{% url 'phd:award_decide' a.pk as decide_url %}{% include "core/partials/approval_actions.html" with action_url=decide_url target_prefix="award-" target_id=a.pk %}</div>{% endif %}
+</article>

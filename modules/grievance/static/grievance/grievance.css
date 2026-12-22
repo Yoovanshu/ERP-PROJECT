@@ -1,0 +1,105 @@
+/* Grievances and research ethics. Builds on the shared tokens in ui/css/base.css. */
+
+/* ---------- Public hero with a floating ticket ---------- */
+.gv-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.gv-hero .lead { margin-top: var(--s5); }
+.gv-hero__art { position: relative; min-height: 300px; display: grid; place-items: center; }
+.gv-hero__art::before { content: ""; position: absolute; inset: 8% 4%; border-radius: 40% 60% 55% 45%; background:
+  radial-gradient(circle at 25% 30%, var(--bougainvillea-100), transparent 60%),
+  radial-gradient(circle at 75% 70%, var(--sky-100), transparent 62%),
+  radial-gradient(circle at 70% 20%, var(--marigold-100), transparent 55%); filter: blur(6px); animation: gv-blob 14s var(--ease-in-out) infinite alternate; }
+@keyframes gv-blob { to { border-radius: 55% 45% 40% 60%; transform: rotate(8deg) scale(1.04); } }
+@media (max-width: 860px) { .gv-hero { grid-template-columns: 1fr; } .gv-hero__art { min-height: 240px; } }
+
+/* A ticket stub: perforated edge, big number. Used in the hero (decorative) and on the receipt page. */
+.stub { position: relative; display: grid; grid-template-columns: 1fr auto; width: min(100%, 420px); border-radius: 20px; background: var(--card);
+  box-shadow: var(--shadow-float); overflow: hidden; }
+.stub--float { transform: rotate(-4deg); animation: gv-float 7s var(--ease-in-out) infinite alternate; }
+@keyframes gv-float { to { transform: rotate(-1.5deg) translateY(-10px); } }
+.stub__main { padding: 22px 22px 20px; display: grid; gap: 10px; }
+.stub__side { width: 96px; display: grid; place-items: center; background: var(--tone-50, var(--bougainvillea-50)); color: var(--tone-ink, var(--bougainvillea-ink));
+  border-left: 2px dashed var(--line-2); position: relative; }
+.stub__side::before, .stub__side::after { content: ""; position: absolute; left: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); }
+.stub__side::before { top: -11px; } .stub__side::after { bottom: -11px; }
+.stub__side .icon { width: 36px; height: 36px; stroke-width: 1.8; }
+.stub__label { font-size: var(--step--2); font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.stub__number { font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stub__code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); font-weight: 700; letter-spacing: 0.24em; color: var(--tone-ink, var(--bougainvillea-ink)); }
+.stub__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+/* ---------- Promises ---------- */
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s4); }
+.promise { padding: var(--s5); border-radius: var(--r-card); background: var(--tone-50); }
+.promise__icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--tone); color: #fff; margin-bottom: var(--s4); }
+.promise h2 { font-size: var(--step-1); }
+.promise p { margin-top: 6px; color: var(--ink-2); font-size: var(--step--1); }
+
+/* ---------- Category tiles (radio buttons) ---------- */
+.cat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.cat-tile { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding: 14px; border: 1.5px solid var(--line-2);
+  border-radius: var(--r-card); background: var(--card); cursor: pointer; transition: border-color var(--dur-1), background var(--dur-1), transform var(--dur-2) var(--ease-spring); }
+.cat-tile:hover { border-color: var(--tone); transform: translateY(-2px); }
+.cat-tile input { position: absolute; opacity: 0; pointer-events: none; }
+.cat-tile__icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--tone-50); color: var(--tone-ink); transition: background var(--dur-1), color var(--dur-1); }
+.cat-tile__title { display: block; font-weight: 650; line-height: 1.25; }
+.cat-tile__text { display: block; font-size: var(--step--1); color: var(--ink-soft); margin-top: 2px; line-height: 1.4; }
+.cat-tile:has(input:checked) { border-color: var(--tone); background: var(--tone-50); }
+.cat-tile:has(input:checked) .cat-tile__icon { background: var(--tone); color: #fff; }
+.cat-tile:has(input:focus-visible) { outline: 2px solid var(--focus-line); outline-offset: 2px; }
+.cat-tile.is-checked { border-color: var(--tone); background: var(--tone-50); } /* for browsers without :has */
+
+.switch-row { display: flex; gap: 14px; align-items: flex-start; cursor: pointer; padding: 14px 16px; border-radius: var(--r-card); background: var(--wash); }
+.switch-row .switch { margin-top: 2px; }
+
+/* Spam trap: out of sight for people, still in the page for robots. */
+.hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- Conversation ---------- */
+.thread { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.msg { max-width: min(560px, 92%); display: grid; gap: 4px; }
+.msg__meta { font-size: var(--step--2); color: var(--ink-faint); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.msg__meta strong { color: var(--ink-soft); font-weight: 650; }
+.msg__body { padding: 12px 16px; border-radius: 18px; background: var(--wash); white-space: pre-line; overflow-wrap: anywhere; }
+.msg--person { justify-self: start; }
+.msg--person .msg__body { border-bottom-left-radius: 6px; }
+.msg--committee { justify-self: end; }
+.msg--committee .msg__meta { justify-content: flex-end; }
+.msg--committee .msg__body { background: var(--sky-50); color: var(--ink); border-bottom-right-radius: 6px; }
+.msg--internal .msg__body { background: var(--marigold-50); border: 1.5px dashed var(--marigold); }
+.msg--first .msg__body { background: var(--card); border: 1px solid var(--line); }
+.msg { animation: gv-msg 420ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes gv-msg { from { opacity: 0; transform: translateY(8px); } }
+.composer { display: grid; gap: 10px; margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+.composer textarea { min-height: 96px; }
+.composer__row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+.resolution { padding: var(--s5); border-radius: var(--r-card); background: var(--neem-50); border: 1px solid var(--neem-100); }
+.resolution h3, .resolution .as-h3 { color: var(--neem-ink); display: flex; gap: 8px; align-items: center; }
+.resolution p { margin-top: 8px; white-space: pre-line; }
+
+/* ---------- Queue ---------- */
+.gv-row-title { display: flex; gap: 10px; align-items: center; }
+.gv-icon { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--tone-50); color: var(--tone-ink); }
+.gv-icon .icon { width: 18px; height: 18px; }
+.anon { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-soft); font-weight: 600; }
+
+/* ---------- Ethics ---------- */
+.eth-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.eth-item { display: grid; grid-template-columns: 6px 1fr auto; gap: 16px; align-items: center; padding: 16px 18px 16px 0; border-radius: var(--r-card);
+  background: var(--card); border: 1px solid var(--line); overflow: hidden; transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2); }
+.eth-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.eth-item::before { content: ""; align-self: stretch; background: var(--tone); }
+.eth-item__title { font-weight: 650; color: var(--ink); text-decoration: none; }
+.eth-item__title:hover { text-decoration: underline; }
+.eth-item__meta { font-size: var(--step--1); color: var(--ink-soft); margin-top: 2px; }
+.doc-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--wash); color: var(--ink); font-weight: 600; font-size: var(--step--1); text-decoration: none; }
+.doc-chip:hover { background: var(--wash-2); }
+.decision-box { padding: var(--s5); border-radius: var(--r-card); background: var(--tone-50); }
+.decision-box h3, .decision-box .as-h3 { color: var(--tone-ink); display: flex; gap: 8px; align-items: center; }
+
+@media print {
+  .page-head__actions, .composer, form, .sidebar, .topbar { display: none !important; }
+  .card { break-inside: avoid; box-shadow: none; }
+}
+
+.no-motion .stub--float, .no-motion .gv-hero__art::before, .no-motion .msg { animation: none; }

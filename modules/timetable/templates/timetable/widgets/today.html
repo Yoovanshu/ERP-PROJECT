@@ -1,0 +1,17 @@
+<div class="widget__head"><h2 class="widget__title">{% icon "calendar-days" %}Today</h2><a class="widget__more" href="{% url 'timetable:mine' %}">This week</a></div>
+{% if rows %}
+<ul class="today">
+  {% for row in rows %}{% with s=row.session %}
+  <li class="tone-{{ s.group|tone }}{% if row.state == 'now' %} is-now{% elif row.state == 'past' %} is-past{% elif row.state == 'cancelled' %} is-cancelled{% endif %}">
+    <div class="today__time">{{ s.starts_at|clock }}<span>{{ s.ends_at|clock }}</span></div>
+    <div class="today__what">
+      <div class="today__title">{{ s.group.offering.course.title }}</div>
+      <div class="today__meta"><span>{{ s.group.offering.course.code }}</span>{% if s.venue %}<span>{{ s.venue.name }}</span>{% endif %}<span>{% if is_faculty %}{{ s.group.label }}{% else %}{% for f in s.faculty.all %}{{ f.display_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</span></div>
+    </div>
+    <div>{% if row.state == "now" %}<span class="chip chip--warn chip--live">Now</span>{% elif row.state == "next" %}<span class="chip chip--info">Next</span>{% elif row.state == "cancelled" %}{% chip s.status s.get_status_display %}{% elif row.register %}<a class="btn btn--sm" href="{{ row.register }}">Register</a>{% endif %}</div>
+  </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% else %}
+<p class="muted">No classes today. {% if today.isoweekday == 7 %}Enjoy the Sunday.{% endif %}</p>
+{% endif %}

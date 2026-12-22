@@ -1,0 +1,20 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}My timetable{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text"><h1>My timetable</h1><p class="lead">Week of {{ monday|fulldate }}. Moved and cancelled classes show here as soon as they change.</p></div>
+  <div class="page-head__actions">
+    <a class="btn btn--sm" href="?week={{ prev|date:'Y-m-d' }}">{% icon "chevron-left" size=16 %}Previous week</a>
+    <a class="btn btn--sm" href="?">This week</a>
+    <a class="btn btn--sm" href="?week={{ next|date:'Y-m-d' }}">Next week{% icon "chevron-right" size=16 %}</a>
+    {% if is_faculty %}<a class="btn btn--primary btn--sm" href="{% url 'timetable:extra' %}">{% icon "calendar-plus" size=16 %}Add an extra class</a>{% endif %}
+  </div>
+</header>
+{% if changes %}
+<div class="callout tone-marigold mb-5">{% icon "bell-ring" %}<div><strong>Changes this week</strong>
+  <ul class="rows rows--tight mt-2">{% for s in changes %}<li><div class="row-main"><span class="row-title">{{ s.group.offering.course.code }} {{ s.group.offering.course.title }}</span><span class="row-meta">{{ s.starts_at|date:"D j M" }}, {{ s.starts_at|clock }}: {% if s.status == "cancelled" %}cancelled{% elif s.status == "rescheduled" %}moved{% elif s.rescheduled_from_id %}new time{% else %}extra class{% endif %}{% if s.note %}. {{ s.note }}{% endif %}</span></div></li>{% endfor %}</ul>
+</div></div>
+{% endif %}
+{% include "timetable/partials/week.html" with link_sessions=is_faculty %}
+<div class="legend mt-4"><span><span class="dot tone-marigold"></span>Moved or extra</span><span>Struck through: cancelled</span>{% if is_faculty %}<span>Select a class to move or cancel it</span>{% endif %}</div>
+{% endblock %}

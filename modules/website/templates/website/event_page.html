@@ -1,0 +1,25 @@
+{% extends "ui/base_public.html" %}
+{% load wagtailcore_tags %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block description %}{{ page.summary|truncatechars:160 }}{% endblock %}
+{% block content %}
+<section class="event-hero tone-{{ page.tone }}">
+  <div class="wrap">
+    <a class="pagehead__back" href="{% pageurl page.get_parent %}">{% icon "chevron-left" size=16 %}Events</a>
+    <span class="tag">{{ page.get_kind_display }}</span>
+    <h1>{{ page.title }}</h1>
+    {% if page.theme %}<p class="event-hero__theme">{{ page.theme }}</p>{% endif %}
+    <div class="event-hero__facts">
+      <div><span>When</span><strong>{{ page.starts_on|fulldate }}{% if page.ends_on != page.starts_on %} to {{ page.ends_on|fulldate }}{% endif %}</strong></div>
+      {% if page.venue %}<div><span>Where</span><strong>{{ page.venue }}</strong></div>{% endif %}
+      {% if page.days_to_go is not None %}<div><span>Starts in</span><strong class="num">{{ page.days_to_go }} days</strong></div>{% endif %}
+      {% if page.deadline or page.deadline_label %}<div><span>{{ page.deadline_label|default:"Deadline" }}</span><strong>{% if page.deadline %}{{ page.deadline|fulldate }}{% else %}Now{% endif %}</strong></div>{% endif %}
+    </div>
+    {% if page.registration_url %}<p class="mt-6"><a class="btn btn--lg btn--pill btn--ink" href="{{ page.registration_url }}" rel="noopener">Register</a></p>{% endif %}
+  </div>
+</section>
+<article class="wrap wrap--narrow section--tight">
+  {% if page.summary %}<p class="lead">{{ page.summary }}</p>{% endif %}
+  {% for block in page.body %}{% if block.block_type == "text" %}<div class="prose block">{{ block.value|richtext }}</div>{% else %}{% include_block block %}{% endif %}{% endfor %}
+</article>
+{% endblock %}

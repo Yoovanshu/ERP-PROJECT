@@ -1,0 +1,85 @@
+{% extends "portals/base_portal.html" %}
+{% load static %}
+{% block title %}{{ item.ticket_no }}{% endblock %}
+{% block module_styles %}<link rel="stylesheet" href="{% static 'grievance/grievance.css' %}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{{ back }}">{% icon "chevron-left" size=16 %}{% if handler %}Grievances{% else %}Help and grievance{% endif %}</a>
+    <h1>{{ item.subject }}</h1>
+    <p class="lead"><span class="num">{{ item.ticket_no }}</span>, {{ item.get_category_display|lower }}. Received {{ item.created_at|fulldate }}{% if handler %} from {% if item.is_anonymous %}someone who chose to stay anonymous{% elif item.name %}{{ item.name }}{% else %}someone without an account{% endif %}{% endif %}.</p>
+  </div>
+  <div class="page-head__actions">
+    {% if item.is_open and item.due_on %}{% if item.due_on < today %}<span class="chip chip--bad">Overdue since {{ item.due_on|date:"D j M" }}</span>{% elif item.due_on == today %}<span class="chip chip--warn chip--live">Due today</span>{% else %}<span class="chip">Due {{ item.due_on|date:"D j M" }}</span>{% endif %}{% endif %}
+    {% chip item.status item.get_status_display %}
+  </div>
+</header>
+
+<div class="grid-main">
+  <section class="card">
+    {% if item.resolution and item.status in "resolved,closed" %}<div class="resolution mb-5"><h2 class="as-h3">{% icon "circle-check" %}What was done</h2><p>{{ item.resolution }}</p>{% if item.resolved_at %}<p class="tiny faint">{{ item.resolved_at|fulldate }}</p>{% endif %}</div>{% endif %}
+    {% include "grievance/partials/thread.html" %}
+
+    {% if item.status == "resolved" and own %}
+      <form method="post" class="composer">{% csrf_token %}<input type="hidden" name="action" value="reopen">
+        <label class="field__label" for="reopen-body">Not fixed? Tell the committee what is still wrong</label>
+        <textarea class="textarea" id="reopen-body" name="body" rows="3" required></textarea>
+        <div class="composer__row"><span class="small muted">This reopens it with a new date.</span><button class="btn" type="submit">{% icon "rotate-ccw" %}Reopen</button></div>
+      </form>
+    {% elif item.status != "closed" and item.status != "resolved" and acts or item.status != "closed" and item.status != "resolved" and own %}
+      <form method="post" class="composer" x-data="{ internal: false }">{% csrf_token %}<input type="hidden" name="action" value="reply">
+        <label class="field__label" for="reply-body">{% if acts %}Reply{% else %}Add something{% endif %}</label>
+        <textarea class="textarea" id="reply-body" name="body" rows="3" required :placeholder="internal ? 'Only the committee and the Dean see this note' : '{% if acts %}{% if item.submitted_by_id %}The person gets a notification{% elif item.contact_email %}The person gets an email, without the access code{% else %}The person reads it on the tracking page with their access code. Nothing is sent to them{% endif %}{% else %}The committee sees it at once{% endif %}'"></textarea>
+        <div class="composer__row">
+          {% if acts %}<label class="check small"><input type="checkbox" name="internal" value="1" x-model="internal"><span>Committee-only note</span></label>{% else %}<span></span>{% endif %}
+          <button class="btn btn--primary" type="submit">{% icon "send" %}<span x-text="internal ? 'Save note' : 'Send'">Send</span></button>
+        </div>
+      </form>
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    {% if handler %}
+    <section class="card tone-{{ item.tone }} card--tone">
+      <dl class="kv">
+        <dt>Ticket</dt><dd class="num">{{ item.ticket_no }}</dd>
+        <dt>Raised by</dt><dd>{% if item.is_anonymous %}<span class="anon">{% icon "eye-off" size=16 %}Anonymous</span>{% else %}{{ item.name|default:"–" }}{% if item.contact_email %}<div class="small muted">{{ item.contact_email }}</div>{% endif %}{% endif %}</dd>
+        <dt>Account</dt><dd>{% if item.is_anonymous %}<span class="small muted">Hidden</span>{% elif item.submitted_by_id %}Signed in{% else %}No account, follows it with the code{% endif %}</dd>
+        <dt>With</dt><dd class="cluster cluster-sm">{% if item.assigned_to %}{{ item.assigned_to.full_name }}{% else %}<span class="faint">No one yet</span>{% endif %}
+          {% if acts and item.is_open and item.assigned_to_id != user.id %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="take"><button class="btn btn--sm btn--ghost" type="submit">{% icon "user-check" size=16 %}Take it</button></form>{% endif %}</dd>
+        {% if item.escalated_at %}<dt>Dean told</dt><dd>{{ item.escalated_at|fulldate }}</dd>{% endif %}
+      </dl>
+    </section>
+    {% if routes and item.is_open and members %}
+    <section class="card">
+      <h2 class="card__title mb-3">Pass it on</h2>
+      <form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="route">
+        <label class="field__label" for="route-member">Committee member</label>
+        <select class="select" id="route-member" name="member" required>{% for m in members %}<option value="{{ m.pk }}"{% if m.pk == item.assigned_to_id %} selected{% endif %}>{{ m.full_name }}</option>{% endfor %}</select>
+        <button class="btn" type="submit">{% icon "route" size=16 %}Pass it to them</button>
+      </form>
+      <p class="tiny faint mt-3">They are told at once. Only the committee answers and resolves it.</p>
+    </section>
+    {% endif %}
+    {% if acts and item.is_open %}
+    <section class="card">
+      <h2 class="card__title mb-3">Resolve</h2>
+      <form method="post" class="form">{% csrf_token %}<input type="hidden" name="action" value="resolve">
+        <textarea class="textarea" name="resolution" rows="4" required placeholder="What was done, in words the person will understand" aria-label="What was done"></textarea>
+        <button class="btn btn--good" type="submit">{% icon "circle-check" %}Mark resolved</button>
+      </form>
+      <p class="tiny faint mt-3">The person is told at once and can reopen it if it is not fixed.</p>
+    </section>
+    {% elif acts and item.status == "resolved" %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="close"><button class="btn" type="submit">{% icon "archive" %}Close it</button></form>
+    {% elif handler and not acts %}
+    <section class="card card--wash"><p class="small muted">{% if item.category == "conduct" %}Only the grievance committee answers and resolves a conduct complaint.{% else %}You can read this and pass it to a committee member. The committee answers and resolves it.{% endif %}</p></section>
+    {% endif %}
+    {% else %}
+    <section class="card card--wash"><h2 class="card__title mb-4">Where it is</h2>{% include "grievance/partials/progress.html" with rows=progress %}</section>
+    {% if item.status == "resolved" and own %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="close"><button class="btn" type="submit">{% icon "check-check" %}It is fixed, close it</button></form>{% endif %}
+    {% if item.is_anonymous %}<p class="small muted cluster cluster-sm">{% icon "eye-off" size=16 %}The committee sees this as anonymous.</p>{% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

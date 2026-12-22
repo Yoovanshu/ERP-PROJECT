@@ -1,0 +1,64 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}{{ schema.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__text">
+    <a class="page-head__crumb" href="{% url 'profiles:forms' %}">{% icon "chevron-left" size=16 %}Profile forms</a>
+    <h1>{{ schema.name }}</h1>
+    <p class="lead">Version {{ schema.version }}. {% if editable %}Draft: change anything, then publish.{% else %}Published forms are fixed. Make a new draft to change questions.{% endif %}</p>
+  </div>
+  <div class="page-head__actions">
+    {% chip schema.status schema.get_status_display %}
+    <a class="btn" href="{% url 'profiles:preview' schema.pk %}">{% icon "eye" %}Preview as a student</a>
+    <form method="post" action="{% url 'profiles:schema_action' schema.pk %}" {% if editable %}data-confirm="Publish version {{ schema.version }}? Students will see it the next time they open their profile." data-confirm-ok="Publish form"{% endif %}>{% csrf_token %}
+      {% if editable %}<input type="hidden" name="action" value="publish"><button class="btn btn--primary" type="submit">{% icon "send" %}Publish form</button>
+      {% else %}<input type="hidden" name="action" value="new_draft"><button class="btn btn--primary" type="submit">{% icon "square-pen" %}Make a new draft</button>{% endif %}
+    </form>
+  </div>
+</header>
+<div class="builder">
+  <div class="stack">
+    {% for section in sections %}
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">{{ section.title }}</h2>{% if editable %}<button class="btn btn--sm" type="button" hx-get="{% url 'profiles:field_new' schema.pk %}?section={{ section.pk }}" hx-target="#q-dialog-body" data-open-dialog="q-dialog">{% icon "plus" size=16 %}Add a question</button>{% endif %}</div>
+      <ol class="q-list" role="list">
+        {% for f in section.fields.all %}
+        <li class="q{% if f.retired %} is-retired{% endif %}">
+          <span class="q__type">{{ f.get_field_type_display }}</span>
+          <div class="q__main"><strong>{{ f.label }}</strong><span class="tiny faint num">{{ f.key }}</span>
+            <div class="cluster cluster-sm mt-2">
+              {% if f.required %}<span class="chip chip--info">Required</span>{% endif %}
+              {% if f.restricted %}<span class="chip chip--lilac">Restricted</span>{% endif %}
+              {% if f.visible_if.field %}<span class="chip chip--warn">Only if {{ f.visible_if.field }} is {{ f.visible_if.equals }}</span>{% endif %}
+              {% if f.applies_to_types %}<span class="chip">{{ f.applies_to_types|join:", " }} only</span>{% endif %}
+              {% if f.retired %}<span class="chip chip--bad">Retired</span>{% endif %}
+            </div>
+            {% if f.purpose %}<span class="small muted">Used for: {{ f.purpose }}</span>{% endif %}
+          </div>
+          {% if editable %}
+          <div class="q__actions">
+            <form method="post">{% csrf_token %}<input type="hidden" name="field" value="{{ f.pk }}"><button class="btn btn--sm btn--ghost btn--icon" name="action" value="up" aria-label="Move up">{% icon "chevron-up" size=16 %}</button><button class="btn btn--sm btn--ghost btn--icon" name="action" value="down" aria-label="Move down">{% icon "chevron-down" size=16 %}</button></form>
+            <button class="btn btn--sm" type="button" hx-get="{% url 'profiles:field_edit' schema.pk f.pk %}" hx-target="#q-dialog-body" data-open-dialog="q-dialog">Edit</button>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="retire"><input type="hidden" name="field" value="{{ f.pk }}"><input type="hidden" name="retired" value="{% if f.retired %}0{% else %}1{% endif %}"><button class="btn btn--sm btn--ghost" type="submit">{% if f.retired %}Bring back{% else %}Retire{% endif %}</button></form>
+          </div>
+          {% endif %}
+        </li>
+        {% empty %}<li class="muted small">No questions in this section yet.</li>{% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+    {% if editable %}
+    <form method="post" class="card form">{% csrf_token %}<input type="hidden" name="action" value="section"><h2 class="card__title">Add a section</h2><div class="form-row">{% field section_form.title %}{% field section_form.description %}</div><div class="form-actions"><button class="btn" type="submit">{% icon "plus" %}Add section</button></div></form>
+    {% endif %}
+  </div>
+  <div class="stack">
+    <form method="post" class="card form">{% csrf_token %}<input type="hidden" name="action" value="settings">
+      <h2 class="card__title">Form settings</h2>
+      {% field settings_form.name %}{% field settings_form.audience_types %}{% field settings_form.audience_programmes %}{% field settings_form.consent_text hint="Shown before the form: what is collected, why, who sees it, how long it is kept." %}
+      {% if editable %}<div class="form-actions"><button class="btn" type="submit">Save settings</button></div>{% endif %}
+    </form>
+    <section class="card"><h2 class="card__title mb-3">Versions</h2><ul class="rows rows--tight">{% for v in versions %}<li><a class="row-title" href="{% url 'profiles:builder' v.pk %}">Version {{ v.version }}</a>{% chip v.status v.get_status_display %}</li>{% endfor %}</ul></section>
+  </div>
+</div>
+<dialog class="drawer" id="q-dialog"><div id="q-dialog-body" class="dialog__body"></div></dialog>
+{% endblock %}

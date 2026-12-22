@@ -1,0 +1,12 @@
+{% with f=field %}
+<div class="field{% if f.errors %} field--error{% endif %}">
+  {% if widget_type == "checkbox" %}
+    <label class="check">{% if widget_html %}{{ widget_html }}{% else %}{{ f }}{% endif %}<span>{{ options.label|default:f.label }}{% if f.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</span></label>
+  {% else %}
+    <label class="field__label" id="{{ f.auto_id }}_label"{% if not grouped %} for="{{ f.id_for_label }}"{% endif %}>{{ options.label|default:f.label }}{% if f.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    {% if grouped %}<div class="choice-list" role="group" aria-labelledby="{{ f.auto_id }}_label"{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ f }}</div>{% elif widget_html %}{{ widget_html }}{% else %}{{ f }}{% endif %}
+  {% endif %}
+  {% if hint %}<div class="field__hint" id="{{ f.auto_id }}_helptext">{{ hint }}</div>{% endif %}
+  {% if f.errors %}<div id="{{ f.auto_id }}_error" role="alert">{% for error in f.errors %}<div class="field__error">{% icon "circle-alert" size=14 %}{{ error }}</div>{% endfor %}</div>{% endif %}
+</div>
+{% endwith %}

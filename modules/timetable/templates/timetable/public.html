@@ -1,0 +1,27 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Timetables{% endblock %}
+{% block description %}Week timetables for every MBA and M.Com class and every hall at the Department of Commerce.{% endblock %}
+{% block content %}
+<section class="wrap pagehead">
+  <div class="pagehead__rule tone-sky"></div>
+  <h1>Timetables</h1>
+  <p class="lead">Always the current version. When a class moves, it moves here too.</p>
+</section>
+<section class="wrap">
+  <form class="filters no-print" method="get">
+    <nav class="segmented" aria-label="View by"><a href="?by=section" class="{% if by == 'section' %}is-active{% endif %}">By class</a><a href="?by=hall" class="{% if by == 'hall' %}is-active{% endif %}">By hall</a></nav>
+    <input type="hidden" name="by" value="{{ by }}">
+    <select class="select" name="id" data-autosubmit aria-label="Choose">
+      {% if by == "hall" %}{% for v in venues %}<option value="{{ v.pk }}" {% if v == chosen %}selected{% endif %}>{{ v.name }}</option>{% endfor %}
+      {% else %}{% for s in sections %}<option value="{{ s.pk }}" {% if s == chosen %}selected{% endif %}>{{ s }}</option>{% endfor %}{% endif %}
+    </select>
+    <span class="cluster cluster-sm" style="margin-left:auto">
+      <a class="btn btn--sm" href="?by={{ by }}&id={{ chosen.pk }}&week={{ prev|date:'Y-m-d' }}">{% icon "chevron-left" size=16 %}Previous</a>
+      <a class="btn btn--sm" href="?by={{ by }}&id={{ chosen.pk }}&week={{ next|date:'Y-m-d' }}">Next{% icon "chevron-right" size=16 %}</a>
+      <button class="btn btn--sm" type="button" data-print>{% icon "printer" size=16 %}Print</button>
+    </span>
+  </form>
+  <h2 class="mb-4" style="font-size:1.4rem">{{ chosen }}, week of {{ monday|fulldate }}</h2>
+  {% include "timetable/partials/week.html" %}
+</section>
+{% endblock %}

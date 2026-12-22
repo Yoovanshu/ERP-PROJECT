@@ -1,0 +1,43 @@
+{% extends "ui/base_public.html" %}
+{% block title %}Terms of use{% endblock %}
+{% block description %}Draft terms for using the website and the portals of the Faculty of Commerce and Business. To confirm with the legal office.{% endblock %}
+{% block content %}
+<section class="wrap wrap--narrow pagehead tone-marigold">
+  <div class="pagehead__rule"></div>
+  <h1>Terms of use</h1>
+  <p class="lead">What we ask of people who use this website and the portals, and what you can expect from us.</p>
+</section>
+<article class="wrap wrap--narrow prose-page">
+  <div class="prose">
+    {% include "website/info/_draft_note.html" %}
+
+    <h2>About this website</h2>
+    <p>This website is run by the Faculty of Commerce and Business, Delhi School of Economics, University of Delhi. It gives information about the Faculty and lets students, faculty and staff do some of their work online. We try to keep it correct and up to date. Where this website and an official notice or an ordinance of the University differ, the official notice or ordinance applies.</p>
+
+    <h2>Your account</h2>
+    <ul>
+      <li>An account belongs to one person. Do not share your password or your sign-in codes.</li>
+      <li>Use the portals only for your own work or study, and only to see what you are meant to see.</li>
+      <li>Do not try to get into another person's records, to break the site, or to make it slow for others.</li>
+      <li>The site records who signed in and who changed what, to keep everyone's records safe. The <a href="/privacy/">privacy notice</a> says what is kept and why.</li>
+    </ul>
+
+    <h2>Information on the site</h2>
+    <p>Marks, attendance, fees and letters shown in a portal are the department's records at that moment. If something looks wrong, tell the office. A letter or certificate is valid only with its serial number, which anyone can check on the <a href="/verify/">certificate check page</a>.</p>
+
+    <h2>Links to other websites</h2>
+    <p>Some pages link to websites run by other people. We do not control them and we are not responsible for what they say or do. A link is not an endorsement.</p>
+
+    <h2>Changes and questions</h2>
+    <p>We may change these terms and the site. The date of the last change is shown on the page. Questions go to <a href="mailto:{{ site_settings.website_email }}">{{ site_settings.website_email }}</a>.</p>
+
+    <h2>To be decided by the legal office</h2>
+    <ul>
+      <li>Which law and which courts apply.</li>
+      <li>Whether the University's own terms of use replace this page.</li>
+      <li>Limits on what the Faculty answers for.</li>
+    </ul>
+    <p class="small muted">Draft last changed on {{ updated|fulldate }}.</p>
+  </div>
+</article>
+{% endblock %}

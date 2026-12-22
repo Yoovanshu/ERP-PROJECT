@@ -1,0 +1,12 @@
+<div class="cluster mb-4"><p class="small muted" data-announce>{{ total }} student{{ total|pluralize }}</p>
+{% if can_change and filters.batch %}<form method="post" action="{% url 'people:invite_batch' %}" data-confirm="Ask for a sign-in link for every student of this batch who has not set a password yet? They are emailed in the background." data-confirm-ok="Invite">{% csrf_token %}<input type="hidden" name="batch" value="{{ filters.batch }}"><button class="btn btn--sm" type="submit">{% icon "send" size=16 %}Invite this batch</button></form>{% endif %}</div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Name</th><th>Class</th><th>Enrolment</th><th>Exam roll</th><th>Status</th></tr></thead>
+  <tbody>{% for s in page.object_list %}<tr>
+    <td><span class="cluster cluster-sm"><span class="avatar avatar--sm tone-{{ s|tone }}">{{ s.full_name|initials }}</span><a class="row-link" href="{% url 'people:student_detail' s.pk %}">{{ s.full_name }}</a></span></td>
+    <td><span class="tag tone-{{ s|tone }}"><span class="dot"></span>{{ s.programme.short_name }}</span> <span class="small muted">{{ s.batch.label }}{% if s.section.label %} {{ s.section.label }}{% endif %}</span></td>
+    <td class="num small">{{ s.du_enrolment_no }}</td><td class="num small">{{ s.exam_roll_no }}</td>
+    <td>{% chip s.status s.get_status_display %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="center muted" style="padding:32px">No student matches these filters.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "ui/components/pagination.html" %}
