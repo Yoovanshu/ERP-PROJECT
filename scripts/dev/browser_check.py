@@ -51,7 +51,7 @@ from core.demo import PERSONAS  # noqa: E402  (plain data, needs no Django set-u
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:
-    raise SystemExit("Playwright is not installed. Run: .venv/bin/python -m pip install -r requirements-dev.txt")
+    sync_playwright = None  # --help, --list and a wrong name are answered without it; main() stops before anything that opens a browser
 
 FEATURES = ["rate_limits", "two_step", "invites", "google", "passkeys", "onboarding", "privacy", "audit_backup", "refusals"]
 NAMES = ["layout"] + FEATURES
@@ -152,6 +152,8 @@ def main(argv=None):
         for name in NAMES:
             print(f"  {name:13} {'the layout of every page, light and dark, at 1440, 768 and 390 px wide' if name == 'layout' else CHECKS[name][2]}")
         return 0
+    if sync_playwright is None:
+        raise SystemExit("Playwright is not installed. Run: .venv/bin/python -m pip install -r requirements-dev.txt")
     say = lambda text="": print(text, flush=True)  # noqa: E731
     if args.self_test:
         from browser_lib import layout
