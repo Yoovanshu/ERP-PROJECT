@@ -7,6 +7,18 @@ Built for the Faculty of Commerce and Business, Delhi School of Economics, Unive
 
 ![The office home page: what needs attention, the service desk and profiles to verify](docs/images/office-portal.png)
 
+**Read more:** [Project overview](docs/overview.md) | [Architecture](docs/architecture.md) | [Key decisions](docs/decisions.md) | [Security](docs/security/README.md) | [Testing and results](docs/testing.md) | [The 18 features](modules/README.md)
+
+## At a glance
+
+| | |
+|---|---|
+| Features | 18 modules, 14 roles, 4 portals and a public website |
+| Tests | 3,566, run on every change |
+| Load test | About 250 people at once on a 4-processor machine, 60,290 requests with no errors |
+| Speed work | Database queries across 241 pages cut from 21,337 to 6,634 |
+| Status | Built and tested with invented data. Not live |
+
 ## What it does
 
 | Area | What people can do |
@@ -58,16 +70,17 @@ PostgreSQL
 
 The code is split into 18 feature modules under `modules/`. Each one has the same shape: `services.py` holds the business rules,
 `selectors.py` the read-only queries, and `views.py` stays thin. Modules talk to each other through events instead of importing one another,
-so a feature can be switched off without breaking the rest.
+so a feature can be switched off without breaking the rest. The [architecture page](docs/architecture.md) follows one click through the system.
 
 | Folder | What is in it |
 |---|---|
-| `core/` | Accounts, roles, approvals, audit log, private files, events |
-| `modules/` | The 18 features |
-| `portals/`, `ui/` | The frame of the portals and the design system |
-| `config/` | Settings for development, tests and production |
-| `docker/`, `deploy/` | The production stack and server hardening files |
-| `scripts/` | Setup, browser checks, load tests |
+| [`core/`](core/README.md) | Accounts, roles, approvals, audit log, private files, events |
+| [`modules/`](modules/README.md) | The 18 features, each with its own page |
+| [`portals/`](portals/README.md), [`ui/`](ui/README.md) | The frame of the portals and the design system |
+| [`config/`](config/README.md) | Settings for development, tests and production |
+| [`docker/`](docker/README.md), [`deploy/`](deploy/README.md) | The production stack and server hardening files |
+| [`scripts/`](scripts/README.md) | Setup, browser checks, load tests |
+| [`docs/`](docs/README.md) | Everything explained, starting without technical words |
 
 ## Security and privacy
 
@@ -77,9 +90,11 @@ so a feature can be switched off without breaking the rest.
 - Sensitive answers are encrypted in the database, and every private file has its own access rule
 - Nobody can approve their own request
 
+How each of these works: [Security](docs/security/README.md) and [Privacy](docs/privacy.md).
+
 ## Run it
 
-You need Python 3.11 to 3.13. For PDF letters, also install Pango (`brew install pango` on a Mac).
+You need Python 3.12 or 3.13. For PDF letters, also install Pango (`brew install pango` on a Mac).
 
 ```bash
 bash scripts/start.sh
@@ -88,7 +103,7 @@ bash scripts/start.sh
 The first start installs the packages, creates a database and fills it with demo data. Then open http://127.0.0.1:8000 and sign in as
 `student@fcb.example`, `faculty@fcb.example`, `office@fcb.example` or `dean@fcb.example`. The password for all of them is `fcb-demo-2026`.
 
-To run it as a production stack, copy `.env.example` to `.env`, fill it in, and run `docker compose -f compose.prod.yaml up -d --build`.
+To run it as a production stack, copy `.env.example` to `.env`, fill it in, and run `docker compose -f compose.prod.yaml up -d --build`. The steps are in [Running it on a server](docs/deployment.md).
 
 ## Tests
 
@@ -96,6 +111,8 @@ To run it as a production stack, copy `.env.example` to `.env`, fill it in, and 
 .venv/bin/python -m pytest                                  # the test suite (3,566 tests)
 .venv/bin/python manage.py shell < scripts/dev/smoke.py     # opens every page as every kind of user
 ```
+
+The measured results, before and after, are in [Testing and results](docs/testing.md).
 
 ## About the data
 
